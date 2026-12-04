@@ -20,13 +20,6 @@ export default async function AppLayout({
 
   const isTeacher = isStaff(user.role);
 
-  // Học sinh mới (đặc biệt là đăng nhập Google lần đầu) phải ghi rõ họ tên
-  // và tổ trước khi vào app. Giáo viên và admin bỏ qua.
-  if (!isTeacher) {
-    const { needed } = await getOnboardingState(user.id);
-    if (needed) redirect("/onboarding");
-  }
-
   return (
     <div className="min-h-dvh bg-[#FFF7FA] md:grid md:grid-cols-[248px_minmax(0,1fr)]" style={{ backgroundImage: "radial-gradient(rgba(236, 72, 153, 0.08) 1.5px, transparent 1.5px)", backgroundSize: "24px 24px" }}>
       {/* Sidebar trắng-hồng hoa đào cho desktop */}

@@ -174,11 +174,11 @@ export function StudentsClient({
       </div>
 
       {/* Student List */}
-      <div className="grid gap-2.5 sm:grid-cols-2">
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((s) => (
           <div
             key={s.id}
-            className="flex items-center justify-between gap-3 rounded-2xl border border-pink-100 bg-white p-3.5 shadow-xs transition hover:border-pink-300"
+            className="flex items-center justify-between gap-2 rounded-2xl border border-pink-100 bg-white p-2.5 shadow-xs transition hover:border-pink-300"
           >
             <button
               type="button"
@@ -231,8 +231,14 @@ export function StudentsClient({
 
       {/* Student Detail Modal */}
       {detailStudent && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-3 backdrop-blur-xs sm:items-center">
-          <div className="w-full max-w-md rounded-3xl border border-pink-200 bg-white p-5 shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-3 sm:items-center"
+          onClick={() => setDetailStudent(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl border border-pink-200 bg-white p-5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-start justify-between gap-3 border-b border-pink-100 pb-3">
               <div>
                 <h2 className="text-base font-extrabold text-[#173B82]">{detailStudent.fullName}</h2>
@@ -284,9 +290,13 @@ export function StudentsClient({
 
       {/* Record Point Modal */}
       {recordTarget && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-3 backdrop-blur-xs sm:items-center">
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-3 sm:items-center"
+          onClick={() => setRecordTarget(null)}
+        >
           <form
             onSubmit={submitRecord}
+            onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md space-y-3 rounded-3xl border border-pink-200 bg-white p-5 shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-pink-100 pb-3">

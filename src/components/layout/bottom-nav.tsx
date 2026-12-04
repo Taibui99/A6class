@@ -33,7 +33,7 @@ export function BottomNav() {
     <>
       {menuOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end bg-slate-900/35 p-3 backdrop-blur-xs md:hidden"
+          className="fixed inset-0 z-50 flex items-end bg-slate-900/45 p-3 md:hidden"
           onClick={() => setMenuOpen(false)}
         >
           <div
