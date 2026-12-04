@@ -198,6 +198,11 @@ export default function LoginPage() {
                 {showPwd ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
             </div>
+            {selectedPerson && !selectedPerson.isTeacher && !selectedPerson.hasLoggedIn && (
+              <p className="mt-1.5 text-[11px] font-semibold text-rose-600">
+                ✨ Lần đầu vào lớp: nhập mật khẩu bạn muốn tự đặt (tối thiểu 4 ký tự) để kích hoạt ngay!
+              </p>
+            )}
           </div>
 
           <button

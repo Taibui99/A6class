@@ -11,8 +11,13 @@ export default async function AdminPage() {
   if (user.role !== "TEACHER" && user.role !== "ADMIN") redirect("/dashboard");
 
   const cls = await prisma.class.findFirst();
-  const [memberships, criteria, activePeriod] = cls
+  const [teams, memberships, criteria, activePeriod] = cls
     ? await Promise.all([
+        prisma.team.findMany({
+          where: { classId: cls.id },
+          orderBy: { name: "asc" },
+          select: { id: true, name: true },
+        }),
         prisma.classMembership.findMany({
           where: {
             classId: cls.id,
@@ -20,7 +25,7 @@ export default async function AdminPage() {
           },
           include: {
             user: { select: { id: true, fullName: true, lastLoginAt: true } },
-            team: { select: { name: true } },
+            team: { select: { id: true, name: true } },
           },
           orderBy: { user: { fullName: "asc" } },
         }),
@@ -35,15 +40,17 @@ export default async function AdminPage() {
           select: { name: true },
         }),
       ])
-    : [[], [], null];
+    : [[], [], [], null];
 
   return (
     <AdminClient
       currentWeekName={activePeriod?.name ?? "Tuần 13"}
+      teams={teams}
       students={memberships.map((m) => ({
         membershipId: m.id,
         userId: m.user.id,
         fullName: m.user.fullName,
+        teamId: m.teamId ?? "",
         teamName: m.team?.name ?? "Chưa phân tổ",
         position: m.role,
         hasLoggedIn: Boolean(m.user.lastLoginAt),

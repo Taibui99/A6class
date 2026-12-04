@@ -2,16 +2,19 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Settings, RotateCcw, Plus, ShieldCheck } from "lucide-react";
+import { Settings, RotateCcw, Plus, ShieldCheck, UserPlus, Trash2 } from "lucide-react";
 
 type AdminStudent = {
   membershipId: string;
   userId: string;
   fullName: string;
+  teamId: string;
   teamName: string;
   position: string;
   hasLoggedIn: boolean;
 };
+
+type AdminTeam = { id: string; name: string };
 
 type AdminCriterion = {
   id: string;
@@ -31,10 +34,12 @@ const POSITIONS = [
 
 export function AdminClient({
   currentWeekName,
+  teams,
   students,
   criteria,
 }: {
   currentWeekName: string;
+  teams: AdminTeam[];
   students: AdminStudent[];
   criteria: AdminCriterion[];
 }) {
@@ -44,6 +49,8 @@ export function AdminClient({
   const [label, setLabel] = useState("");
   const [kind, setKind] = useState<"POSITIVE" | "NEGATIVE">("POSITIVE");
   const [points, setPoints] = useState("2");
+  const [newStudentName, setNewStudentName] = useState("");
+  const [newStudentTeamId, setNewStudentTeamId] = useState(teams[0]?.id ?? "");
 
   async function postAdmin(payload: Record<string, unknown>) {
     const res = await fetch("/api/admin", {
@@ -70,17 +77,31 @@ export function AdminClient({
               Quản trị GVCN (Lớp 12A6)
             </h1>
             <p className="mt-0.5 text-xs text-slate-500">
-              Cấp lại mật khẩu học sinh, phân quyền cán sự và quản lý tiêu chí thi đua.
+              Cấp lại mật khẩu, chuyển tổ, thêm học sinh, phân quyền cán sự và quản lý tiêu chí.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => postAdmin({ action: "RESET_ALL_STUDENTS" })}
-            className="inline-flex items-center gap-1.5 rounded-2xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-extrabold text-rose-700 hover:bg-rose-100"
-          >
-            <RotateCcw className="size-3.5" />
-            Reset MK tất cả HS
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => postAdmin({ action: "RESET_ALL_STUDENTS" })}
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-extrabold text-rose-700 hover:bg-rose-100"
+            >
+              <RotateCcw className="size-3.5" />
+              Reset MK tất cả HS
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (window.confirm("Bạn chắc chắn muốn xóa toàn bộ điểm để đưa lớp về 0đ?")) {
+                  postAdmin({ action: "CLEAR_ALL_POINTS" });
+                }
+              }}
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-extrabold text-slate-700 hover:bg-slate-100"
+            >
+              <Trash2 className="size-3.5" />
+              Reset điểm về 0đ
+            </button>
+          </div>
         </div>
 
         {msg && (
@@ -113,6 +134,52 @@ export function AdminClient({
           </button>
         </form>
       </div>
+
+      {/* Add Student */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!newStudentName.trim()) return;
+          postAdmin({
+            action: "ADD_STUDENT",
+            fullName: newStudentName.trim(),
+            teamId: newStudentTeamId,
+          });
+          setNewStudentName("");
+        }}
+        className="rounded-3xl border border-pink-200 bg-white p-4 shadow-xs"
+      >
+        <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-[#173B82]">
+          <UserPlus className="size-4 text-rose-500" />
+          Thêm học sinh mới vào lớp
+        </h2>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          <input
+            type="text"
+            value={newStudentName}
+            onChange={(e) => setNewStudentName(e.target.value)}
+            placeholder="Họ và tên học sinh..."
+            className="min-w-[200px] flex-1 rounded-xl border border-pink-200 px-3 py-2 text-xs outline-hidden focus:border-rose-400"
+          />
+          <select
+            value={newStudentTeamId}
+            onChange={(e) => setNewStudentTeamId(e.target.value)}
+            className="rounded-xl border border-pink-200 px-3 py-2 text-xs font-bold"
+          >
+            {teams.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+          <button
+            type="submit"
+            className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-[#EC4899] to-[#F43F5E] px-3.5 py-2 text-xs font-extrabold text-white"
+          >
+            <Plus className="size-3.5" /> Thêm HS
+          </button>
+        </div>
+      </form>
 
       {/* Add Criterion */}
       <form
@@ -177,11 +244,11 @@ export function AdminClient({
         </div>
       </form>
 
-      {/* Student Role & Password Management */}
+      {/* Student Role, Team & Password Management */}
       <div className="rounded-3xl border border-pink-200 bg-white p-4 shadow-xs">
         <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-[#173B82]">
           <ShieldCheck className="size-4 text-rose-500" />
-          Phân quyền cán sự & Reset mật khẩu ({students.length} HS)
+          Phân tổ, Chức vụ &amp; Reset mật khẩu ({students.length} HS)
         </h2>
 
         <div className="mt-3 space-y-2">
@@ -197,7 +264,24 @@ export function AdminClient({
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <select
+                  value={s.teamId}
+                  onChange={(e) =>
+                    postAdmin({
+                      action: "MOVE_TEAM",
+                      membershipId: s.membershipId,
+                      teamId: e.target.value,
+                    })
+                  }
+                  className="rounded-xl border border-pink-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700"
+                >
+                  {teams.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </select>
                 <select
                   value={s.position}
                   onChange={(e) =>

@@ -21,7 +21,26 @@ export async function POST(req: Request) {
   }
 
   const isTeacher = user.role === "TEACHER" || user.role === "ADMIN";
-  const ok = verifyPassword(password, user.passwordHash, isTeacher);
+  const isFirstTimeStudent = !isTeacher && !user.passwordHash;
+
+  let ok = false;
+  let activatedOwnPassword = false;
+
+  if (isFirstTimeStudent) {
+    // Học sinh lần đầu đăng nhập: có thể nhập mật khẩu riêng (>= 4 ký tự) để tự kích hoạt ngay,
+    // hoặc dùng mật khẩu mặc định "123456".
+    if (password.trim().length < 4) {
+      return NextResponse.json(
+        { error: "Lần đầu vào lớp: hãy đặt mật khẩu mới tối thiểu 4 ký tự." },
+        { status: 400 }
+      );
+    }
+    ok = true;
+    activatedOwnPassword = password !== "123456";
+  } else {
+    ok = verifyPassword(password, user.passwordHash, isTeacher);
+  }
+
   if (!ok) {
     return NextResponse.json(
       {
@@ -31,10 +50,12 @@ export async function POST(req: Request) {
     );
   }
 
-  // Persist default hash on first login if missing + update lastLoginAt
   const updateData: Record<string, unknown> = { lastLoginAt: new Date() };
   if (!user.passwordHash) {
     updateData.passwordHash = hashPassword(password);
+    if (activatedOwnPassword) {
+      updateData.mustChangePassword = false;
+    }
   }
   await prisma.user.update({ where: { id: user.id }, data: updateData });
 
@@ -42,7 +63,7 @@ export async function POST(req: Request) {
   const res = NextResponse.json({
     ok: true,
     user: { id: user.id, fullName: user.fullName, role: user.role },
-    mustChangePassword: user.mustChangePassword,
+    mustChangePassword: activatedOwnPassword ? false : user.mustChangePassword,
   });
 
   res.cookies.set(SESSION_COOKIE, token, {

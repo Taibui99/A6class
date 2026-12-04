@@ -108,5 +108,55 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, message: `Đã cập nhật tuần hiện tại thành "${weekName}".` });
   }
 
+  if (action === "MOVE_TEAM") {
+    const membershipId = String(body.membershipId ?? "").trim();
+    const teamId = String(body.teamId ?? "").trim() || null;
+    if (!membershipId) {
+      return NextResponse.json({ error: "Thiếu membershipId." }, { status: 400 });
+    }
+    await prisma.classMembership.update({
+      where: { id: membershipId },
+      data: { teamId },
+    });
+    return NextResponse.json({ ok: true, message: "Đã chuyển tổ cho học sinh." });
+  }
+
+  if (action === "ADD_STUDENT") {
+    const fullName = String(body.fullName ?? "").trim();
+    const teamId = String(body.teamId ?? "").trim() || null;
+    const cls = await prisma.class.findFirst();
+    if (!cls || !fullName) {
+      return NextResponse.json({ error: "Vui lòng nhập họ tên học sinh." }, { status: 400 });
+    }
+    const newUser = await prisma.user.create({
+      data: {
+        fullName,
+        email: `hs_${Date.now()}@a6class.local`,
+        role: "STUDENT",
+        status: "ACTIVE",
+        mustChangePassword: true,
+      },
+    });
+    await prisma.classMembership.create({
+      data: {
+        userId: newUser.id,
+        classId: cls.id,
+        teamId,
+        role: "STUDENT",
+      },
+    });
+    return NextResponse.json({ ok: true, message: `Đã thêm học sinh ${fullName}.` });
+  }
+
+  if (action === "CLEAR_ALL_POINTS") {
+    const cls = await prisma.class.findFirst();
+    if (!cls) return NextResponse.json({ error: "Không tìm thấy lớp." }, { status: 404 });
+    const res = await prisma.pointTransaction.deleteMany({ where: { classId: cls.id } });
+    return NextResponse.json({
+      ok: true,
+      message: `Đã xóa ${res.count} lượt điểm để bắt đầu mới (0đ).`,
+    });
+  }
+
   return NextResponse.json({ error: "Hành động không hỗ trợ." }, { status: 400 });
 }

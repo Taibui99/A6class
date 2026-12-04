@@ -59,15 +59,20 @@ export async function POST(req: Request) {
 
   const isTeacher = user.role === "TEACHER" || user.role === "ADMIN";
   const body = await req.json();
-  const targetUserId = String(body.targetUserId ?? "").trim();
+  const rawIds: string[] = Array.isArray(body.targetUserIds)
+    ? body.targetUserIds.map((v: unknown) => String(v).trim()).filter(Boolean)
+    : body.targetUserId
+      ? [String(body.targetUserId).trim()]
+      : [];
+  const targetUserIds = [...new Set(rawIds)];
   const reason = String(body.reason ?? "").trim();
   const note = body.note ? String(body.note).trim() : null;
   const amount = Number(body.amount ?? 0);
   const category = String(body.category ?? (amount >= 0 ? "POSITIVE" : "NEGATIVE"));
 
-  if (!targetUserId || !reason || !Number.isFinite(amount) || amount === 0) {
+  if (targetUserIds.length === 0 || !reason || !Number.isFinite(amount) || amount === 0) {
     return NextResponse.json(
-      { error: "Vui lòng chọn học sinh, lý do và số điểm khác 0." },
+      { error: "Vui lòng chọn ít nhất 1 học sinh, lý do và số điểm khác 0." },
       { status: 400 }
     );
   }
@@ -77,7 +82,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Không tìm thấy lớp học." }, { status: 404 });
   }
 
-  // Check officer / student permission
   const membership = await prisma.classMembership.findFirst({
     where: { classId: cls.id, userId: user.id },
   });
@@ -90,20 +94,25 @@ export async function POST(req: Request) {
     );
   }
 
-  const targetMembership = await prisma.classMembership.findFirst({
-    where: { classId: cls.id, userId: targetUserId },
+  const isTeamLeader =
+    membership?.role === "TEAM_LEADER" || membership?.role === "TEAM_VICE_LEADER";
+
+  const targetMemberships = await prisma.classMembership.findMany({
+    where: { classId: cls.id, userId: { in: targetUserIds } },
   });
+  const teamByTarget = new Map(targetMemberships.map((m) => [m.userId, m.teamId ?? null]));
 
   if (!isTeacher && category !== "PRAISE") {
-    if (targetUserId === user.id) {
+    if (targetUserIds.includes(user.id)) {
       return NextResponse.json(
         { error: "Không thể tự chấm điểm cho chính mình." },
         { status: 403 }
       );
     }
-    const isTeamLeader =
-      membership?.role === "TEAM_LEADER" || membership?.role === "TEAM_VICE_LEADER";
-    if (isTeamLeader && targetMembership?.teamId !== membership?.teamId) {
+    if (
+      isTeamLeader &&
+      targetUserIds.some((id) => teamByTarget.get(id) !== membership?.teamId)
+    ) {
       return NextResponse.json(
         { error: "Tổ trưởng chỉ được chấm điểm cho thành viên trong tổ mình." },
         { status: 403 }
@@ -118,11 +127,11 @@ export async function POST(req: Request) {
 
   const approvalStatus = isTeacher ? "APPROVED" : "PENDING";
 
-  const created = await prisma.pointTransaction.create({
-    data: {
+  const created = await prisma.pointTransaction.createMany({
+    data: targetUserIds.map((targetId) => ({
       classId: cls.id,
-      targetUserId,
-      targetTeamId: targetMembership?.teamId ?? null,
+      targetUserId: targetId,
+      targetTeamId: teamByTarget.get(targetId) ?? null,
       giverId: user.id,
       periodId: activePeriod?.id ?? null,
       amount: Math.trunc(amount),
@@ -132,13 +141,13 @@ export async function POST(req: Request) {
       note,
       approvalStatus,
       evidenceUrls: [],
-    },
+    })),
   });
 
   return NextResponse.json({
     ok: true,
-    id: created.id,
-    approvalStatus: created.approvalStatus,
+    count: created.count,
+    approvalStatus,
   });
 }
 
