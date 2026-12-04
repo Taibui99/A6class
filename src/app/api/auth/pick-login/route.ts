@@ -25,9 +25,7 @@ export async function POST(req: Request) {
   if (!ok) {
     return NextResponse.json(
       {
-        error: isTeacher
-          ? "Mật khẩu không đúng (mật khẩu mặc định GVCN: admin123)."
-          : "Mật khẩu không đúng (mật khẩu mặc định học sinh: 123456).",
+        error: "Mật khẩu không đúng. Vui lòng thử lại hoặc liên hệ GVCN để được hỗ trợ.",
       },
       { status: 401 }
     );

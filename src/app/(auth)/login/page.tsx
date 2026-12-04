@@ -187,7 +187,7 @@ export default function LoginPage() {
                 type={showPwd ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Mặc định HS: 123456 • GVCN: admin123"
+                placeholder="Nhập mật khẩu của bạn"
                 className="w-full rounded-2xl border border-pink-200 bg-[#FFFDF9] py-3 pl-10 pr-11 text-sm font-medium outline-hidden focus:border-rose-400"
               />
               <button
