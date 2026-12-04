@@ -312,9 +312,10 @@ model PointTransaction {
   criterionId  String?
   giverId      String
   periodId     String?
-  note         String?
-  evidenceUrls String[]
-  createdAt    DateTime @default(now())
+  note           String?
+  approvalStatus String   @default("APPROVED")
+  evidenceUrls   String[]
+  createdAt      DateTime @default(now())
 
   class      Class              @relation(fields: [classId], references: [id])
   targetUser User?              @relation("PointTarget", fields: [targetUserId], references: [id])

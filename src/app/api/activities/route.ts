@@ -1,0 +1,154 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth/current";
+
+export async function GET(req: Request) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Chưa đăng nhập." }, { status: 401 });
+  }
+
+  const { searchParams } = new URL(req.url);
+  const status = searchParams.get("status"); // PENDING | APPROVED | REJECTED
+  const targetUserId = searchParams.get("userId");
+
+  const cls = await prisma.class.findFirst();
+  if (!cls) {
+    return NextResponse.json({ activities: [] });
+  }
+
+  const where: Record<string, unknown> = { classId: cls.id };
+  if (status) where.approvalStatus = status;
+  if (targetUserId) where.targetUserId = targetUserId;
+
+  const rows = await prisma.pointTransaction.findMany({
+    where,
+    orderBy: { createdAt: "desc" },
+    take: 100,
+    include: {
+      targetUser: { select: { id: true, fullName: true } },
+      targetTeam: { select: { id: true, name: true } },
+      giver: { select: { id: true, fullName: true, role: true } },
+      period: { select: { id: true, name: true } },
+    },
+  });
+
+  return NextResponse.json({
+    activities: rows.map((r) => ({
+      id: r.id,
+      amount: r.amount,
+      reason: r.reason,
+      note: r.note,
+      category: r.category,
+      approvalStatus: r.approvalStatus,
+      createdAt: r.createdAt.toISOString(),
+      targetUserId: r.targetUserId,
+      targetName: r.targetUser?.fullName ?? "Cả lớp",
+      teamName: r.targetTeam?.name ?? "",
+      giverName: r.giver.fullName,
+      periodName: r.period?.name ?? "",
+    })),
+  });
+}
+
+export async function POST(req: Request) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Chưa đăng nhập." }, { status: 401 });
+  }
+
+  const isTeacher = user.role === "TEACHER" || user.role === "ADMIN";
+  const body = await req.json();
+  const targetUserId = String(body.targetUserId ?? "").trim();
+  const reason = String(body.reason ?? "").trim();
+  const note = body.note ? String(body.note).trim() : null;
+  const amount = Number(body.amount ?? 0);
+  const category = String(body.category ?? (amount >= 0 ? "POSITIVE" : "NEGATIVE"));
+
+  if (!targetUserId || !reason || !Number.isFinite(amount) || amount === 0) {
+    return NextResponse.json(
+      { error: "Vui lòng chọn học sinh, lý do và số điểm khác 0." },
+      { status: 400 }
+    );
+  }
+
+  const cls = await prisma.class.findFirst();
+  if (!cls) {
+    return NextResponse.json({ error: "Không tìm thấy lớp học." }, { status: 404 });
+  }
+
+  // Check officer / student permission
+  const membership = await prisma.classMembership.findFirst({
+    where: { classId: cls.id, userId: user.id },
+  });
+  const isOfficer = Boolean(membership?.role && membership.role !== "STUDENT");
+
+  if (!isTeacher && !isOfficer && category !== "PRAISE") {
+    return NextResponse.json(
+      { error: "Chỉ GVCN hoặc Cán sự lớp mới có quyền ghi nhận điểm." },
+      { status: 403 }
+    );
+  }
+
+  const targetMembership = await prisma.classMembership.findFirst({
+    where: { classId: cls.id, userId: targetUserId },
+  });
+
+  const activePeriod = await prisma.competitionPeriod.findFirst({
+    where: { classId: cls.id, isActive: true },
+    orderBy: { startDate: "desc" },
+  });
+
+  const approvalStatus = isTeacher ? "APPROVED" : "PENDING";
+
+  const created = await prisma.pointTransaction.create({
+    data: {
+      classId: cls.id,
+      targetUserId,
+      targetTeamId: targetMembership?.teamId ?? null,
+      giverId: user.id,
+      periodId: activePeriod?.id ?? null,
+      amount: Math.trunc(amount),
+      count: 1,
+      reason,
+      category,
+      note,
+      approvalStatus,
+      evidenceUrls: [],
+    },
+  });
+
+  return NextResponse.json({
+    ok: true,
+    id: created.id,
+    approvalStatus: created.approvalStatus,
+  });
+}
+
+export async function PATCH(req: Request) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Chưa đăng nhập." }, { status: 401 });
+  }
+  const isTeacher = user.role === "TEACHER" || user.role === "ADMIN";
+  if (!isTeacher) {
+    return NextResponse.json({ error: "Chỉ GVCN mới có quyền duyệt điểm." }, { status: 403 });
+  }
+
+  const body = await req.json();
+  const id = String(body.id ?? "").trim();
+  const action = String(body.action ?? "").trim(); // APPROVE | REJECT
+
+  if (!id || !["APPROVE", "REJECT"].includes(action)) {
+    return NextResponse.json({ error: "Yêu cầu không hợp lệ." }, { status: 400 });
+  }
+
+  const updated = await prisma.pointTransaction.update({
+    where: { id },
+    data: {
+      approvalStatus: action === "APPROVE" ? "APPROVED" : "REJECTED",
+    },
+  });
+
+  return NextResponse.json({ ok: true, approvalStatus: updated.approvalStatus });
+}

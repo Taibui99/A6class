@@ -6,23 +6,15 @@ import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
 
 const PROTECTED_PATHS = [
   HOME_PATH,
-  "/competition",
-  "/class",
   "/dashboard",
+  "/my-space",
+  "/students",
   "/praise",
   "/weekly-ranking",
   "/game-duties",
-  "/feed",
-  "/messages",
-  "/help",
-  "/profile",
-  "/tasks",
-  "/members",
-  "/achievements",
-  "/attendance",
-  "/timetable",
-  "/notices",
-  "/onboarding",
+  "/approvals",
+  "/stats",
+  "/admin",
 ];
 const AUTH_PATHS = ["/login", "/register"];
 

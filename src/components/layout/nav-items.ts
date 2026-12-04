@@ -5,6 +5,11 @@ import {
   Gamepad2,
   Zap,
   Flower2,
+  Users,
+  UserCircle2,
+  ClipboardCheck,
+  BarChart3,
+  Settings,
   type LucideIcon,
 } from "lucide-react";
 
@@ -24,6 +29,18 @@ export const navItems: NavItem[] = [
     icon: LayoutDashboard,
   },
   {
+    href: "/my-space",
+    label: "Không gian cá nhân",
+    shortLabel: "Cá nhân",
+    icon: UserCircle2,
+  },
+  {
+    href: "/students",
+    label: "Học sinh & Chấm điểm",
+    shortLabel: "Học sinh",
+    icon: Users,
+  },
+  {
     href: "/praise",
     label: "Vườn hoa việc tốt",
     shortLabel: "Tuyên dương",
@@ -40,6 +57,25 @@ export const navItems: NavItem[] = [
     label: "Trò chơi & Trực nhật",
     shortLabel: "Trò chơi",
     icon: Gamepad2,
+  },
+  {
+    href: "/approvals",
+    label: "Duyệt điểm & Lịch sử",
+    shortLabel: "Duyệt điểm",
+    icon: ClipboardCheck,
+  },
+  {
+    href: "/stats",
+    label: "Thống kê lớp",
+    shortLabel: "Thống kê",
+    icon: BarChart3,
+  },
+  {
+    href: "/admin",
+    label: "Quản trị GVCN",
+    shortLabel: "Quản trị",
+    icon: Settings,
+    teacherOnly: true,
   },
   {
     href: "/nhanh-nhu-chop",
