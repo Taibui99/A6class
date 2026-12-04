@@ -28,6 +28,7 @@ export default async function ApprovalsPage() {
   return (
     <ApprovalsClient
       isTeacher={isTeacher}
+      myUserId={user.id}
       items={rows.map((r) => ({
         id: r.id,
         amount: r.amount,
@@ -36,6 +37,7 @@ export default async function ApprovalsPage() {
         approvalStatus: r.approvalStatus,
         targetName: r.targetUser?.fullName ?? "Cả lớp",
         teamName: r.targetTeam?.name ?? "",
+        giverId: r.giverId,
         giverName: r.giver.fullName,
         createdAt: r.createdAt.toISOString(),
       }))}

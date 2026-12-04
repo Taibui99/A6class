@@ -12,23 +12,34 @@ type ApprovalItem = {
   approvalStatus: string;
   targetName: string;
   teamName: string;
+  giverId: string;
   giverName: string;
   createdAt: string;
 };
 
 export function ApprovalsClient({
   isTeacher,
+  myUserId,
   items,
 }: {
   isTeacher: boolean;
+  myUserId: string;
   items: ApprovalItem[];
 }) {
   const router = useRouter();
-  const [filter, setFilter] = useState<"PENDING" | "ALL">(isTeacher ? "PENDING" : "ALL");
+  const [filter, setFilter] = useState<"PENDING" | "MINE" | "ALL">(
+    isTeacher ? "PENDING" : "MINE"
+  );
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const pendingCount = items.filter((i) => i.approvalStatus === "PENDING").length;
-  const visible = filter === "PENDING" ? items.filter((i) => i.approvalStatus === "PENDING") : items;
+  const mineCount = items.filter((i) => i.giverId === myUserId).length;
+  const visible =
+    filter === "PENDING"
+      ? items.filter((i) => i.approvalStatus === "PENDING")
+      : filter === "MINE"
+        ? items.filter((i) => i.giverId === myUserId)
+        : items;
 
   async function handleAction(id: string, action: "APPROVE" | "REJECT") {
     setBusyId(id);
@@ -57,7 +68,20 @@ export function ApprovalsClient({
             : "Theo dõi toàn bộ lượt cộng/trừ điểm của lớp 12A6."}
         </p>
 
-        <div className="mt-3 flex gap-2">
+        <div className="mt-3 flex flex-wrap gap-2">
+          {!isTeacher && (
+            <button
+              type="button"
+              onClick={() => setFilter("MINE")}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                filter === "MINE"
+                  ? "bg-gradient-to-r from-[#EC4899] to-[#F43F5E] text-white shadow-xs"
+                  : "border border-pink-200 bg-white text-slate-600"
+              }`}
+            >
+              Phiếu tôi gửi ({mineCount})
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setFilter("PENDING")}

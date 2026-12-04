@@ -34,15 +34,24 @@ export function StudentsClient({
   criteria,
   canRecord,
   isTeacher,
+  myUserId,
+  myTeamId,
+  myRole,
 }: {
   students: StudentItem[];
   teams: TeamItem[];
   criteria: CriterionItem[];
   canRecord: boolean;
   isTeacher: boolean;
+  myUserId: string;
+  myTeamId: string;
+  myRole: string;
 }) {
   const router = useRouter();
-  const [selectedTeam, setSelectedTeam] = useState("ALL");
+  const isTeamLeader = myRole === "TEAM_LEADER" || myRole === "TEAM_VICE_LEADER";
+  const [selectedTeam, setSelectedTeam] = useState(
+    isTeamLeader && myTeamId ? myTeamId : "ALL"
+  );
   const [query, setQuery] = useState("");
   const [detailStudent, setDetailStudent] = useState<StudentItem | null>(null);
   const [recordTarget, setRecordTarget] = useState<StudentItem | null>(null);
@@ -65,6 +74,14 @@ export function StudentsClient({
   }, [students, selectedTeam, query]);
 
   const filteredCriteria = criteria.filter((c) => c.kind === kind);
+
+  const canRecordTarget = (s: StudentItem) => {
+    if (!canRecord) return false;
+    if (isTeacher) return true;
+    if (s.id === myUserId) return false;
+    if (isTeamLeader) return s.teamId === myTeamId;
+    return true;
+  };
 
   async function submitRecord(e: React.FormEvent) {
     e.preventDefault();
@@ -118,6 +135,14 @@ export function StudentsClient({
             </p>
           </div>
         </div>
+
+        {canRecord && !isTeacher && (
+          <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs font-semibold text-amber-900">
+            {isTeamLeader
+              ? `🌟 Quyền Tổ trưởng (${POSITION_LABEL[myRole] ?? myRole}): Bạn có thể bấm Chấm điểm (+/-) cho thành viên trong tổ mình. Phiếu sẽ gửi GVCN duyệt.`
+              : `🌟 Quyền Ban Cán Sự (${POSITION_LABEL[myRole] ?? myRole}): Bạn có thể bấm Chấm điểm (+/-) cho thành viên cả lớp. Phiếu sẽ gửi GVCN duyệt.`}
+          </div>
+        )}
 
         {toast && (
           <div className="mt-3 flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700">
@@ -208,7 +233,7 @@ export function StudentsClient({
                 {s.points > 0 ? `+${s.points}` : s.points}đ
               </span>
 
-              {canRecord && (
+              {canRecordTarget(s) && (
                 <button
                   type="button"
                   onClick={() => {

@@ -94,6 +94,23 @@ export async function POST(req: Request) {
     where: { classId: cls.id, userId: targetUserId },
   });
 
+  if (!isTeacher && category !== "PRAISE") {
+    if (targetUserId === user.id) {
+      return NextResponse.json(
+        { error: "Không thể tự chấm điểm cho chính mình." },
+        { status: 403 }
+      );
+    }
+    const isTeamLeader =
+      membership?.role === "TEAM_LEADER" || membership?.role === "TEAM_VICE_LEADER";
+    if (isTeamLeader && targetMembership?.teamId !== membership?.teamId) {
+      return NextResponse.json(
+        { error: "Tổ trưởng chỉ được chấm điểm cho thành viên trong tổ mình." },
+        { status: 403 }
+      );
+    }
+  }
+
   const activePeriod = await prisma.competitionPeriod.findFirst({
     where: { classId: cls.id, isActive: true },
     orderBy: { startDate: "desc" },

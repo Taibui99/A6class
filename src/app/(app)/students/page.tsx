@@ -98,6 +98,9 @@ export default async function StudentsPage() {
       criteria={criteria}
       canRecord={canRecord}
       isTeacher={isTeacher}
+      myUserId={user.id}
+      myTeamId={myMembership?.teamId ?? ""}
+      myRole={myMembership?.role ?? "STUDENT"}
     />
   );
 }
