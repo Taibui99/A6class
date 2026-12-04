@@ -13,27 +13,10 @@ import { isActivePath, navItems } from "@/components/layout/nav-items";
  * (+ Dữ liệu lớp cho giáo viên). Lọc teacher như NavTabs cũ.
  * Mục đang xem = viên thuốc gradient teal→xanh phát sáng nhẹ.
  */
-const CORE_HREFS = new Set([
-  "/dashboard",
-  "/members",
-  "/praise",
-  "/weekly-ranking",
-  "/game-duties",
-  "/attendance",
-  "/competition",
-  "/tasks",
-  "/timetable",
-  "/notices",
-  "/class",
-  HOME_PATH,
-]);
-
 export function SidebarNav({ isTeacher }: { isTeacher?: boolean }) {
   const pathname = usePathname();
 
-  const tabs = navItems.filter(
-    (item) => CORE_HREFS.has(item.href) && (!item.teacherOnly || isTeacher)
-  );
+  const tabs = navItems.filter((item) => !item.teacherOnly || isTeacher);
 
   return (
     <nav className="flex flex-col gap-1" aria-label="Điều hướng chính">
