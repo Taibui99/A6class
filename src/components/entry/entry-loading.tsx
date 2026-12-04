@@ -4,20 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-const SKY_TONES = [
-  "rgba(37,99,235,0.4)",
-  "rgba(14,116,144,0.45)",
-  "rgba(255,197,49,0.28)",
+const FLORAL_TONES = [
+  "rgba(244,63,94,0.22)",
+  "rgba(236,72,153,0.2)",
+  "rgba(251,191,36,0.18)",
 ];
 
-/**
- * Màn chờ ngắn khi `/` đưa khách về trang đăng nhập.
- *
- * Cố tình không dựng cảnh nặng: chỉ nền kẹo pop mờ, linh vật nhịp nhàng
- * và thanh tiến trình không xác định. Sau `FALLBACK_DELAY_MS` nếu điều
- * hướng chưa chạy (JS chậm, mạng lag, JS bị chặn) thì hiện nút vào thẳng,
- * để không bao giờ thành màn hình chết.
- */
 const FALLBACK_DELAY_MS = 1200;
 
 export function EntryLoading({ to = "/login" }: { to?: string }) {
@@ -35,12 +27,12 @@ export function EntryLoading({ to = "/login" }: { to?: string }) {
 
   return (
     <main
-      className="relative flex min-h-dvh w-full items-center justify-center overflow-hidden bg-[#0a182e] p-6 text-white"
+      className="relative flex min-h-dvh w-full items-center justify-center overflow-hidden bg-gradient-to-br from-rose-50 via-pink-50 to-amber-50/50 p-6 text-rose-950"
       aria-busy="true"
     >
-      {/* Nền kẹo pop: ba quầng sáng mờ trôi rất chậm */}
+      {/* Nền Pink Floral: ba quầng sáng mờ trôi nhẹ */}
       <div aria-hidden className="absolute inset-0">
-        {SKY_TONES.map((tone, index) => (
+        {FLORAL_TONES.map((tone, index) => (
           <span
             key={tone}
             className="entry-glow absolute size-[62vmin] rounded-full motion-reduce:animate-none"
@@ -56,65 +48,40 @@ export function EntryLoading({ to = "/login" }: { to?: string }) {
         ))}
       </div>
 
-      <div className="relative flex flex-col items-center gap-7 text-center">
+      <div className="relative flex flex-col items-center gap-6 text-center">
         <span
           aria-hidden
-          className="entry-bob motion-reduce:animate-none flex size-20 items-center justify-center rounded-3xl bg-white/10 ring-1 ring-white/25"
+          className="entry-bob motion-reduce:animate-none flex size-24 flex-col items-center justify-center rounded-[28px] border border-rose-200 bg-white/85 shadow-lg shadow-rose-200/50 backdrop-blur"
         >
-          <svg viewBox="6 4 78 70" width="52" height="52" aria-hidden="true">
-            <defs>
-              <linearGradient
-                id="entryApex"
-                x1="0%"
-                y1="0%"
-                x2="100%"
-                y2="100%"
-              >
-                <stop offset="0%" stopColor="#FFD964" />
-                <stop offset="55%" stopColor="#FFC531" />
-                <stop offset="100%" stopColor="#F5A800" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M 18,62 L 38,16 L 58,62 H 44 L 38,48 H 28"
-              stroke="url(#entryApex)"
-              strokeWidth="7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              fill="none"
-            />
-            <path
-              d="M 58,62 C 68,62 72,52 70,42 C 67,32 54,32 46,40 C 40,46 42,58 52,60 C 60,61 66,54 64,44"
-              stroke="url(#entryApex)"
-              strokeWidth="6.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              fill="none"
-            />
-          </svg>
+          <span className="text-4xl leading-none">🌸</span>
+          <span className="mt-1 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 px-2 py-0.5 text-[10px] font-extrabold text-white">
+            12A6
+          </span>
         </span>
 
         <div className="flex items-center gap-2.5">
-          <span className="text-lg font-black tracking-tight text-white">
-            A6<span className="text-[#FF5C8A]">CLASS</span>
+          <span className="text-xl font-black tracking-tight text-rose-950">
+            A6<span className="text-rose-500">CLASS</span>
           </span>
         </div>
 
-        {/* Thanh tiến trình không xác định */}
+        {/* Thanh tiến trình hồng phấn */}
         <div
           role="status"
           aria-live="polite"
-          className="h-1.5 w-52 overflow-hidden rounded-full bg-white/15"
+          className="h-2 w-52 overflow-hidden rounded-full bg-rose-200/70 p-0.5 ring-1 ring-rose-200"
         >
-          <span className="entry-progress block h-full w-1/3 rounded-full bg-[#38bdf8] motion-reduce:animate-none" />
+          <span className="entry-progress block h-full w-1/3 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 motion-reduce:animate-none" />
         </div>
 
-        <p className="text-sm text-white/60">Đang chuẩn bị không gian của bạn…</p>
+        <p className="text-sm font-medium text-rose-700/80">
+          Đang chuẩn bị không gian Lớp 12A6…
+        </p>
 
         {showFallback && (
           <Link
             href={to}
-            className="rounded-xl bg-white px-4 py-2 text-sm font-bold text-[#0b3b4d] transition hover:bg-white/90"
+            className="rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-rose-200 transition hover:opacity-95"
           >
             Vào thẳng trang đăng nhập
           </Link>

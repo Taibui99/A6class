@@ -6,22 +6,18 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 /**
- * Splash thuần vector — không dùng ảnh nào.
- * Nền navy + quầng teal/xanh + sao nhấp nháy + vòng quỹ đạo + mark A6 vàng,
- * chữ quét sáng, thanh tiến trình thật. Cùng ngôn ngữ với bản prototype.
+ * Splash Pink Floral — thuần vector/CSS, đồng bộ giao diện Lớp 12A6.
+ * Nền hồng phấn dịu + quầng sáng hoa anh đào + cánh hoa lấp lánh + huy hiệu 🌸 12A6
+ * và thanh tiến trình thật.
  */
 
-const RUN_MS = 1500;
-const FADE_MS = 400;
+const RUN_MS = 1400;
+const FADE_MS = 380;
 
-// Theo dõi trạng thái "đã hydration xong" mà không cần setState trong effect.
-// Trả false khi SSR/hydration, true ngay sau khi client mount — đây là cách
-// chuẩn để JS chỉ chạy sau khi trình duyệt đã render (tránh hydration mismatch).
 const subscribeAlways = () => () => {};
 const getHydrated = () => true;
 const getServerSnapshot = () => false;
 
-// Đọc prefers-reduced-motion và cập nhật khi người dùng đổi lựa chọn.
 const subscribeReduced = (onChange: () => void) => {
   if (typeof window === "undefined") return () => {};
   const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
@@ -41,19 +37,12 @@ export function SplashScreen() {
   const [progress, setProgress] = useState(0);
   const startedAt = useRef<number>(0);
 
-  // Splash hiện trên trang không phải trang chủ sau khi hydration xong.
-  // `show` chỉ lật true một lần và không tự thay đổi trong lúc animation chạy —
-  // nếu dùng biến toàn cục lật ngay thì render kế tiếp làm `skip` thành true và
-  // cleanup huỷ animation ngay, splash bị đóng băng.
-  const show = hydrated && pathname !== "/";
+  // Không hiện splash đè lên trang chủ `/` và trang khung mô phỏng `/mobile-preview`
+  // (bên trong iframe của `/mobile-preview` vẫn chạy splash bình thường).
+  const show = hydrated && pathname !== "/" && pathname !== "/mobile-preview";
   const skip = !show;
 
-  // Guard chạy animation đúng MỘT lần sau mỗi lần tải trang (hard reload sẽ nạp
-  // lại JS nên ref này reset). Sau khi đã chạy, điều hướng SPA qua lại không làm
-  // splash hiện lại.
   const playedRef = useRef(false);
-
-  // Ở chế độ giảm chuyển động, thanh tiến trình nhảy thẳng về 100.
   const shownProgress = reduced ? 100 : progress;
 
   useEffect(() => {
@@ -67,11 +56,9 @@ export function SplashScreen() {
 
     startedAt.current = performance.now();
 
-    // Thanh tiến trình chạy theo thời gian thực tới RUN_MS.
     let raf = 0;
     const tick = (now: number) => {
       const t = Math.min(1, (now - startedAt.current) / RUN_MS);
-      // easeOutExpo cho cảm giác nhanh rồi chậm
       setProgress(Math.round((1 - Math.pow(2, -9 * t)) * 100));
       if (t < 1) raf = requestAnimationFrame(tick);
     };
@@ -87,19 +74,19 @@ export function SplashScreen() {
     };
   }, [show, reduced]);
 
-  const stars = useMemo(
+  const petals = useMemo(
     () =>
-      Array.from({ length: 18 }, (_, i) => {
+      Array.from({ length: 16 }, (_, i) => {
         const s = Math.sin(i * 78.233) * 43758.5453;
         const a = s - Math.floor(s);
         const b = Math.sin(i * 12.9898) * 24634.6345;
         const c = b - Math.floor(b);
         return {
           left: a * 100,
-          top: c * 74,
-          size: 1 + a * 2.2,
-          delay: a * 4,
-          dur: 2 + c * 3.5,
+          top: c * 80,
+          size: 4 + a * 5,
+          delay: a * 3.5,
+          dur: 2.2 + c * 3,
         };
       }),
     [],
@@ -111,76 +98,79 @@ export function SplashScreen() {
     <div
       role="status"
       aria-live="polite"
-      aria-label="Đang tải A6Class"
+      aria-label="Đang tải Lớp 12A6"
       style={{
-        background: "linear-gradient(160deg,#0d2540 0%,#0a182e 100%)",
+        background:
+          "linear-gradient(155deg, #fff5f8 0%, #ffe4ec 48%, #fdf2f8 100%)",
       }}
       className={cn(
         "splash-portal fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden",
         stage === "fade" && "splash-hide",
       )}
     >
-      {/* ── Nền aurora ─────────────────────────────────────── */}
+      {/* ── Nền Pink Floral aurora ───────────────────────────── */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <span
           className="splash-blob absolute h-[62vmin] w-[62vmin] rounded-full"
           style={{
-            left: "8%",
+            left: "4%",
             top: "-14%",
-            background: "radial-gradient(circle,rgba(37,99,235,.5),transparent 68%)",
-            opacity: 0.55,
+            background:
+              "radial-gradient(circle, rgba(244,63,94,.24), transparent 68%)",
+            opacity: 0.7,
           }}
         />
         <span
           className="splash-blob absolute h-[54vmin] w-[54vmin] rounded-full"
           style={{
-            right: "4%",
-            top: "18%",
-            background: "radial-gradient(circle,rgba(14,116,144,.5),transparent 68%)",
-            opacity: 0.42,
+            right: "2%",
+            top: "16%",
+            background:
+              "radial-gradient(circle, rgba(236,72,153,.22), transparent 68%)",
+            opacity: 0.65,
             animationDelay: "-4s",
           }}
         />
         <span
           className="splash-blob absolute h-[58vmin] w-[58vmin] rounded-full"
           style={{
-            left: "26%",
-            bottom: "-22%",
-            background: "radial-gradient(circle,rgba(37,99,235,.35),transparent 68%)",
-            opacity: 0.34,
+            left: "24%",
+            bottom: "-20%",
+            background:
+              "radial-gradient(circle, rgba(251,191,36,.18), transparent 68%)",
+            opacity: 0.55,
             animationDelay: "-8s",
           }}
         />
 
-        {/* Sao nhấp nháy */}
-        {stars.map((s, i) => (
+        {/* Điểm sáng cánh hoa hồng */}
+        {petals.map((p, i) => (
           <span
             key={i}
-            className="absolute rounded-full bg-white"
+            className="absolute rounded-full bg-rose-300/70"
             style={{
-              left: `${s.left}%`,
-              top: `${s.top}%`,
-              width: s.size,
-              height: s.size,
-              animation: `splashTwinkle ${s.dur}s ease-in-out ${s.delay}s infinite`,
+              left: `${p.left}%`,
+              top: `${p.top}%`,
+              width: p.size,
+              height: p.size,
+              animation: `splashTwinkle ${p.dur}s ease-in-out ${p.delay}s infinite`,
             }}
           />
         ))}
-
       </div>
 
-      {/* ── Vòng quỹ đạo sau mark ──────────────────────── */}
+      {/* ── Vòng quỹ đạo hồng phấn ───────────────────────────── */}
       <div
         aria-hidden
         className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-        style={{ width: "min(78vmin, 420px)", aspectRatio: "1" }}
+        style={{ width: "min(78vmin, 400px)", aspectRatio: "1" }}
       >
         {[0, 1, 2].map((i) => (
           <span
             key={i}
             className="splash-ring absolute inset-0 rounded-full"
             style={{
-              border: `1px solid rgba(255,255,255,${0.28 - i * 0.06})`,
+              border: `1.5px solid rgba(244,63,94,${0.2 - i * 0.05})`,
               animationDuration: `${16 + i * 7}s`,
               animationDelay: `${-i * 5}s`,
               animationDirection: i % 2 === 0 ? "normal" : "reverse",
@@ -189,63 +179,30 @@ export function SplashScreen() {
         ))}
       </div>
 
-      {/* ── Mark A6 vàng ─────────────────────────────── */}
-      <div className="relative z-10 flex flex-col items-center">
+      {/* ── Huy hiệu 🌸 Lớp 12A6 ────────────────────────────── */}
+      <div className="relative z-10 flex flex-col items-center px-6">
         <div className="splash-mascot-in">
-          <div className="splash-mascot-float">
-            <svg
-              viewBox="6 4 78 70"
-              width="132"
-              height="132"
-              role="img"
-              aria-label="A6Class"
-              style={{ overflow: "visible" }}
-            >
-              <defs>
-                <linearGradient
-                  id="splashApex"
-                  x1="0%"
-                  y1="0%"
-                  x2="100%"
-                  y2="100%"
-                >
-                  <stop offset="0%" stopColor="#FFD964" />
-                  <stop offset="55%" stopColor="#FFC531" />
-                  <stop offset="100%" stopColor="#F5A800" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M 18,62 L 38,16 L 58,62 H 44 L 38,48 H 28"
-                stroke="url(#splashApex)"
-                strokeWidth="7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                fill="none"
-              />
-              <path
-                d="M 58,62 C 68,62 72,52 70,42 C 67,32 54,32 46,40 C 40,46 42,58 52,60 C 60,61 66,54 64,44"
-                stroke="url(#splashApex)"
-                strokeWidth="6.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                fill="none"
-              />
-            </svg>
+          <div className="splash-mascot-float flex h-28 w-28 flex-col items-center justify-center rounded-[32px] border border-rose-200/90 bg-white/85 shadow-xl shadow-rose-200/60 backdrop-blur-md">
+            <span className="text-5xl leading-none" role="img" aria-label="Hoa anh đào">
+              🌸
+            </span>
+            <span className="mt-1.5 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-white shadow-sm">
+              12A6
+            </span>
           </div>
-          {/* Quầng sáng dưới chân */}
           <div
             aria-hidden
-            className="splash-glow mx-auto -mt-3 h-5 w-28 rounded-[50%] blur-lg"
+            className="splash-glow mx-auto -mt-2 h-4 w-24 rounded-[50%] blur-md"
             style={{
               background:
-                "radial-gradient(closest-side, rgba(96,165,250,.85), transparent)",
+                "radial-gradient(closest-side, rgba(244,63,94,.45), transparent)",
             }}
           />
         </div>
 
-        {/* ── Logo ────────────────────────────────────────── */}
+        {/* ── Logo ────────────────────────────────────────────── */}
         <h1
-          className="splash-word relative mt-7 select-none text-center text-4xl font-black tracking-tight sm:text-5xl"
+          className="splash-word relative mt-6 select-none text-center text-4xl font-black tracking-tight sm:text-5xl"
           aria-label="A6Class"
         >
           {[..."A6Class"].map((ch, i) => (
@@ -254,33 +211,31 @@ export function SplashScreen() {
               aria-hidden
               className="splash-letter inline-block"
               style={{
-                animationDelay: `${420 + i * 70}ms`,
+                animationDelay: `${360 + i * 65}ms`,
                 background:
-                  "linear-gradient(180deg,#FFFFFF 35%,#BAE6FD 75%,#38BDF8)",
+                  "linear-gradient(180deg, #be185d 0%, #e11d48 55%, #f43f5e 100%)",
                 WebkitBackgroundClip: "text",
                 backgroundClip: "text",
                 color: "transparent",
-                textShadow: "0 6px 26px rgba(56,189,248,.35)",
               }}
             >
               {ch}
             </span>
           ))}
-          {/* Ánh sáng quét ngang */}
           <span
             aria-hidden
             className="splash-shine pointer-events-none absolute inset-0"
           />
         </h1>
 
-        <p className="splash-fade-in mt-1.5 text-[10px] font-bold uppercase tracking-[0.42em] text-white/60 sm:text-xs">
+        <p className="splash-fade-in mt-1.5 text-[11px] font-bold uppercase tracking-[0.34em] text-rose-700/75 sm:text-xs">
           Ngôi nhà số của lớp 12A6
         </p>
 
-        {/* ── Thanh tiến trình ─────────────────────────────── */}
+        {/* ── Thanh tiến trình ─────────────────────────────────── */}
         <div
-          className="splash-fade-in mt-8 w-[min(78vw,264px)]"
-          style={{ animationDelay: "900ms" }}
+          className="splash-fade-in mt-7 w-[min(78vw,264px)]"
+          style={{ animationDelay: "700ms" }}
         >
           <div
             role="progressbar"
@@ -288,19 +243,19 @@ export function SplashScreen() {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label="Tiến trình tải"
-            className="h-1.5 overflow-hidden rounded-full bg-white/10"
+            className="h-2 overflow-hidden rounded-full bg-rose-200/70 p-0.5 ring-1 ring-rose-200"
           >
             <div
               className="h-full rounded-full"
               style={{
                 width: `${shownProgress}%`,
-                background: "linear-gradient(90deg,#0e7490,#38bdf8)",
-                boxShadow: "0 0 14px rgba(56,189,248,.7)",
+                background: "linear-gradient(90deg, #f43f5e, #ec4899, #fb7185)",
+                boxShadow: "0 0 12px rgba(244,63,94,.45)",
                 transition: "width 90ms linear",
               }}
             />
           </div>
-          <p className="mt-2.5 text-center text-[11px] font-semibold tabular-nums text-white/60">
+          <p className="mt-2.5 text-center text-xs font-semibold tabular-nums text-rose-700/80">
             Đang mở ngôi nhà của lớp… {shownProgress}%
           </p>
         </div>

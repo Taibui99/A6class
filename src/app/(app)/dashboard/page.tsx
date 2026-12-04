@@ -321,8 +321,23 @@ export default async function DashboardPage() {
         <TeacherActivityDialog activities={activityItems} />
       )}
 
-      {/* ── P0 · Hero trạng thái lớp — gradient teal→xanh kiểu bản prototype ── */}
-      <section className="rounded-[24px] bg-gradient-to-br from-[#0b5b72] via-[#0e7490] to-[#2563eb] px-5 py-7 text-white shadow-xl sm:px-7 sm:py-8">
+      {/* ── P0 · Hero trạng thái lớp — Hồng Hoa Anh Đào 🌸 ── */}
+      <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#EC4899] via-[#F43F5E] to-[#FB7185] px-5 py-7 text-white shadow-[0_12px_32px_rgba(236,72,153,0.28)] sm:px-7 sm:py-8">
+        <svg
+          className="pointer-events-none absolute right-3 top-2 size-36 opacity-20 sm:size-44"
+          viewBox="0 0 120 120"
+          fill="none"
+        >
+          <path d="M90 15C75 28 72 48 85 60C98 48 102 28 90 15Z" fill="#FFF" />
+          <path d="M108 42C90 42 78 54 80 70C95 72 108 58 108 42Z" fill="#FDE68A" />
+          <circle cx="52" cy="40" r="10" fill="#FFF" />
+          <circle cx="68" cy="52" r="10" fill="#FFF" />
+          <circle cx="62" cy="70" r="10" fill="#FFF" />
+          <circle cx="42" cy="68" r="10" fill="#FFF" />
+          <circle cx="38" cy="49" r="10" fill="#FFF" />
+          <circle cx="52" cy="56" r="7" fill="#FDE047" />
+          <path d="M22 92C35 80 55 82 62 96C48 106 30 104 22 92Z" fill="#A7F3D0" />
+        </svg>
         <p className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-white/70">
           <span>
             {classLabel} · {dateLabel}
@@ -452,13 +467,31 @@ export default async function DashboardPage() {
               className={cn(
                 "inline-flex h-10 items-center rounded-2xl px-4 text-sm font-extrabold transition-all",
                 cta.primary
-                  ? "bg-white text-[#0b3b4d] shadow-lg hover:bg-white/90 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+                  ? "bg-white text-rose-600 shadow-lg hover:bg-rose-50"
                   : "border border-white/50 bg-transparent text-white hover:bg-white/10"
               )}
             >
               {cta.label}
             </Link>
           ))}
+          <Link
+            href="/praise"
+            className="inline-flex h-10 items-center rounded-2xl border border-white/50 bg-white/10 px-4 text-sm font-extrabold text-white transition-all hover:bg-white/20"
+          >
+            🌸 Vườn hoa việc tốt
+          </Link>
+          <Link
+            href="/weekly-ranking"
+            className="inline-flex h-10 items-center rounded-2xl border border-white/50 bg-white/10 px-4 text-sm font-extrabold text-white transition-all hover:bg-white/20"
+          >
+            🏆 Xếp hạng tuần
+          </Link>
+          <Link
+            href="/game-duties"
+            className="inline-flex h-10 items-center rounded-2xl border border-white/50 bg-white/10 px-4 text-sm font-extrabold text-white transition-all hover:bg-white/20"
+          >
+            🎮 Trò chơi tuần
+          </Link>
         </div>
       </section>
 
@@ -743,8 +776,8 @@ export default async function DashboardPage() {
         >
           <defs>
             <linearGradient id="dashArea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0e7490" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#0e7490" stopOpacity="0.03" />
+              <stop offset="0%" stopColor="#ec4899" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#ec4899" stopOpacity="0.03" />
             </linearGradient>
           </defs>
           {[0.25, 0.5, 0.75].map((f) => (
@@ -763,7 +796,7 @@ export default async function DashboardPage() {
             <path
               d={chartLine}
               fill="none"
-              stroke="#0e7490"
+              stroke="#ec4899"
               strokeWidth="2.8"
               strokeLinecap="round"
             />

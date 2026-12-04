@@ -1,6 +1,7 @@
 import { cache } from "react";
 
 import { auth } from "@/lib/auth/server";
+import { getSessionUserId } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 
 export type CurrentUser = {
@@ -11,10 +12,43 @@ export type CurrentUser = {
   role: "TEACHER" | "STUDENT" | "ADMIN";
   defaultClassName: string | null;
   className: string | null;
+  mustChangePassword?: boolean;
 };
 
-/** Lấy user đang đăng nhập kèm hồ sơ từ DB (match theo email). id = prisma User id. */
+/** Lấy user đang đăng nhập kèm hồ sơ từ DB. Ưu tiên a6_session (chọn tên + mật khẩu). */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
+  const sessionUid = await getSessionUserId();
+  if (sessionUid) {
+    const profile = await prisma.user.findUnique({
+      where: { id: sessionUid },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        avatarUrl: true,
+        role: true,
+        status: true,
+        mustChangePassword: true,
+        memberships: {
+          take: 1,
+          select: { class: { select: { name: true } } },
+        },
+      },
+    });
+    if (profile && profile.status === "ACTIVE") {
+      return {
+        id: profile.id,
+        email: profile.email,
+        fullName: profile.fullName,
+        avatarUrl: profile.avatarUrl,
+        role: profile.role,
+        defaultClassName: profile.memberships[0]?.class?.name ?? null,
+        className: profile.memberships[0]?.class?.name ?? null,
+        mustChangePassword: profile.mustChangePassword,
+      };
+    }
+  }
+
   const { data: session } = await auth.getSession();
   const authUser = session?.user;
   if (!authUser?.email) return null;

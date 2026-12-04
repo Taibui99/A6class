@@ -5,9 +5,9 @@
    teal→xanh, nút teal chữ trắng, nền sáng xanh xám. Giữ nguyên TÊN biến để
    100+ chỗ dùng token tự đổi theo — không sửa từng file. */
 :root {
-  --primary: #0e7490;
-  --primary-hover: #0b5b72;
-  --primary-light: rgba(14, 116, 144, 0.1);
+  --primary: #ec4899;
+  --primary-hover: #db2777;
+  --primary-light: rgba(236, 72, 153, 0.12);
   --primary-muted: rgba(14, 116, 144, 0.25);
   /* Trắng viết trên nút teal — dùng cho text-primary-foreground. */
   --primary-ink: #FFFFFF;
@@ -30,11 +30,11 @@
   --warning-light: rgba(181, 71, 8, 0.1);
   --danger: #D92D20;
   --danger-light: rgba(217, 45, 32, 0.08);
-  --bg: #edf2f7;
+  --bg: #fff7fa;
   --surface: #FFFFFF;
-  --surface-hover: #eef4f9;
-  --surface-elevated: #e6eef5;
-  --border: #E2E8F0;
+  --surface-hover: #fff1f6;
+  --surface-elevated: #fdf2f8;
+  --border: #fbcfe8;
   --border-strong: #1E1B16;
   /* Tương phản trên nền sáng: navy ≈ 14:1, phụ ≈ 7:1, mờ ≈ 4.6:1. */
   --text: #0f2440;

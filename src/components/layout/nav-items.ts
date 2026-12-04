@@ -11,6 +11,8 @@ import {
   ClipboardCheck,
   CalendarDays,
   Bell,
+  Sparkles,
+  Gamepad2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -42,6 +44,24 @@ export const navItems: NavItem[] = [
     label: "Học sinh",
     shortLabel: "Học sinh",
     icon: UsersRound,
+  },
+  {
+    href: "/praise",
+    label: "Vườn hoa việc tốt",
+    shortLabel: "Tuyên dương",
+    icon: Sparkles,
+  },
+  {
+    href: "/weekly-ranking",
+    label: "Xếp hạng tuần",
+    shortLabel: "Xếp hạng",
+    icon: Trophy,
+  },
+  {
+    href: "/game-duties",
+    label: "Trò chơi tuần",
+    shortLabel: "Trò chơi",
+    icon: Gamepad2,
   },
   {
     href: "/attendance",

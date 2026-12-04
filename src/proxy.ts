@@ -2,12 +2,16 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { auth } from "@/lib/auth/server";
 import { HOME_PATH } from "@/lib/home";
+import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
 
 const PROTECTED_PATHS = [
   HOME_PATH,
   "/competition",
   "/class",
   "/dashboard",
+  "/praise",
+  "/weekly-ranking",
+  "/game-duties",
   "/feed",
   "/messages",
   "/help",
@@ -58,6 +62,16 @@ export async function proxy(request: NextRequest) {
 
   if (!isProtected && !isAuthPage) return NextResponse.next();
   if (!process.env.NEON_AUTH_BASE_URL || !process.env.NEON_AUTH_COOKIE_SECRET) {
+    return NextResponse.next();
+  }
+
+  const pickSession = verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value);
+  if (pickSession) {
+    if (isAuthPage) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/dashboard";
+      return NextResponse.redirect(url);
+    }
     return NextResponse.next();
   }
 

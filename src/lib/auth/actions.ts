@@ -1,9 +1,10 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 import { auth } from "@/lib/auth/server";
+import { SESSION_COOKIE } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 import { HOME_PATH } from "@/lib/home";
 
@@ -103,7 +104,13 @@ export async function signUp(
 }
 
 export async function signOut(): Promise<void> {
-  await auth.signOut();
+  const store = await cookies();
+  store.delete(SESSION_COOKIE);
+  try {
+    await auth.signOut();
+  } catch {
+    // Ignore if no Neon Auth session
+  }
   redirect("/login");
 }
 

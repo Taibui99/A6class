@@ -2,30 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Trophy, ListTodo, LayoutDashboard, LayoutGrid, Newspaper } from "lucide-react";
+import { Trophy, Gamepad2, LayoutDashboard, LayoutGrid, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { HOME_PATH } from "@/lib/home";
 
-/**
- * 5 đích theo mental model học sinh (DESIGN-REDESIGN.md §5.1):
- * Tổng quan → Bảng lớp → Thi đua → Nhiệm vụ → Công cụ.
- * Pop Gen-Z: active = pill mực chữ kem — không glassmorphism,
- * không floating, không gradient. Hit area ≥44px.
- */
 export function BottomNav() {
   const pathname = usePathname();
 
   const items = [
-    { href: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
-    { href: "/feed", label: "Bảng lớp", icon: Newspaper },
-    { href: "/competition", label: "Thi đua", icon: Trophy },
-    { href: "/tasks", label: "Việc lớp", icon: ListTodo },
-    { href: HOME_PATH, label: "Công cụ", icon: LayoutGrid },
+    { href: "/dashboard", label: "Trang chủ", icon: LayoutDashboard },
+    { href: "/praise", label: "Tuyên dương", icon: Sparkles },
+    { href: "/weekly-ranking", label: "Xếp hạng", icon: Trophy },
+    { href: "/game-duties", label: "Trò chơi", icon: Gamepad2 },
+    { href: HOME_PATH, label: "Thêm", icon: LayoutGrid },
   ];
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
-      <nav className="flex items-stretch justify-around px-1">
+    <div className="fixed inset-x-3 bottom-2.5 z-40 rounded-full border border-rose-200/80 bg-white/90 px-2 shadow-[0_8px_28px_rgba(236,72,153,0.18)] backdrop-blur-xl md:hidden">
+      <nav className="grid h-14 grid-cols-5 items-center">
         {items.map((item) => {
           const Icon = item.icon;
           const isActive =
@@ -39,12 +33,12 @@ export function BottomNav() {
               href={item.href}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-bold transition-all",
-                isActive ? "bg-primary text-primary-ink" : "text-text-muted"
+                "flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition-all",
+                isActive ? "scale-105 text-rose-600" : "text-slate-400"
               )}
             >
-              <Icon className="size-5 shrink-0" aria-hidden />
-              <span className="truncate">{item.label}</span>
+              <Icon className={cn("size-4 shrink-0", isActive ? "stroke-[2.5]" : "stroke-[1.9]")} aria-hidden />
+              <span className="max-w-[62px] truncate">{item.label}</span>
             </Link>
           );
         })}

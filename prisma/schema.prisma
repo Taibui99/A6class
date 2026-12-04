@@ -13,10 +13,12 @@ datasource db {
 // ============================================
 
 model User {
-  id          String     @id @default(cuid())
-  email       String     @unique
-  fullName    String
-  avatarUrl   String?
+  id                 String     @id @default(cuid())
+  email              String     @unique
+  fullName           String
+  passwordHash       String?
+  mustChangePassword Boolean    @default(true)
+  avatarUrl          String?
   phone       String?
   dateOfBirth DateTime?
   role        UserRole   @default(STUDENT)
@@ -89,6 +91,7 @@ model Class {
   attendanceRecords  AttendanceRecord[]
   timetableSlots     TimetableSlot[]
   gameQuiz           GameQuiz?
+  weeklyGameDuties   WeeklyGameDuty[]
 }
 
 model ClassMembership {
@@ -701,4 +704,24 @@ model GameQuiz {
   updatedAt DateTime @updatedAt
 
   class Class @relation(fields: [classId], references: [id], onDelete: Cascade)
+}
+
+/// Phân công nhiệm vụ tổ chức trò chơi sinh hoạt lớp hàng tuần.
+model WeeklyGameDuty {
+  id            String   @id @default(cuid())
+  classId       String
+  weekNumber    Int
+  weekLabel     String
+  assignedNames String
+  gameName      String
+  materials     String?
+  description   String?
+  status        String   @default("UPCOMING")
+  createdByName String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  class Class @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@index([classId, weekNumber])
 }
