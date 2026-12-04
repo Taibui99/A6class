@@ -80,5 +80,33 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true });
   }
 
+  if (action === "SET_WEEK") {
+    const weekName = String(body.weekName ?? "").trim();
+    const cls = await prisma.class.findFirst();
+    if (!cls || !weekName) {
+      return NextResponse.json({ error: "Thiếu tên tuần." }, { status: 400 });
+    }
+    const active = await prisma.competitionPeriod.findFirst({
+      where: { classId: cls.id, isActive: true },
+    });
+    if (active) {
+      await prisma.competitionPeriod.update({
+        where: { id: active.id },
+        data: { name: weekName },
+      });
+    } else {
+      await prisma.competitionPeriod.create({
+        data: {
+          classId: cls.id,
+          name: weekName,
+          startDate: new Date(),
+          endDate: new Date(Date.now() + 7 * 86400000),
+          isActive: true,
+        },
+      });
+    }
+    return NextResponse.json({ ok: true, message: `Đã cập nhật tuần hiện tại thành "${weekName}".` });
+  }
+
   return NextResponse.json({ error: "Hành động không hỗ trợ." }, { status: 400 });
 }

@@ -30,14 +30,17 @@ const POSITIONS = [
 ];
 
 export function AdminClient({
+  currentWeekName,
   students,
   criteria,
 }: {
+  currentWeekName: string;
   students: AdminStudent[];
   criteria: AdminCriterion[];
 }) {
   const router = useRouter();
   const [msg, setMsg] = useState("");
+  const [weekName, setWeekName] = useState(currentWeekName);
   const [label, setLabel] = useState("");
   const [kind, setKind] = useState<"POSITIVE" | "NEGATIVE">("POSITIVE");
   const [points, setPoints] = useState("2");
@@ -85,6 +88,30 @@ export function AdminClient({
             {msg}
           </p>
         )}
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!weekName.trim()) return;
+            postAdmin({ action: "SET_WEEK", weekName: weekName.trim() });
+          }}
+          className="mt-3 flex flex-wrap items-center gap-2 border-t border-pink-100 pt-3"
+        >
+          <span className="text-xs font-bold text-slate-600">Tuần học hiện tại:</span>
+          <input
+            type="text"
+            value={weekName}
+            onChange={(e) => setWeekName(e.target.value)}
+            placeholder="VD: Tuần 13"
+            className="w-36 rounded-xl border border-pink-200 px-3 py-1.5 text-xs font-bold outline-hidden focus:border-rose-400"
+          />
+          <button
+            type="submit"
+            className="rounded-xl bg-gradient-to-r from-[#EC4899] to-[#F43F5E] px-3 py-1.5 text-xs font-extrabold text-white"
+          >
+            Lưu tuần
+          </button>
+        </form>
       </div>
 
       {/* Add Criterion */}

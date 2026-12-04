@@ -11,7 +11,7 @@ export default async function AdminPage() {
   if (user.role !== "TEACHER" && user.role !== "ADMIN") redirect("/dashboard");
 
   const cls = await prisma.class.findFirst();
-  const [memberships, criteria] = cls
+  const [memberships, criteria, activePeriod] = cls
     ? await Promise.all([
         prisma.classMembership.findMany({
           where: {
@@ -29,11 +29,17 @@ export default async function AdminPage() {
           orderBy: [{ kind: "asc" }, { sortOrder: "asc" }],
           select: { id: true, label: true, kind: true, points: true, isActive: true },
         }),
+        prisma.competitionPeriod.findFirst({
+          where: { classId: cls.id, isActive: true },
+          orderBy: { startDate: "desc" },
+          select: { name: true },
+        }),
       ])
-    : [[], []];
+    : [[], [], null];
 
   return (
     <AdminClient
+      currentWeekName={activePeriod?.name ?? "Tuần 13"}
       students={memberships.map((m) => ({
         membershipId: m.id,
         userId: m.user.id,
