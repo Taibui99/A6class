@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Trophy, Gamepad2, LayoutDashboard, LayoutGrid, Sparkles } from "lucide-react";
+import { Trophy, Gamepad2, LayoutDashboard, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { HOME_PATH } from "@/lib/home";
 
 export function BottomNav() {
   const pathname = usePathname();
@@ -14,12 +13,11 @@ export function BottomNav() {
     { href: "/praise", label: "Tuyên dương", icon: Sparkles },
     { href: "/weekly-ranking", label: "Xếp hạng", icon: Trophy },
     { href: "/game-duties", label: "Trò chơi", icon: Gamepad2 },
-    { href: HOME_PATH, label: "Thêm", icon: LayoutGrid },
   ];
 
   return (
     <div className="fixed inset-x-3 bottom-2.5 z-40 rounded-full border border-rose-200/80 bg-white/90 px-2 shadow-[0_8px_28px_rgba(236,72,153,0.18)] backdrop-blur-xl md:hidden">
-      <nav className="grid h-14 grid-cols-5 items-center">
+      <nav className="grid h-14 grid-cols-4 items-center">
         {items.map((item) => {
           const Icon = item.icon;
           const isActive =
@@ -38,7 +36,7 @@ export function BottomNav() {
               )}
             >
               <Icon className={cn("size-4 shrink-0", isActive ? "stroke-[2.5]" : "stroke-[1.9]")} aria-hidden />
-              <span className="max-w-[62px] truncate">{item.label}</span>
+              <span className="truncate">{item.label}</span>
             </Link>
           );
         })}
