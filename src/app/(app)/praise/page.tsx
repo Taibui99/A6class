@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { Award, Heart, Sparkles } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/current";
 import { prisma } from "@/lib/prisma";
+import { PraiseSendForm } from "./praise-send-form";
 
 export default async function PraisePage() {
   const user = await getCurrentUser();
@@ -14,23 +15,33 @@ export default async function PraisePage() {
   const classId =
     membership?.classId ?? (await prisma.class.findFirst({ select: { id: true } }))?.id;
 
-  const praises = classId
-    ? await prisma.pointTransaction.findMany({
-        where: { classId, amount: { gt: 0 }, targetUserId: { not: null } },
-        orderBy: { createdAt: "desc" },
-        take: 48,
-        select: {
-          id: true,
-          amount: true,
-          reason: true,
-          note: true,
-          createdAt: true,
-          targetUser: { select: { fullName: true } },
-          targetTeam: { select: { name: true } },
-          giver: { select: { fullName: true } },
-        },
-      })
-    : [];
+  const [praises, peers] = classId
+    ? await Promise.all([
+        prisma.pointTransaction.findMany({
+          where: { classId, amount: { gt: 0 }, targetUserId: { not: null }, approvalStatus: "APPROVED" },
+          orderBy: { createdAt: "desc" },
+          take: 48,
+          select: {
+            id: true,
+            amount: true,
+            reason: true,
+            note: true,
+            createdAt: true,
+            targetUser: { select: { fullName: true } },
+            targetTeam: { select: { name: true } },
+            giver: { select: { fullName: true } },
+          },
+        }),
+        prisma.classMembership.findMany({
+          where: { classId, userId: { not: user.id }, user: { role: "STUDENT", status: "ACTIVE" } },
+          include: {
+            user: { select: { id: true, fullName: true } },
+            team: { select: { name: true } },
+          },
+          orderBy: { user: { fullName: "asc" } },
+        }),
+      ])
+    : [[], []];
 
   return (
     <div className="space-y-5">
@@ -55,6 +66,14 @@ export default async function PraisePage() {
           </div>
         </div>
       </div>
+
+      <PraiseSendForm
+        peers={peers.map((p) => ({
+          id: p.user.id,
+          fullName: p.user.fullName,
+          teamName: p.team?.name ?? "12A6",
+        }))}
+      />
 
       {praises.length === 0 ? (
         <div className="rounded-3xl border border-rose-100 bg-white p-10 text-center text-xs text-slate-400">
