@@ -272,31 +272,25 @@ export default async function DashboardPage() {
     .sort((a, b) => taskUrgency(a, now) - taskUrgency(b, now))
     .slice(0, 3);
 
-  // Lối tắt theo vai trò — mỗi nhóm một việc cần làm ngay.
+  // Lối tắt theo vai trò — dẫn thẳng tới các trang mới hoạt động 100%.
   const ctas =
     roleGroup === "teacher"
       ? [
-          { label: "Giao việc", href: "/tasks", primary: true },
-          { label: "Nhập / Xem điểm", href: "/competition" },
-          { label: "Bảng tin lớp", href: "/feed" },
+          { label: "Chấm điểm HS", href: "/students", primary: true },
+          { label: "Duyệt điểm", href: "/approvals" },
+          { label: "Quản trị GVCN", href: "/admin" },
         ]
-      : roleGroup === "monitor"
+      : roleGroup === "monitor" || roleGroup === "leader"
         ? [
-            { label: "Nhập / Xem điểm", href: "/competition", primary: true },
-            { label: "Việc của lớp", href: "/tasks" },
-            { label: "Thành viên", href: "/members" },
+            { label: "Chấm điểm HS", href: "/students", primary: true },
+            { label: "Không gian của tôi", href: "/my-space" },
+            { label: "Thống kê lớp", href: "/stats" },
           ]
-        : roleGroup === "leader"
-          ? [
-              { label: "Điểm tổ mình", href: "/competition", primary: true },
-              { label: "Việc của tổ", href: "/tasks" },
-              { label: "Bảng thành tích", href: "/achievements" },
-            ]
-          : [
-              { label: "Xem bảng điểm", href: "/competition", primary: true },
-              { label: "Việc của tôi", href: "/tasks" },
-              { label: "Bảng thành tích", href: "/achievements" },
-            ];
+        : [
+            { label: "Không gian của tôi", href: "/my-space", primary: true },
+            { label: "Danh sách lớp", href: "/students" },
+            { label: "Thống kê lớp", href: "/stats" },
+          ];
 
   const announcements = data?.announcements ?? [];
 
@@ -528,7 +522,7 @@ export default async function DashboardPage() {
             title="Tổ nào đang dẫn?"
             subtitle="Bảng điểm vừa cập nhật"
             linkLabel="Xem chi tiết"
-            href="/competition"
+            href="/weekly-ranking"
           />
 
           <ol className="mt-4">
@@ -548,7 +542,7 @@ export default async function DashboardPage() {
                 return (
                   <li key={team.id}>
                     <Link
-                      href="/competition"
+                      href="/weekly-ranking"
                       className="flex items-center gap-4 rounded-lg border-b border-border px-1 py-3.5 transition-colors last:border-b-0 hover:bg-surface-hover"
                     >
                       <span
@@ -627,10 +621,10 @@ export default async function DashboardPage() {
                 : "Chưa thiết lập tiêu chí chấm điểm"}
             </span>
             <Link
-              href="/competition"
+              href="/students"
               className="shrink-0 font-bold text-primary transition-colors hover:underline"
             >
-              Nhập / Xem điểm chi tiết
+              Chấm / Xem điểm từng HS
             </Link>
           </div>
         </section>
@@ -653,8 +647,8 @@ export default async function DashboardPage() {
                   ? "Toàn bộ việc của lớp"
                   : "Việc áp cho bạn và tổ bạn"
             }
-            linkLabel={roleGroup === "teacher" ? "Giao việc" : "Tất cả việc"}
-            href="/tasks"
+            linkLabel={roleGroup === "teacher" ? "Duyệt điểm" : "Lịch sử lớp"}
+            href="/approvals"
           />
 
           {sortedTasks.length === 0 ? (
@@ -683,38 +677,38 @@ export default async function DashboardPage() {
                 {scopedToMyTeam && classTasks.length > 0 ? (
                   <>
                     <Link
-                      href="/tasks"
+                      href="/approvals"
                       className="inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary-hover"
                     >
-                      Tất cả việc của lớp
+                      Lịch sử điểm lớp
                     </Link>
                     <Link
-                      href="/feed"
+                      href="/praise"
                       className="inline-flex h-9 items-center rounded-2xl border-2 border-[#1E1B16] bg-white px-4 text-sm font-bold text-[#1E1B16] transition-colors hover:bg-surface-hover"
                     >
-                      Bảng tin lớp
+                      Vườn hoa việc tốt
                     </Link>
                   </>
                 ) : isTeacher ? (
                   <Link
-                    href="/tasks"
+                    href="/students"
                     className="inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary-hover"
                   >
-                    Giao việc cho tổ
+                    Chấm điểm học sinh
                   </Link>
                 ) : (
                   <>
                     <Link
-                      href="/competition"
+                      href="/weekly-ranking"
                       className="inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary-hover"
                     >
-                      Xem bảng điểm
+                      Xem bảng xếp hạng
                     </Link>
                     <Link
-                      href="/achievements"
+                      href="/stats"
                       className="inline-flex h-9 items-center rounded-2xl border-2 border-[#1E1B16] bg-white px-4 text-sm font-bold text-[#1E1B16] transition-colors hover:bg-surface-hover"
                     >
-                      Bảng thành tích
+                      Thống kê lớp
                     </Link>
                   </>
                 )}
