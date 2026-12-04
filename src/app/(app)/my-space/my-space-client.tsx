@@ -28,29 +28,36 @@ export function MySpaceClient({
   rank: number | null;
   logs: LogItem[];
 }) {
+  const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [msg, setMsg] = useState("");
+  const [isErr, setIsErr] = useState(false);
   const [saving, setSaving] = useState(false);
 
   async function handleChangePassword(e: React.FormEvent) {
     e.preventDefault();
-    if (newPassword.trim().length < 4) {
-      setMsg("Mật khẩu mới cần ít nhất 4 ký tự.");
+    if (newPassword.trim().length < 6) {
+      setIsErr(true);
+      setMsg("Mật khẩu mới cần ít nhất 6 ký tự.");
       return;
     }
     setSaving(true);
     setMsg("");
+    setIsErr(false);
     try {
       const res = await fetch("/api/auth/change-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ newPassword }),
+        body: JSON.stringify({ currentPassword, newPassword }),
       });
       const json = await res.json();
       if (res.ok) {
+        setIsErr(false);
         setMsg("Đã đổi mật khẩu thành công!");
+        setCurrentPassword("");
         setNewPassword("");
       } else {
+        setIsErr(true);
         setMsg(json.error || "Không thể đổi mật khẩu.");
       }
     } finally {
@@ -101,24 +108,37 @@ export function MySpaceClient({
           <Key className="size-4 text-rose-500" />
           Đổi mật khẩu tài khoản
         </h2>
-        <div className="mt-2.5 flex gap-2">
+        <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
           <input
             type="password"
+            required
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+            placeholder="Mật khẩu hiện tại"
+            className="min-w-0 rounded-2xl border border-pink-200 bg-[#FFFDF9] px-3.5 py-2.5 text-xs outline-hidden focus:border-rose-400"
+          />
+          <input
+            type="password"
+            required
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            placeholder="Nhập mật khẩu mới (tối thiểu 4 ký tự)"
-            className="min-w-0 flex-1 rounded-2xl border border-pink-200 bg-[#FFFDF9] px-3.5 py-2.5 text-xs outline-hidden focus:border-rose-400"
+            placeholder="Mật khẩu mới (tối thiểu 6 ký tự)"
+            className="min-w-0 rounded-2xl border border-pink-200 bg-[#FFFDF9] px-3.5 py-2.5 text-xs outline-hidden focus:border-rose-400"
           />
           <button
             type="submit"
             disabled={saving}
             className="shrink-0 rounded-2xl bg-gradient-to-r from-[#EC4899] to-[#F43F5E] px-4 py-2.5 text-xs font-extrabold text-white shadow-xs hover:brightness-105 disabled:opacity-50"
           >
-            {saving ? "Lưu..." : "Cập nhật"}
+            {saving ? "Đang lưu..." : "Cập nhật mật khẩu"}
           </button>
         </div>
         {msg && (
-          <p className="mt-2 flex items-center gap-1 text-xs font-bold text-emerald-600">
+          <p
+            className={`mt-2 flex items-center gap-1 text-xs font-bold ${
+              isErr ? "text-rose-600" : "text-emerald-600"
+            }`}
+          >
             <CheckCircle2 className="size-3.5" />
             {msg}
           </p>

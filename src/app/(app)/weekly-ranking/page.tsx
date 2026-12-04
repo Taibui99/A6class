@@ -3,6 +3,8 @@ import { getCurrentUser } from "@/lib/auth/current";
 import { prisma } from "@/lib/prisma";
 import { WeeklyRankingClient } from "./weekly-ranking-client";
 
+export const dynamic = "force-dynamic";
+
 export default async function WeeklyRankingPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
@@ -49,7 +51,7 @@ export default async function WeeklyRankingPage() {
       select: { id: true, name: true, startDate: true, endDate: true, isActive: true },
     }),
     prisma.pointTransaction.findMany({
-      where: { classId: cls.id, targetUserId: { not: null } },
+      where: { classId: cls.id, targetUserId: { not: null }, approvalStatus: "APPROVED" },
       select: { targetUserId: true, amount: true, periodId: true, createdAt: true },
     }),
   ]);

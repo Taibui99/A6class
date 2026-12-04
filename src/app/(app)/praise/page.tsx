@@ -4,6 +4,8 @@ import { getCurrentUser } from "@/lib/auth/current";
 import { prisma } from "@/lib/prisma";
 import { PraiseSendForm } from "./praise-send-form";
 
+export const dynamic = "force-dynamic";
+
 export default async function PraisePage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Key, ShieldAlert, X } from "lucide-react";
 
@@ -68,9 +69,18 @@ export function FirstLoginBanner({ isTeacher }: { isTeacher: boolean }) {
         </div>
       </div>
 
-      {openModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-xs">
-          <form onSubmit={handleChange} className="w-full max-w-sm space-y-3 rounded-3xl bg-white p-6 shadow-2xl">
+      {openModal &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/55 p-4"
+            onClick={() => setOpenModal(false)}
+          >
+            <form
+              onSubmit={handleChange}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-sm space-y-3 rounded-3xl bg-white p-6 shadow-2xl"
+            >
             <div className="flex items-center justify-between">
               <h3 className="flex items-center gap-2 text-base font-extrabold text-[#173B82]">
                 <Key className="size-4 text-rose-500" />
@@ -111,8 +121,9 @@ export function FirstLoginBanner({ isTeacher }: { isTeacher: boolean }) {
               {saving ? "Đang lưu..." : "Lưu mật khẩu mới"}
             </button>
           </form>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </>
   );
 }
