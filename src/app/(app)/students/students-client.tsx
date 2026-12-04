@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Search, PlusCircle, X, CheckCircle2, Users, Sparkles } from "lucide-react";
 
@@ -254,16 +255,18 @@ export function StudentsClient({
         ))}
       </div>
 
-      {/* Student Detail Modal */}
-      {detailStudent && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-3 sm:items-center"
-          onClick={() => setDetailStudent(null)}
-        >
+      {/* Student Detail Modal (portaled to document.body so AnimatedPage transform never traps fixed positioning) */}
+      {detailStudent &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            className="w-full max-w-md rounded-3xl border border-pink-200 bg-white p-5 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/55 p-4"
+            onClick={() => setDetailStudent(null)}
           >
+            <div
+              className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-pink-200 bg-white p-5 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
             <div className="flex items-start justify-between gap-3 border-b border-pink-100 pb-3">
               <div>
                 <h2 className="text-base font-extrabold text-[#173B82]">{detailStudent.fullName}</h2>
@@ -309,21 +312,24 @@ export function StudentsClient({
                 ))
               )}
             </div>
-          </div>
-        </div>
-      )}
+            </div>
+          </div>,
+          document.body
+        )}
 
-      {/* Record Point Modal */}
-      {recordTarget && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-3 sm:items-center"
-          onClick={() => setRecordTarget(null)}
-        >
-          <form
-            onSubmit={submitRecord}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md space-y-3 rounded-3xl border border-pink-200 bg-white p-5 shadow-2xl"
+      {/* Record Point Modal (portaled to document.body) */}
+      {recordTarget &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/55 p-4"
+            onClick={() => setRecordTarget(null)}
           >
+            <form
+              onSubmit={submitRecord}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[88dvh] w-full max-w-md space-y-3 overflow-y-auto rounded-3xl border border-pink-200 bg-white p-5 shadow-2xl"
+            >
             <div className="flex items-center justify-between border-b border-pink-100 pb-3">
               <div>
                 <h2 className="flex items-center gap-1.5 text-base font-extrabold text-[#173B82]">
@@ -432,8 +438,9 @@ export function StudentsClient({
               {saving ? "Đang lưu..." : isTeacher ? "Xác nhận ghi điểm" : "Gửi phiếu chờ GVCN duyệt"}
             </button>
           </form>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </div>
   );
 }
