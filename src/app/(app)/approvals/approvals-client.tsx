@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ClipboardCheck, Check, X } from "lucide-react";
+import { Check, X } from "lucide-react";
+import { PageHero } from "@/components/layout/page-hero";
 
 type ApprovalItem = {
   id: string;
@@ -57,18 +58,24 @@ export function ApprovalsClient({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-[24px] border border-pink-200/80 bg-white p-4 shadow-xs">
-        <h1 className="flex items-center gap-2 text-lg font-extrabold text-[#173B82]">
-          <ClipboardCheck className="size-5 text-rose-500" />
-          {isTeacher ? "Duyệt điểm & Lịch sử lớp" : "Lịch sử cộng / trừ điểm lớp"}
-        </h1>
-        <p className="mt-0.5 text-xs text-slate-500">
-          {isTeacher
+      <PageHero
+        badge="🌸 DUYỆT ĐIỂM & LỊCH SỬ"
+        title={isTeacher ? "Duyệt điểm & Lịch sử lớp" : "Lịch sử cộng / trừ điểm lớp"}
+        subtitle={
+          isTeacher
             ? `Có ${pendingCount} phiếu ghi nhận từ cán sự đang chờ GVCN duyệt.`
-            : "Theo dõi toàn bộ lượt cộng/trừ điểm của lớp 12A6."}
-        </p>
+            : "Theo dõi toàn bộ lượt cộng/trừ điểm của lớp 12A6."
+        }
+        right={
+          <div className="rounded-2xl border border-rose-200 bg-white/90 px-4 py-2 text-center shadow-2xs">
+            <div className="text-xl font-black text-rose-600">{pendingCount}</div>
+            <div className="text-[11px] font-bold text-slate-500">Đang chờ duyệt</div>
+          </div>
+        }
+      />
 
-        <div className="mt-3 flex flex-wrap gap-2">
+      <div className="rounded-3xl border border-rose-100 bg-white p-3.5 shadow-xs">
+        <div className="flex flex-wrap gap-2">
           {!isTeacher && (
             <button
               type="button"

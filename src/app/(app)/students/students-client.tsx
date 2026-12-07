@@ -8,12 +8,12 @@ import {
   PlusCircle,
   X,
   CheckCircle2,
-  Users,
   Sparkles,
   CheckSquare,
   Square,
   Zap,
 } from "lucide-react";
+import { PageHero } from "@/components/layout/page-hero";
 
 type StudentItem = {
   id: string;
@@ -184,38 +184,33 @@ export function StudentsClient({
 
   return (
     <div className="space-y-4">
-      {/* Header */}
-      <div className="rounded-[26px] border border-pink-200/80 bg-gradient-to-br from-white via-pink-50/50 to-rose-50/70 p-4 shadow-xs sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="flex items-center gap-2 text-lg font-black text-[#173B82] sm:text-xl">
-              <Users className="size-5 text-rose-500" />
-              Danh sách Lớp 12A6 ({students.length} HS)
-            </h1>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Bấm vào tên học sinh để xem lịch sử điểm
-              {canRecord ? " • Bấm +1đ nhanh, Chấm chi tiết hoặc Chọn nhiều" : ""}.
-            </p>
-          </div>
-
-          {canRecord && (
+      <PageHero
+        badge="🌸 THÀNH VIÊN & CHẤM ĐIỂM"
+        title={`Danh sách Lớp 12A6 (${students.length} HS)`}
+        subtitle={`Bấm vào tên học sinh để xem lịch sử điểm${canRecord ? " • Cộng nhanh +1đ, Chấm chi tiết hoặc Chấm hàng loạt" : ""}.`}
+        right={
+          canRecord ? (
             <button
               type="button"
               onClick={() => {
                 setBatchMode(!batchMode);
                 setSelectedIds([]);
               }}
-              className={`inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-extrabold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-extrabold transition ${
                 batchMode
                   ? "bg-slate-900 text-white shadow-xs"
-                  : "border border-rose-200 bg-white text-rose-600 hover:bg-rose-50"
+                  : "border border-rose-200 bg-white text-rose-600 shadow-2xs hover:bg-rose-50"
               }`}
             >
               <CheckSquare className="size-4" />
               {batchMode ? "Thoát chọn nhiều" : "Chấm hàng loạt"}
             </button>
-          )}
-        </div>
+          ) : undefined
+        }
+      />
+
+      {/* Filter & Search Bar */}
+      <div className="rounded-3xl border border-rose-100 bg-white p-4 shadow-xs">
 
         {canRecord && !isTeacher && (
           <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs font-semibold text-amber-900">
@@ -413,7 +408,7 @@ export function StudentsClient({
             >
               <div className="flex items-start justify-between gap-3 border-b border-pink-100 pb-3">
                 <div>
-                  <h2 className="text-base font-extrabold text-[#173B82]">{detailStudent.fullName}</h2>
+                  <h2 className="text-base font-extrabold text-slate-900">{detailStudent.fullName}</h2>
                   <p className="text-xs text-slate-500">
                     {detailStudent.teamName} • {POSITION_LABEL[detailStudent.position] ?? detailStudent.position} •{" "}
                     <strong className="text-rose-600">{detailStudent.points} điểm</strong>
@@ -476,7 +471,7 @@ export function StudentsClient({
             >
               <div className="flex items-center justify-between border-b border-pink-100 pb-3">
                 <div>
-                  <h2 className="flex items-center gap-1.5 text-base font-extrabold text-[#173B82]">
+                  <h2 className="flex items-center gap-1.5 text-base font-extrabold text-slate-900">
                     <Sparkles className="size-4 text-rose-500" />
                     Ghi nhận điểm
                   </h2>

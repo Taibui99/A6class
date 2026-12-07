@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/current";
-import { BarChart3, TrendingUp, TrendingDown, Users } from "lucide-react";
+import { TrendingUp, TrendingDown, Users } from "lucide-react";
+import { PageHero } from "@/components/layout/page-hero";
 
 export const dynamic = "force-dynamic";
 
@@ -55,40 +56,36 @@ export default async function StatsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-[24px] border border-pink-200/80 bg-white p-4 shadow-xs">
-        <h1 className="flex items-center gap-2 text-lg font-extrabold text-[#173B82]">
-          <BarChart3 className="size-5 text-rose-500" />
-          Thống kê thi đua Lớp 12A6
-        </h1>
-        <p className="mt-0.5 text-xs text-slate-500">
-          Tổng hợp điểm cộng, điểm trừ theo tổ và tiêu chí phổ biến.
-        </p>
+      <PageHero
+        badge="🌸 THỐNG KÊ THI ĐUA"
+        title="Thống kê thi đua Lớp 12A6"
+        subtitle="Tổng hợp điểm cộng, điểm trừ theo tổ và các tiêu chí nổi bật."
+      />
 
-        <div className="mt-4 grid grid-cols-3 gap-2.5">
-          <div className="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-3">
-            <p className="flex items-center gap-1 text-[11px] font-bold text-emerald-700">
-              <TrendingUp className="size-3.5" /> Điểm cộng
-            </p>
-            <p className="mt-1 text-xl font-black text-emerald-700">+{totalPlus}</p>
-          </div>
-          <div className="rounded-2xl border border-rose-100 bg-rose-50/70 p-3">
-            <p className="flex items-center gap-1 text-[11px] font-bold text-rose-600">
-              <TrendingDown className="size-3.5" /> Điểm trừ
-            </p>
-            <p className="mt-1 text-xl font-black text-rose-600">-{totalMinus}</p>
-          </div>
-          <div className="rounded-2xl border border-pink-100 bg-pink-50/70 p-3">
-            <p className="flex items-center gap-1 text-[11px] font-bold text-[#173B82]">
-              <Users className="size-3.5" /> Lượt ghi
-            </p>
-            <p className="mt-1 text-xl font-black text-[#173B82]">{transactions.length}</p>
-          </div>
+      <div className="grid grid-cols-3 gap-3">
+        <div className="rounded-3xl border border-emerald-100 bg-white p-4 shadow-xs">
+          <p className="flex items-center gap-1 text-[11px] font-bold text-emerald-700">
+            <TrendingUp className="size-3.5" /> Điểm cộng
+          </p>
+          <p className="mt-1 text-2xl font-black text-emerald-700">+{totalPlus}</p>
+        </div>
+        <div className="rounded-3xl border border-rose-100 bg-white p-4 shadow-xs">
+          <p className="flex items-center gap-1 text-[11px] font-bold text-rose-600">
+            <TrendingDown className="size-3.5" /> Điểm trừ
+          </p>
+          <p className="mt-1 text-2xl font-black text-rose-600">-{totalMinus}</p>
+        </div>
+        <div className="rounded-3xl border border-pink-100 bg-white p-4 shadow-xs">
+          <p className="flex items-center gap-1 text-[11px] font-bold text-slate-700">
+            <Users className="size-3.5 text-rose-500" /> Lượt ghi
+          </p>
+          <p className="mt-1 text-2xl font-black text-slate-900">{transactions.length}</p>
         </div>
       </div>
 
       {/* Team comparison */}
-      <div className="rounded-3xl border border-pink-200 bg-white p-4 shadow-xs">
-        <h2 className="text-sm font-extrabold text-[#173B82]">So sánh điểm theo Tổ</h2>
+      <div className="rounded-3xl border border-rose-100 bg-white p-5 shadow-xs">
+        <h2 className="text-sm font-extrabold text-slate-900">So sánh điểm theo Tổ</h2>
         <div className="mt-3 space-y-3">
           {teamStats.map((t) => {
             const pct = Math.max(6, Math.round((Math.max(0, t.net) / maxNet) * 100));
@@ -113,8 +110,8 @@ export default async function StatsPage() {
       </div>
 
       {/* Top reasons */}
-      <div className="rounded-3xl border border-pink-200 bg-white p-4 shadow-xs">
-        <h2 className="text-sm font-extrabold text-[#173B82]">Tiêu chí xuất hiện nhiều nhất</h2>
+      <div className="rounded-3xl border border-rose-100 bg-white p-5 shadow-xs">
+        <h2 className="text-sm font-extrabold text-slate-900">Tiêu chí xuất hiện nhiều nhất</h2>
         <div className="mt-3 space-y-2">
           {topReasons.length === 0 ? (
             <p className="py-4 text-center text-xs text-slate-400">Chưa có dữ liệu.</p>

@@ -102,9 +102,9 @@ export function MySpaceClient({
       {/* Change password */}
       <form
         onSubmit={handleChangePassword}
-        className="rounded-3xl border border-pink-200 bg-white p-4 shadow-xs"
+        className="rounded-3xl border border-rose-100 bg-white p-5 shadow-xs"
       >
-        <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-[#173B82]">
+        <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
           <Key className="size-4 text-rose-500" />
           Đổi mật khẩu tài khoản
         </h2>
@@ -146,8 +146,8 @@ export function MySpaceClient({
       </form>
 
       {/* Personal history */}
-      <div className="rounded-3xl border border-pink-200 bg-white p-4 shadow-xs">
-        <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-[#173B82]">
+      <div className="rounded-3xl border border-rose-100 bg-white p-5 shadow-xs">
+        <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
           <Clock className="size-4 text-rose-500" />
           Lịch sử điểm của bạn
         </h2>

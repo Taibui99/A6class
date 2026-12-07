@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Settings, RotateCcw, Plus, ShieldCheck, UserPlus, Trash2 } from "lucide-react";
+import { RotateCcw, Plus, ShieldCheck, UserPlus, Trash2 } from "lucide-react";
+import { PageHero } from "@/components/layout/page-hero";
 
 type AdminStudent = {
   membershipId: string;
@@ -69,22 +70,16 @@ export function AdminClient({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-[24px] border border-pink-200 bg-white p-4 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="flex items-center gap-2 text-lg font-extrabold text-[#173B82]">
-              <Settings className="size-5 text-rose-500" />
-              Quản trị GVCN (Lớp 12A6)
-            </h1>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Cấp lại mật khẩu, chuyển tổ, thêm học sinh, phân quyền cán sự và quản lý tiêu chí.
-            </p>
-          </div>
+      <PageHero
+        badge="🌸 QUẢN TRỊ GVCN"
+        title="Quản trị Lớp 12A6"
+        subtitle="Cấp lại mật khẩu, chuyển tổ, thêm học sinh, phân quyền cán sự và quản lý tiêu chí."
+        right={
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => postAdmin({ action: "RESET_ALL_STUDENTS" })}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-extrabold text-rose-700 hover:bg-rose-100"
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-rose-200 bg-white px-3 py-2 text-xs font-extrabold text-rose-700 shadow-2xs hover:bg-rose-50"
             >
               <RotateCcw className="size-3.5" />
               Reset MK tất cả HS
@@ -96,16 +91,18 @@ export function AdminClient({
                   postAdmin({ action: "CLEAR_ALL_POINTS" });
                 }
               }}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-extrabold text-slate-700 hover:bg-slate-100"
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-xs font-extrabold text-slate-700 shadow-2xs hover:bg-slate-50"
             >
               <Trash2 className="size-3.5" />
               Reset điểm về 0đ
             </button>
           </div>
-        </div>
+        }
+      />
 
+      <div className="rounded-3xl border border-rose-100 bg-white p-4 shadow-xs">
         {msg && (
-          <p className="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700">
+          <p className="mb-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700">
             {msg}
           </p>
         )}
@@ -116,7 +113,7 @@ export function AdminClient({
             if (!weekName.trim()) return;
             postAdmin({ action: "SET_WEEK", weekName: weekName.trim() });
           }}
-          className="mt-3 flex flex-wrap items-center gap-2 border-t border-pink-100 pt-3"
+          className="flex flex-wrap items-center gap-2"
         >
           <span className="text-xs font-bold text-slate-600">Tuần học hiện tại:</span>
           <input
@@ -128,70 +125,71 @@ export function AdminClient({
           />
           <button
             type="submit"
-            className="rounded-xl bg-gradient-to-r from-[#EC4899] to-[#F43F5E] px-3 py-1.5 text-xs font-extrabold text-white"
+            className="rounded-xl bg-gradient-to-r from-[#EC4899] to-[#F43F5E] px-3.5 py-1.5 text-xs font-extrabold text-white"
           >
             Lưu tuần
           </button>
         </form>
       </div>
 
-      {/* Add Student */}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!newStudentName.trim()) return;
-          postAdmin({
-            action: "ADD_STUDENT",
-            fullName: newStudentName.trim(),
-            teamId: newStudentTeamId,
-          });
-          setNewStudentName("");
-        }}
-        className="rounded-3xl border border-pink-200 bg-white p-4 shadow-xs"
-      >
-        <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-[#173B82]">
-          <UserPlus className="size-4 text-rose-500" />
-          Thêm học sinh mới vào lớp
-        </h2>
-        <div className="mt-2.5 flex flex-wrap gap-2">
-          <input
-            type="text"
-            value={newStudentName}
-            onChange={(e) => setNewStudentName(e.target.value)}
-            placeholder="Họ và tên học sinh..."
-            className="min-w-[200px] flex-1 rounded-xl border border-pink-200 px-3 py-2 text-xs outline-hidden focus:border-rose-400"
-          />
-          <select
-            value={newStudentTeamId}
-            onChange={(e) => setNewStudentTeamId(e.target.value)}
-            className="rounded-xl border border-pink-200 px-3 py-2 text-xs font-bold"
-          >
-            {teams.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-          <button
-            type="submit"
-            className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-[#EC4899] to-[#F43F5E] px-3.5 py-2 text-xs font-extrabold text-white"
-          >
-            <Plus className="size-3.5" /> Thêm HS
-          </button>
-        </div>
-      </form>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {/* Add Student */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!newStudentName.trim()) return;
+            postAdmin({
+              action: "ADD_STUDENT",
+              fullName: newStudentName.trim(),
+              teamId: newStudentTeamId,
+            });
+            setNewStudentName("");
+          }}
+          className="rounded-3xl border border-rose-100 bg-white p-4 shadow-xs"
+        >
+          <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
+            <UserPlus className="size-4 text-rose-500" />
+            Thêm học sinh mới vào lớp
+          </h2>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            <input
+              type="text"
+              value={newStudentName}
+              onChange={(e) => setNewStudentName(e.target.value)}
+              placeholder="Họ và tên học sinh..."
+              className="min-w-[160px] flex-1 rounded-xl border border-pink-200 px-3 py-2 text-xs outline-hidden focus:border-rose-400"
+            />
+            <select
+              value={newStudentTeamId}
+              onChange={(e) => setNewStudentTeamId(e.target.value)}
+              className="rounded-xl border border-pink-200 px-3 py-2 text-xs font-bold"
+            >
+              {teams.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-[#EC4899] to-[#F43F5E] px-3.5 py-2 text-xs font-extrabold text-white"
+            >
+              <Plus className="size-3.5" /> Thêm HS
+            </button>
+          </div>
+        </form>
 
-      {/* Add Criterion */}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!label.trim()) return;
-          postAdmin({ action: "ADD_CRITERION", label, kind, points: Number(points) });
-          setLabel("");
-        }}
-        className="rounded-3xl border border-pink-200 bg-white p-4 shadow-xs"
-      >
-        <h2 className="text-sm font-extrabold text-[#173B82]">Tiêu chí cộng / trừ điểm</h2>
+        {/* Add Criterion */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!label.trim()) return;
+            postAdmin({ action: "ADD_CRITERION", label, kind, points: Number(points) });
+            setLabel("");
+          }}
+          className="rounded-3xl border border-rose-100 bg-white p-4 shadow-xs"
+        >
+          <h2 className="text-sm font-extrabold text-slate-900">Tiêu chí cộng / trừ điểm</h2>
         <div className="mt-2.5 flex flex-wrap gap-2">
           <input
             type="text"
@@ -243,10 +241,11 @@ export function AdminClient({
           ))}
         </div>
       </form>
+      </div>
 
       {/* Student Role, Team & Password Management */}
-      <div className="rounded-3xl border border-pink-200 bg-white p-4 shadow-xs">
-        <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-[#173B82]">
+      <div className="rounded-3xl border border-rose-100 bg-white p-4 shadow-xs">
+        <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
           <ShieldCheck className="size-4 text-rose-500" />
           Phân tổ, Chức vụ &amp; Reset mật khẩu ({students.length} HS)
         </h2>

@@ -37,9 +37,18 @@ export function SplashScreen() {
   const [progress, setProgress] = useState(0);
   const startedAt = useRef<number>(0);
 
-  // Không hiện splash đè lên trang chủ `/` và trang khung mô phỏng `/mobile-preview`
-  // (bên trong iframe của `/mobile-preview` vẫn chạy splash bình thường).
-  const show = hydrated && pathname !== "/" && pathname !== "/mobile-preview";
+  // Chỉ chạy splash 1 lần trong mỗi phiên mở tab (tránh làm chậm khi người dùng F5 lại trang),
+  // riêng bên trong iframe /mobile-preview vẫn luôn kiểm tra được nếu cần.
+  const [alreadySeen] = useState(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return sessionStorage.getItem("a6_splash_seen") === "1";
+    } catch {
+      return false;
+    }
+  });
+
+  const show = hydrated && !alreadySeen && pathname !== "/" && pathname !== "/mobile-preview";
   const skip = !show;
 
   const playedRef = useRef(false);
@@ -48,6 +57,11 @@ export function SplashScreen() {
   useEffect(() => {
     if (!show || playedRef.current) return;
     playedRef.current = true;
+    try {
+      sessionStorage.setItem("a6_splash_seen", "1");
+    } catch {
+      // ignore storage errors
+    }
 
     if (reduced) {
       const t = window.setTimeout(() => setStage("gone"), 420);
