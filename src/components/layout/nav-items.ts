@@ -3,8 +3,6 @@ import {
   LayoutDashboard,
   Sparkles,
   Gamepad2,
-  Zap,
-  Flower2,
   Users,
   UserCircle2,
   ClipboardCheck,
@@ -54,7 +52,7 @@ export const navItems: NavItem[] = [
   },
   {
     href: "/game-duties",
-    label: "Trò chơi & Trực nhật",
+    label: "Trò chơi & Minigame",
     shortLabel: "Trò chơi",
     icon: Gamepad2,
   },
@@ -76,18 +74,6 @@ export const navItems: NavItem[] = [
     shortLabel: "Quản trị",
     icon: Settings,
     teacherOnly: true,
-  },
-  {
-    href: "/nhanh-nhu-chop",
-    label: "Nhanh như chớp",
-    shortLabel: "Nhanh chớp",
-    icon: Zap,
-  },
-  {
-    href: "/minigame-20-10",
-    label: "Minigame 20/10",
-    shortLabel: "20/10",
-    icon: Flower2,
   },
 ];
 

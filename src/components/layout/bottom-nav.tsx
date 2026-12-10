@@ -7,7 +7,7 @@ import {
   Trophy,
   LayoutDashboard,
   Users,
-  UserCircle2,
+  Gamepad2,
   LayoutGrid,
   X,
 } from "lucide-react";
@@ -22,7 +22,7 @@ export function BottomNav() {
     { href: "/dashboard", label: "Trang chủ", icon: LayoutDashboard },
     { href: "/students", label: "Học sinh", icon: Users },
     { href: "/weekly-ranking", label: "Xếp hạng", icon: Trophy },
-    { href: "/my-space", label: "Cá nhân", icon: UserCircle2 },
+    { href: "/game-duties", label: "Trò chơi", icon: Gamepad2 },
   ];
 
   const extraItems = navItems.filter(

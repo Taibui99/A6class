@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
-import { Calendar, CheckCircle2, ExternalLink, Gamepad2, Plus, Sparkles, Trash2, Users, X, Zap } from "lucide-react";
+import { Calendar, CheckCircle2, ExternalLink, Gamepad2, Plus, Radio, Trash2, Users, X, Zap } from "lucide-react";
+import { PageHero } from "@/components/layout/page-hero";
 
 type DutyItem = {
   id: string;
@@ -93,25 +95,29 @@ export function GameDutiesClient({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      <PageHero
+        badge="🎮 TRÒ CHƠI & MINIGAME LỚP 12A6"
+        title="Trung tâm Trò chơi & Minigame"
+        subtitle="Gom toàn bộ minigame tương tác và lịch trực trò chơi sinh hoạt lớp hàng tuần vào một nơi."
+      />
+
       {/* KHO MINIGAME TÍCH HỢP TRONG HỆ THỐNG */}
-      <section className="rounded-[28px] border border-pink-200/80 bg-gradient-to-br from-rose-50 via-pink-50/70 to-amber-50 p-5 shadow-xs sm:p-6">
-        <div className="mb-4 flex items-center justify-between gap-2">
-          <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-[11px] font-black text-rose-600">
-              <Sparkles className="size-3.5" />
-              <span>KHO MINIGAME TƯƠNG TÁC LỚP HỌC</span>
-            </div>
-            <h2 className="mt-1.5 text-lg font-black text-[#173B82]">
-              🎮 Trò Chơi Sinh Hoạt Lớp Trực Tiếp
-            </h2>
-          </div>
+      <section className="rounded-3xl border border-rose-100 bg-white p-4 shadow-xs sm:p-5">
+        <div className="mb-3.5 flex items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900">
+            <Gamepad2 className="size-4 text-rose-500" />
+            Kho Minigame trực tiếp
+          </h2>
+          <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-600">
+            4 chế độ chơi
+          </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Link
             href="/p/new"
-            className="group flex flex-col justify-between rounded-2xl border border-pink-200 bg-white p-4 shadow-2xs transition hover:border-rose-400 hover:shadow-md"
+            className="group flex flex-col justify-between rounded-2xl border border-pink-200 bg-rose-50/40 p-4 shadow-2xs transition hover:border-rose-400 hover:bg-white hover:shadow-md"
           >
             <div>
               <div className="flex items-center justify-between">
@@ -120,14 +126,14 @@ export function GameDutiesClient({
                 </span>
                 <ExternalLink className="size-4 text-slate-400 group-hover:text-rose-600" />
               </div>
-              <div className="mt-2.5 text-sm font-extrabold text-[#173B82]">Phòng Ghép Cặp</div>
-              <p className="mt-1 text-xs text-slate-500">Tạo phòng chơi ghép cặp bằng link, cả lớp cùng tham gia trên điện thoại.</p>
+              <div className="mt-2.5 text-sm font-extrabold text-slate-900">Phòng Ghép Cặp</div>
+              <p className="mt-1 text-xs text-slate-500">Tạo phòng chơi ghép cặp bằng link, cả lớp cùng tham gia.</p>
             </div>
           </Link>
 
           <Link
             href="/nhanh-nhu-chop"
-            className="group flex flex-col justify-between rounded-2xl border border-amber-200 bg-white p-4 shadow-2xs transition hover:border-amber-400 hover:shadow-md"
+            className="group flex flex-col justify-between rounded-2xl border border-amber-200 bg-amber-50/40 p-4 shadow-2xs transition hover:border-amber-400 hover:bg-white hover:shadow-md"
           >
             <div>
               <div className="flex items-center justify-between">
@@ -137,14 +143,14 @@ export function GameDutiesClient({
                 </span>
                 <ExternalLink className="size-4 text-slate-400 group-hover:text-amber-600" />
               </div>
-              <div className="mt-2.5 text-sm font-extrabold text-[#173B82]">Nhanh Như Chớp</div>
-              <p className="mt-1 text-xs text-slate-500">Trò chơi hỏi nhanh đáp gọn, khuấy động không khí đầu giờ sinh hoạt.</p>
+              <div className="mt-2.5 text-sm font-extrabold text-slate-900">Nhanh Như Chớp</div>
+              <p className="mt-1 text-xs text-slate-500">Hỏi nhanh đáp gọn, khuấy động không khí đầu giờ sinh hoạt.</p>
             </div>
           </Link>
 
           <Link
             href="/minigame-20-10"
-            className="group flex flex-col justify-between rounded-2xl border border-purple-200 bg-white p-4 shadow-2xs transition hover:border-purple-400 hover:shadow-md"
+            className="group flex flex-col justify-between rounded-2xl border border-purple-200 bg-purple-50/40 p-4 shadow-2xs transition hover:border-purple-400 hover:bg-white hover:shadow-md"
           >
             <div>
               <div className="flex items-center justify-between">
@@ -153,8 +159,25 @@ export function GameDutiesClient({
                 </span>
                 <ExternalLink className="size-4 text-slate-400 group-hover:text-purple-600" />
               </div>
-              <div className="mt-2.5 text-sm font-extrabold text-[#173B82]">Trạm Gia Đình</div>
-              <p className="mt-1 text-xs text-slate-500">Bộ câu hỏi trình chiếu máy chiếu cho cả lớp và điều khiển từ điện thoại MC.</p>
+              <div className="mt-2.5 text-sm font-extrabold text-slate-900">Trạm Gia Đình 20/10</div>
+              <p className="mt-1 text-xs text-slate-500">Màn hình trình chiếu máy chiếu cho cả lớp cùng chơi.</p>
+            </div>
+          </Link>
+
+          <Link
+            href="/minigame-20-10/mc"
+            className="group flex flex-col justify-between rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 shadow-2xs transition hover:border-emerald-400 hover:bg-white hover:shadow-md"
+          >
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1 rounded-xl bg-emerald-100 px-2.5 py-1 text-[11px] font-black text-emerald-800">
+                  <Radio className="size-3" />
+                  MC Remote
+                </span>
+                <ExternalLink className="size-4 text-slate-400 group-hover:text-emerald-600" />
+              </div>
+              <div className="mt-2.5 text-sm font-extrabold text-slate-900">Điều Khiển MC 20/10</div>
+              <p className="mt-1 text-xs text-slate-500">Điều khiển chuyển câu hỏi trực tiếp từ điện thoại của MC.</p>
             </div>
           </Link>
         </div>
@@ -249,11 +272,19 @@ export function GameDutiesClient({
         </div>
       )}
 
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/45 p-0 backdrop-blur-xs sm:items-center sm:p-4">
-          <div className="max-h-[90vh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:max-w-lg sm:rounded-3xl">
-            <div className="flex items-center justify-between border-b border-pink-100 pb-3">
-              <h3 className="text-base font-extrabold text-[#173B82]">Phân công trò chơi hàng tuần</h3>
+      {modalOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/55 p-4"
+            onClick={() => setModalOpen(false)}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-3xl border border-pink-200 bg-white p-6 shadow-2xl"
+            >
+              <div className="flex items-center justify-between border-b border-pink-100 pb-3">
+                <h3 className="text-base font-extrabold text-slate-900">Phân công trò chơi hàng tuần</h3>
               <button onClick={() => setModalOpen(false)} className="rounded-xl p-2 text-slate-400 hover:bg-slate-100">
                 <X className="size-5" />
               </button>
@@ -351,8 +382,9 @@ export function GameDutiesClient({
               </button>
             </form>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </div>
   );
 }
