@@ -1,11 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
+  ArrowLeft,
   Camera,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Grid3X3,
   Heart,
   ImagePlus,
   Images,
@@ -17,6 +20,7 @@ import {
   Share2,
   Smartphone,
   Sparkles,
+  Timer,
   Trash2,
   X,
   Zap,
@@ -195,6 +199,12 @@ export function PraiseHubClient({
   const [locketViewMode, setLocketViewMode] = useState<"SNAP" | "GRID">("SNAP");
   const [snapIndex, setSnapIndex] = useState(0);
   const [flashOn, setFlashOn] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState<1 | 1.5 | 2>(1);
+  const [hwZoomSupported, setHwZoomSupported] = useState(false);
+  const [showGrid, setShowGrid] = useState(false);
+  const [timerSec, setTimerSec] = useState<0 | 3 | 5>(0);
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const [focusPoint, setFocusPoint] = useState<{ x: number; y: number } | null>(null);
   const [chatPostId, setChatPostId] = useState<string | null>(null);
   const cameraBoxRef = useRef<HTMLDivElement | null>(null);
   const historyBoxRef = useRef<HTMLDivElement | null>(null);
@@ -236,8 +246,9 @@ export function PraiseHubClient({
     }
 
     const tiers: MediaTrackConstraints[] = [
-      { facingMode: { ideal: mode }, width: { ideal: 2560 }, height: { ideal: 2560 } },
-      { facingMode: { ideal: mode }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+      // 1280p preview keeps rear camera 60fps zero-lag; ImageCapture.takePhoto() still captures full sensor res
+      { facingMode: { ideal: mode }, width: { ideal: 1280 }, height: { ideal: 960 }, frameRate: { ideal: 30 } },
+      { facingMode: { ideal: mode }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
       { facingMode: mode },
     ];
 
@@ -264,6 +275,20 @@ export function PraiseHubClient({
     }
 
     streamRef.current = stream;
+    setZoomLevel(1);
+    setHwZoomSupported(false);
+    const track = stream.getVideoTracks()[0];
+    if (track && typeof track.getCapabilities === "function") {
+      try {
+        const caps = track.getCapabilities() as MediaTrackCapabilities & { zoom?: { max: number } };
+        if (caps.zoom && caps.zoom.max >= 2) {
+          setHwZoomSupported(true);
+        }
+      } catch {
+        // ignore
+      }
+    }
+
     setCameraActive(true);
     setLocketPhoto(null);
     setTimeout(() => {
@@ -271,7 +296,7 @@ export function PraiseHubClient({
         videoRef.current.srcObject = stream;
         void videoRef.current.play();
       }
-    }, 60);
+    }, 50);
   };
 
   useEffect(() => {
@@ -340,10 +365,11 @@ export function PraiseHubClient({
     }
 
     try {
-      const cropSize = Math.min(srcW, srcH);
+      const effectiveZoom = hwZoomSupported ? 1 : zoomLevel;
+      const cropSize = Math.min(srcW, srcH) / effectiveZoom;
       const sx = (srcW - cropSize) / 2;
       const sy = (srcH - cropSize) / 2;
-      const outSize = Math.min(1440, cropSize);
+      const outSize = Math.min(1440, Math.round(cropSize));
 
       const canvas = document.createElement("canvas");
       canvas.width = outSize;
@@ -365,6 +391,70 @@ export function PraiseHubClient({
     } finally {
       bitmapToClose?.close();
     }
+  };
+
+  const cycleZoom = async () => {
+    const next: 1 | 1.5 | 2 = zoomLevel === 1 ? 1.5 : zoomLevel === 1.5 ? 2 : 1;
+    setZoomLevel(next);
+    const track = streamRef.current?.getVideoTracks()[0];
+    if (track && hwZoomSupported) {
+      try {
+        await track.applyConstraints({
+          advanced: [{ zoom: next } as MediaTrackConstraintSet],
+        });
+      } catch {
+        // fallback to software crop zoom
+      }
+    }
+  };
+
+  const handleTapFocus = async (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!cameraActive || locketPhoto) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const xPct = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+    const yPct = Math.max(8, Math.min(92, ((e.clientY - rect.top) / rect.height) * 100));
+    setFocusPoint({ x: xPct, y: yPct });
+    setTimeout(() => setFocusPoint(null), 850);
+
+    const track = streamRef.current?.getVideoTracks()[0];
+    if (track) {
+      try {
+        await track.applyConstraints({
+          advanced: [
+            {
+              focusMode: "continuous",
+              pointsOfInterest: [{ x: xPct / 100, y: yPct / 100 }],
+            } as unknown as MediaTrackConstraintSet,
+          ],
+        });
+      } catch {
+        // ignore on devices without pointsOfInterest
+      }
+    }
+  };
+
+  const triggerShutter = () => {
+    if (!cameraActive) {
+      void startCamera(facingMode);
+      return;
+    }
+    if (countdown !== null) return;
+    if (timerSec === 0) {
+      void snapLocketPhoto();
+      return;
+    }
+    let left: number = timerSec;
+    setCountdown(left);
+    const iv = setInterval(() => {
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(iv);
+        setCountdown(null);
+        void snapLocketPhoto();
+      } else {
+        setCountdown(left);
+      }
+    }, 1000);
   };
 
   const loadMore = async (kind: "POST" | "LOCKET") => {
@@ -706,12 +796,27 @@ export function PraiseHubClient({
   );
 
   return (
-    <div className="anim-tab space-y-5">
-      {toast && (
-        <div className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-xl md:bottom-6">
-          {toast}
+    <div className="lotus-canvas min-h-dvh px-3 py-4 sm:px-6 sm:py-6">
+      <div className="anim-tab mx-auto max-w-5xl space-y-4">
+        {/* Standalone Top Bar */}
+        <div className="flex items-center justify-between gap-2">
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-xs ring-1 ring-pink-100 transition hover:bg-pink-50"
+          >
+            <ArrowLeft className="size-3.5" />
+            <span>Về A6Class</span>
+          </Link>
+          <span className="rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-bold text-pink-600 ring-1 ring-pink-100">
+            Ứng dụng Vườn hoa &amp; Khoảng Khắc 12A6
+          </span>
         </div>
-      )}
+
+        {toast && (
+          <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-xl">
+            {toast}
+          </div>
+        )}
 
       {/* Header + 2-Tab Switcher */}
       <div className="lotus-banner rounded-3xl p-5 text-white shadow-sm sm:p-6">
@@ -1045,22 +1150,103 @@ export function PraiseHubClient({
               </div>
 
               {/* Squircle Camera Viewfinder */}
-              <div className="relative aspect-square w-full overflow-hidden rounded-[32px] bg-black">
+              <div
+                onClick={handleTapFocus}
+                className="relative aspect-square w-full overflow-hidden rounded-[32px] bg-black"
+              >
                 {shutterFlash && (
-                  <div className="pointer-events-none absolute inset-0 z-20 bg-white/95" />
+                  <div className="pointer-events-none absolute inset-0 z-30 bg-white/95" />
                 )}
 
+                {/* 3x3 Rule-of-Thirds Grid */}
+                {cameraActive && !locketPhoto && showGrid && (
+                  <div className="pointer-events-none absolute inset-0 z-10 grid grid-cols-3 grid-rows-3">
+                    <div className="border-b border-r border-white/25" />
+                    <div className="border-b border-r border-white/25" />
+                    <div className="border-b border-white/25" />
+                    <div className="border-b border-r border-white/25" />
+                    <div className="border-b border-r border-white/25" />
+                    <div className="border-b border-white/25" />
+                    <div className="border-r border-white/25" />
+                    <div className="border-r border-white/25" />
+                    <div />
+                  </div>
+                )}
+
+                {/* Tap-to-focus Reticle */}
+                {focusPoint && (
+                  <div
+                    style={{ left: `${focusPoint.x}%`, top: `${focusPoint.y}%` }}
+                    className="pointer-events-none absolute z-20 size-14 -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 border-amber-400 shadow-sm"
+                  />
+                )}
+
+                {/* Countdown Overlay */}
+                {countdown !== null && (
+                  <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-black/25">
+                    <span className="text-6xl font-black text-amber-400 drop-shadow-lg">
+                      {countdown}
+                    </span>
+                  </div>
+                )}
+
+                {/* Top Camera Toolbar (Flash / Grid / Timer — no backdrop-blur over video for 60fps!) */}
                 {cameraActive && !locketPhoto && (
-                  <button
-                    type="button"
-                    onClick={toggleFlash}
-                    aria-label="Bật tắt đèn flash"
-                    className={`absolute left-3.5 top-3.5 z-10 flex size-9 items-center justify-center rounded-full backdrop-blur-xs transition ${
-                      flashOn ? "bg-amber-400 text-slate-950" : "bg-black/45 text-white"
-                    }`}
+                  <div
+                    className="absolute inset-x-3.5 top-3.5 z-10 flex items-center justify-between gap-2"
+                    onClick={(e) => e.stopPropagation()}
                   >
-                    {flashOn ? <Zap className="size-4 fill-current" /> : <ZapOff className="size-4" />}
-                  </button>
+                    <button
+                      type="button"
+                      onClick={toggleFlash}
+                      aria-label="Bật tắt đèn flash"
+                      className={`flex size-9 items-center justify-center rounded-full transition ${
+                        flashOn ? "bg-amber-400 text-slate-950" : "bg-black/55 text-white"
+                      }`}
+                    >
+                      {flashOn ? <Zap className="size-4 fill-current" /> : <ZapOff className="size-4" />}
+                    </button>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setShowGrid((g) => !g)}
+                        aria-label="Bật tắt lưới 3x3"
+                        className={`flex size-9 items-center justify-center rounded-full transition ${
+                          showGrid ? "bg-amber-400 text-slate-950" : "bg-black/55 text-white"
+                        }`}
+                      >
+                        <Grid3X3 className="size-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTimerSec((t) => (t === 0 ? 3 : t === 3 ? 5 : 0))}
+                        aria-label="Hẹn giờ chụp"
+                        className={`inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[11px] font-bold transition ${
+                          timerSec > 0 ? "bg-amber-400 text-slate-950" : "bg-black/55 text-white"
+                        }`}
+                      >
+                        <Timer className="size-3.5" />
+                        {timerSec > 0 && <span>{timerSec}s</span>}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Bottom Zoom Pill inside Viewfinder */}
+                {cameraActive && !locketPhoto && (
+                  <div
+                    className="absolute bottom-3.5 left-1/2 z-10 -translate-x-1/2"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      onClick={cycleZoom}
+                      className="rounded-full bg-black/60 px-3 py-1 text-xs font-extrabold text-amber-300 ring-1 ring-white/15 active:scale-95"
+                    >
+                      {zoomLevel}x
+                    </button>
+                  </div>
                 )}
 
                 {locketPhoto ? (
@@ -1076,7 +1262,7 @@ export function PraiseHubClient({
                         value={locketCaption}
                         onChange={(e) => setLocketCaption(e.target.value)}
                         placeholder="Thêm chú thích..."
-                        className="w-full rounded-full bg-black/65 px-4 py-2 text-center text-xs font-medium text-white placeholder:text-white/60 outline-hidden ring-1 ring-white/20 backdrop-blur-xs focus:ring-amber-400"
+                        className="w-full rounded-full bg-black/65 px-4 py-2 text-center text-xs font-medium text-white placeholder:text-white/60 outline-hidden ring-1 ring-white/20 focus:ring-amber-400"
                       />
                     </div>
                   </>
@@ -1086,7 +1272,16 @@ export function PraiseHubClient({
                     playsInline
                     muted
                     autoPlay
-                    className={`size-full object-cover ${facingMode === "user" ? "-scale-x-100" : ""}`}
+                    style={
+                      !hwZoomSupported && zoomLevel > 1
+                        ? {
+                            transform: `${facingMode === "user" ? "scaleX(-1) " : ""}scale(${zoomLevel})`,
+                          }
+                        : undefined
+                    }
+                    className={`size-full transform-gpu object-cover transition-transform duration-150 ${
+                      facingMode === "user" && (hwZoomSupported || zoomLevel === 1) ? "-scale-x-100" : ""
+                    }`}
                   />
                 ) : (
                   <div className="flex size-full flex-col items-center justify-center gap-3 bg-gradient-to-b from-[#1e1b24] to-[#121215] p-6 text-center">
@@ -1154,7 +1349,7 @@ export function PraiseHubClient({
 
                   <button
                     type="button"
-                    onClick={() => (cameraActive ? void snapLocketPhoto() : void startCamera(facingMode))}
+                    onClick={triggerShutter}
                     aria-label="Chụp Khoảng Khắc"
                     className="flex size-16 items-center justify-center rounded-full bg-white ring-4 ring-amber-400 transition active:scale-90"
                   >
@@ -1581,6 +1776,7 @@ export function PraiseHubClient({
           />
         </div>
       )}
+      </div>
     </div>
   );
 }
