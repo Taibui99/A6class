@@ -72,7 +72,7 @@ export function decryptShareToken(token: string): string | null {
  */
 export function isSafeImageDataUrl(value: unknown): value is string {
   if (typeof value !== "string") return false;
-  if (value.length > 620_000) return false;
+  if (value.length > 950_000) return false;
   return /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value);
 }
 

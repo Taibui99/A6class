@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
+  AlertTriangle,
   ArrowLeft,
   Camera,
+  CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -14,6 +16,7 @@ import {
   ImagePlus,
   Images,
   LayoutGrid,
+  Maximize2,
   MessageCircle,
   Pause,
   Pin,
@@ -95,26 +98,26 @@ function blobToDataUrl(blob: Blob): Promise<string> {
  * Encodes a canvas cleanly with WebP (fallback JPEG), preserving crisp 1440px detail
  * while keeping payload lightweight and stripping all EXIF/GPS metadata.
  */
-async function encodeCanvasSharp(canvas: HTMLCanvasElement): Promise<string> {
+async function encodeCanvasSharp(canvas: HTMLCanvasElement, quality = 0.86): Promise<string> {
   const tryMime = async (mime: string, qualities: number[]) => {
     for (const q of qualities) {
       const blob = await canvasToBlob(canvas, mime, q);
       if (!blob) return null;
       if (mime === "image/webp" && blob.type !== "image/webp") return null;
-      if (blob.size <= 380_000 || q === qualities[qualities.length - 1]) {
+      if (blob.size <= 620_000 || q === qualities[qualities.length - 1]) {
         return blobToDataUrl(blob);
       }
     }
     return null;
   };
 
-  const webp = await tryMime("image/webp", [0.85, 0.78, 0.7]);
+  const webp = await tryMime("image/webp", [quality, Math.max(0.75, quality - 0.08), 0.7]);
   if (webp) return webp;
 
-  const jpeg = await tryMime("image/jpeg", [0.86, 0.78, 0.7]);
+  const jpeg = await tryMime("image/jpeg", [quality, Math.max(0.75, quality - 0.08), 0.7]);
   if (jpeg) return jpeg;
 
-  return canvas.toDataURL("image/jpeg", 0.82);
+  return canvas.toDataURL("image/jpeg", quality);
 }
 
 async function compressImageFile(file: File, maxDim = 1440): Promise<string> {
@@ -200,6 +203,8 @@ export function PraiseHubClient({
   const [locketCaption, setLocketCaption] = useState("");
   const [postingLocket, setPostingLocket] = useState(false);
   const [isMobileDevice, setIsMobileDevice] = useState(false);
+  const [deviceTier, setDeviceTier] = useState<"FLAGSHIP" | "MID" | "BUDGET">("MID");
+  const [locketPanel, setLocketPanel] = useState<"CAMERA" | "HISTORY">("HISTORY");
   const [locketViewMode, setLocketViewMode] = useState<"SNAP" | "GRID">("SNAP");
   const [snapIndex, setSnapIndex] = useState(0);
   const [flashOn, setFlashOn] = useState(false);
@@ -211,23 +216,40 @@ export function PraiseHubClient({
   const [focusPoint, setFocusPoint] = useState<{ x: number; y: number } | null>(null);
   const [chatPostId, setChatPostId] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [sendFlying, setSendFlying] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [contextPost, setContextPost] = useState<SocialPost | null>(null);
+  const [dragOffset, setDragOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [isDraggingSnap, setIsDraggingSnap] = useState(false);
   const [floatingEmojis, setFloatingEmojis] = useState<Array<{ id: number; emoji: string; x: number }>>([]);
   const [profileAuthor, setProfileAuthor] = useState<{ id: string; name: string; role: string } | null>(null);
   const [recapOpen, setRecapOpen] = useState(false);
   const [recapIdx, setRecapIdx] = useState(0);
   const [recapPlaying, setRecapPlaying] = useState(true);
-  const cameraBoxRef = useRef<HTMLDivElement | null>(null);
-  const historyBoxRef = useRef<HTMLDivElement | null>(null);
-  const touchStartXRef = useRef<number | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const detectMobile = () => {
+    const detectHardware = () => {
       const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
       const touch = navigator.maxTouchPoints > 0;
       const mobileUa = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent);
-      setIsMobileDevice((coarse && touch) || mobileUa);
+      const mobile = (coarse && touch) || mobileUa;
+      setIsMobileDevice(mobile);
+      setLocketPanel(mobile ? "CAMERA" : "HISTORY");
+
+      const cores = navigator.hardwareConcurrency ?? 4;
+      const mem = (navigator as { deviceMemory?: number }).deviceMemory ?? 4;
+      const dpr = window.devicePixelRatio ?? 1;
+      if (cores >= 6 || mem >= 6 || (dpr >= 3 && cores >= 4)) {
+        setDeviceTier("FLAGSHIP");
+      } else if (cores <= 2 || mem <= 2) {
+        setDeviceTier("BUDGET");
+      } else {
+        setDeviceTier("MID");
+      }
     };
-    detectMobile();
+    detectHardware();
   }, []);
 
   const triggerHaptic = (ms = 12) => {
@@ -280,9 +302,12 @@ export function PraiseHubClient({
       await new Promise((r) => setTimeout(r, 90));
     }
 
+    const targetWidth =
+      deviceTier === "FLAGSHIP" ? 1920 : deviceTier === "BUDGET" ? 960 : 1280;
+
     const tiers: MediaTrackConstraints[] = [
       // Letting OS choose native portrait/landscape height avoids iOS OverconstrainedError
-      { facingMode: { ideal: mode }, width: { ideal: 1280 } },
+      { facingMode: { ideal: mode }, width: { ideal: targetWidth } },
       { facingMode: { ideal: mode }, width: { ideal: 1280 }, height: { ideal: 720 } },
       { facingMode: mode },
     ];
@@ -422,7 +447,9 @@ export function PraiseHubClient({
       const cropSize = Math.min(srcW, srcH) / effectiveZoom;
       const sx = (srcW - cropSize) / 2;
       const sy = (srcH - cropSize) / 2;
-      const outSize = Math.min(1440, Math.round(cropSize));
+      const maxOut = deviceTier === "FLAGSHIP" ? 2048 : deviceTier === "BUDGET" ? 1080 : 1440;
+      const qualityOut = deviceTier === "FLAGSHIP" ? 0.88 : deviceTier === "BUDGET" ? 0.80 : 0.85;
+      const outSize = Math.min(maxOut, Math.round(cropSize));
 
       const canvas = document.createElement("canvas");
       canvas.width = outSize;
@@ -438,7 +465,7 @@ export function PraiseHubClient({
       }
       ctx.drawImage(source, sx, sy, cropSize, cropSize, 0, 0, outSize, outSize);
 
-      const encoded = await encodeCanvasSharp(canvas);
+      const encoded = await encodeCanvasSharp(canvas, qualityOut);
       setLocketPhoto(encoded);
       stopCamera();
     } finally {
@@ -596,8 +623,10 @@ export function PraiseHubClient({
 
   const handlePublishLocket = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!locketPhoto) return;
+    if (!locketPhoto || postingLocket) return;
     setPostingLocket(true);
+    setSendFlying(true);
+    triggerHaptic(18);
     setUploadProgress(28);
     const progTimer = setInterval(() => {
       setUploadProgress((p) => (p !== null && p < 86 ? p + 12 : p));
@@ -615,7 +644,6 @@ export function PraiseHubClient({
       const json = await res.json();
       if (res.ok && json.post) {
         setUploadProgress(100);
-        triggerHaptic(18);
         const newLocket: SocialPost = {
           id: json.post.id,
           shareCode: json.post.shareCode ?? null,
@@ -640,6 +668,7 @@ export function PraiseHubClient({
       }
     } finally {
       clearInterval(progTimer);
+      setTimeout(() => setSendFlying(false), 320);
       setUploadProgress(null);
       setPostingLocket(false);
     }
@@ -736,10 +765,17 @@ export function PraiseHubClient({
     }
   };
 
-  const handleDeletePost = async (postId: string) => {
-    if (!window.confirm("Xóa bài đăng này?")) return;
+  const handleDeletePost = (postId: string) => {
+    setConfirmDeleteId(postId);
+  };
+
+  const confirmDeleteAction = async () => {
+    const postId = confirmDeleteId;
+    if (!postId) return;
+    setConfirmDeleteId(null);
     setPosts((prev) => prev.filter((p) => p.id !== postId));
     await fetch(`/api/posts?id=${encodeURIComponent(postId)}`, { method: "DELETE" });
+    triggerHaptic(15);
     showToast("Đã xóa bài đăng.");
   };
 
@@ -936,8 +972,9 @@ export function PraiseHubClient({
         </div>
 
         {toast && (
-          <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-xl">
-            {toast}
+          <div className="locket-toast-down fixed top-4 left-1/2 z-[120] flex items-center gap-2 rounded-full bg-white/95 px-4 py-2.5 text-xs font-bold text-slate-800 shadow-lg ring-1 ring-pink-200 backdrop-blur-xs">
+            <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
+            <span>{toast}</span>
           </div>
         )}
 
@@ -1201,11 +1238,11 @@ export function PraiseHubClient({
         </div>
       )}
 
-      {/* TAB 2: KHOẢNG KHẮC 12A6 (LOCKET UX) */}
+      {/* TAB 2: KHOẢNG KHẮC 12A6 (DEDICATED CAMERA OR HISTORY VIEW) */}
       {activeTab === "LOCKET" && (
-        <div className="space-y-5">
-          {/* Mobile Camera Studio vs Desktop View-Only Pill */}
-          {!isMobileDevice ? (
+        <div className="space-y-4">
+          {/* Desktop View-Only Pill */}
+          {!isMobileDevice && (
             <div className="soft-card mx-auto flex max-w-md items-center gap-3 p-3.5">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 via-pink-100 to-sky-100 text-pink-600">
                 <Smartphone className="size-5" />
@@ -1219,56 +1256,33 @@ export function PraiseHubClient({
                 </p>
               </div>
             </div>
-          ) : (
-            <div
-              ref={cameraBoxRef}
-              className="soft-card mx-auto max-w-md touch-manipulation rounded-[36px] bg-white/95 p-4 text-slate-900 shadow-lg ring-1 ring-pink-200/70"
-            >
-              {/* Locket Top Bar (Lotus-Pastel Synced) */}
+          )}
+
+          {/* MOBILE CAMERA STUDIO (Shown ONLY when locketPanel === "CAMERA") */}
+          {isMobileDevice && locketPanel === "CAMERA" && (
+            <div className="mx-auto max-w-md rounded-[38px] bg-gradient-to-br from-pink-400 via-rose-400 via-55% to-sky-400 p-[3px] shadow-[0_12px_36px_-8px_rgba(236,72,153,0.38)]">
+            <div className="touch-manipulation rounded-[35px] bg-white/95 p-4 text-slate-900">
+              {/* Locket Top Bar (Lotus-Pastel + Hardware Tier Badge) */}
               <div className="mb-3 flex items-center justify-between gap-2 px-1">
-                <div className="flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-amber-300 text-xs font-black text-white shadow-2xs">
-                  {currentUserName.trim().split(" ").pop()?.charAt(0) ?? "A"}
+                <div className="flex items-center gap-2">
+                  <div className="flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-amber-300 text-xs font-black text-white shadow-2xs">
+                    {currentUserName.trim().split(" ").pop()?.charAt(0) ?? "A"}
+                  </div>
+                  <span className="rounded-full bg-pink-50 px-2 py-0.5 text-[10px] font-bold text-pink-600 ring-1 ring-pink-100">
+                    {deviceTier === "FLAGSHIP" ? "2K Gốc" : deviceTier === "BUDGET" ? "Nhẹ mượt" : "HD+"}
+                  </span>
                 </div>
-                <div className="inline-flex rounded-full bg-pink-50 p-0.5 text-[11px] font-bold ring-1 ring-pink-100">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLocketFilter("ALL");
-                      setSnapIndex(0);
-                    }}
-                    className={`rounded-full px-3 py-1 transition ${
-                      locketFilter === "ALL"
-                        ? "bg-gradient-to-r from-pink-400 to-rose-400 text-white shadow-2xs"
-                        : "text-slate-600"
-                    }`}
-                  >
-                    Tất cả ({allLocketPosts.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLocketFilter("MINE");
-                      setSnapIndex(0);
-                    }}
-                    className={`rounded-full px-3 py-1 transition ${
-                      locketFilter === "MINE"
-                        ? "bg-gradient-to-r from-pink-400 to-rose-400 text-white shadow-2xs"
-                        : "text-slate-600"
-                    }`}
-                  >
-                    Của tôi
-                  </button>
-                </div>
+
                 <button
                   type="button"
                   onClick={() => {
-                    setLocketViewMode((m) => (m === "SNAP" ? "GRID" : "SNAP"));
-                    historyBoxRef.current?.scrollIntoView({ behavior: "smooth" });
+                    stopCamera();
+                    setLocketPanel("HISTORY");
                   }}
-                  aria-label="Xem lịch sử"
-                  className="flex size-9 items-center justify-center rounded-full bg-pink-50 text-pink-600 ring-1 ring-pink-100 hover:bg-pink-100"
+                  className="locket-press inline-flex items-center gap-1.5 rounded-full bg-pink-50 px-3.5 py-2 text-xs font-bold text-pink-600 ring-1 ring-pink-100 hover:bg-pink-100"
                 >
-                  <LayoutGrid className="size-4" />
+                  <LayoutGrid className="size-3.5" />
+                  <span>Xem ảnh ({locketPosts.length})</span>
                 </button>
               </div>
 
@@ -1461,7 +1475,7 @@ export function PraiseHubClient({
                         className="locket-press flex size-16 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-sky-400 text-white shadow-lg ring-4 ring-pink-200 disabled:opacity-50"
                         aria-label="Gửi Khoảng Khắc"
                       >
-                        <Send className="size-6 -translate-x-0.5 translate-y-0.5" />
+                        <Send className={`size-6 -translate-x-0.5 translate-y-0.5 ${sendFlying ? "locket-send-fly" : ""}`} />
                       </button>
                     </div>
                     <div className="flex justify-end">
@@ -1515,20 +1529,27 @@ export function PraiseHubClient({
                 </div>
               )}
 
-              {/* History Jump */}
+              {/* Open History View */}
               <button
                 type="button"
-                onClick={() => historyBoxRef.current?.scrollIntoView({ behavior: "smooth" })}
-                className="mt-3 flex w-full flex-col items-center gap-0.5 py-1 text-[11px] font-bold text-slate-500 hover:text-pink-600"
+                onClick={() => {
+                  stopCamera();
+                  setLocketPanel("HISTORY");
+                }}
+                className="locket-press mt-3 flex w-full flex-col items-center gap-0.5 py-1 text-[11px] font-bold text-slate-500 hover:text-pink-600"
               >
-                <span>Lịch sử ({locketPosts.length})</span>
+                <span>Xem ảnh Khoảng Khắc ({locketPosts.length})</span>
                 <ChevronDown className="size-4" />
               </button>
             </div>
+            </div>
           )}
 
+          {/* HISTORY VIEW (Shown on Desktop, OR on Mobile ONLY when locketPanel === "HISTORY") */}
+          {(!isMobileDevice || locketPanel === "HISTORY") && (
+          <>
           {/* Filter & View Mode Bar */}
-          <div ref={historyBoxRef} className="mx-auto flex max-w-md items-center justify-between gap-2">
+          <div className="mx-auto flex max-w-md items-center justify-between gap-2">
             <div className="inline-flex rounded-full bg-pink-50/90 p-1 ring-1 ring-pink-100">
               <button
                 type="button"
@@ -1593,19 +1614,7 @@ export function PraiseHubClient({
               const post = locketPosts[safeIdx];
               const canDelete = post.authorId === currentUserId || isTeacher;
               return (
-                <div
-                  className="soft-card mx-auto max-w-md touch-manipulation rounded-[36px] bg-white/95 p-4 text-slate-900 shadow-lg ring-1 ring-pink-200/70"
-                  onTouchStart={(e) => {
-                    touchStartXRef.current = e.touches[0]?.clientX ?? null;
-                  }}
-                  onTouchEnd={(e) => {
-                    if (touchStartXRef.current === null) return;
-                    const dx = (e.changedTouches[0]?.clientX ?? 0) - touchStartXRef.current;
-                    touchStartXRef.current = null;
-                    if (dx < -45 && safeIdx < locketPosts.length - 1) setSnapIndex(safeIdx + 1);
-                    if (dx > 45 && safeIdx > 0) setSnapIndex(safeIdx - 1);
-                  }}
-                >
+                <div className="soft-card mx-auto max-w-md touch-manipulation rounded-[36px] bg-white/95 p-4 text-slate-900 shadow-lg ring-1 ring-pink-200/70">
                   {/* Top Bar */}
                   <div className="mb-3 flex items-center justify-between px-1">
                     <span className="text-[11px] font-bold text-slate-400">
@@ -1621,8 +1630,71 @@ export function PraiseHubClient({
                     </button>
                   </div>
 
-                  {/* Squircle Photo (Crossfade + Floating Emoji Burst) */}
-                  <div className="relative aspect-square overflow-hidden rounded-[30px] bg-slate-100 ring-1 ring-pink-100">
+                  {/* Squircle Photo (Drag-to-Swipe/Pull + Long Press + Crossfade + Floating Emoji Burst) */}
+                  <div
+                    onTouchStart={(e) => {
+                      const t = e.touches[0];
+                      if (!t) return;
+                      touchStartRef.current = { x: t.clientX, y: t.clientY };
+                      setIsDraggingSnap(true);
+                      if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
+                      longPressTimerRef.current = setTimeout(() => {
+                        triggerHaptic(20);
+                        setContextPost(post);
+                        setIsDraggingSnap(false);
+                        setDragOffset({ x: 0, y: 0 });
+                      }, 440);
+                    }}
+                    onTouchMove={(e) => {
+                      if (!touchStartRef.current) return;
+                      const t = e.touches[0];
+                      if (!t) return;
+                      const dx = t.clientX - touchStartRef.current.x;
+                      const dy = t.clientY - touchStartRef.current.y;
+                      if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+                        if (longPressTimerRef.current) {
+                          clearTimeout(longPressTimerRef.current);
+                          longPressTimerRef.current = null;
+                        }
+                      }
+                      setDragOffset({
+                        x: Math.max(-110, Math.min(110, dx)),
+                        y: Math.max(-40, Math.min(100, dy)),
+                      });
+                    }}
+                    onTouchEnd={() => {
+                      if (longPressTimerRef.current) {
+                        clearTimeout(longPressTimerRef.current);
+                        longPressTimerRef.current = null;
+                      }
+                      const { x, y } = dragOffset;
+                      touchStartRef.current = null;
+                      setIsDraggingSnap(false);
+                      setDragOffset({ x: 0, y: 0 });
+
+                      if (y > 78 && isMobileDevice) {
+                        triggerHaptic(12);
+                        setLocketPanel("CAMERA");
+                        return;
+                      }
+                      if (x < -55 && safeIdx < locketPosts.length - 1) {
+                        triggerHaptic(10);
+                        setSnapIndex(safeIdx + 1);
+                      } else if (x > 55 && safeIdx > 0) {
+                        triggerHaptic(10);
+                        setSnapIndex(safeIdx - 1);
+                      }
+                    }}
+                    style={{
+                      transform:
+                        dragOffset.x !== 0 || dragOffset.y !== 0
+                          ? `translate3d(${dragOffset.x}px, ${dragOffset.y}px, 0) rotate(${dragOffset.x * 0.035}deg) scale(${isDraggingSnap ? 0.97 : 1})`
+                          : undefined,
+                    }}
+                    className={`relative aspect-square overflow-hidden rounded-[30px] bg-slate-100 ring-1 ring-pink-100 ${
+                      isDraggingSnap ? "" : "transition-transform duration-200 ease-out"
+                    }`}
+                  >
                     <img
                       key={post.id}
                       src={post.imageUrls[0]}
@@ -1749,14 +1821,14 @@ export function PraiseHubClient({
                       type="button"
                       onClick={() => {
                         if (isMobileDevice) {
-                          cameraBoxRef.current?.scrollIntoView({ behavior: "smooth" });
+                          setLocketPanel("CAMERA");
                           void startCamera(facingMode);
                         } else {
                           showToast("Mở trên điện thoại để chụp Khoảng Khắc 12A6!");
                         }
                       }}
                       aria-label="Quay lại chụp"
-                      className="flex size-12 items-center justify-center rounded-full bg-white shadow-md ring-3 ring-pink-400 transition active:scale-90"
+                      className="locket-press flex size-12 items-center justify-center rounded-full bg-white shadow-md ring-3 ring-pink-400"
                     >
                       <Camera className="size-5 text-pink-600" />
                     </button>
@@ -1829,6 +1901,8 @@ export function PraiseHubClient({
             >
               {loadingMore ? "Đang tải thêm..." : "Xem thêm Khoảng Khắc cũ hơn"}
             </button>
+          )}
+          </>
           )}
         </div>
       )}
@@ -2094,6 +2168,96 @@ export function PraiseHubClient({
           </div>
         );
       })()}
+
+      {/* Custom Confirm Delete Modal (Replaces native window.confirm) */}
+      {confirmDeleteId && (
+        <div
+          className="anim-backdrop fixed inset-0 z-[115] flex items-center justify-center bg-slate-950/50 p-4"
+          onClick={() => setConfirmDeleteId(null)}
+        >
+          <div
+            className="locket-viewer-in soft-card w-full max-w-xs rounded-[28px] bg-white p-5 text-center shadow-2xl ring-1 ring-pink-200/80"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-rose-50 text-rose-500 ring-1 ring-rose-100">
+              <AlertTriangle className="size-6" />
+            </div>
+            <h3 className="mt-3 text-sm font-extrabold text-slate-900">Xóa nội dung này?</h3>
+            <p className="mt-1 text-xs text-slate-500">
+              Hành động này sẽ xóa vĩnh viễn bài đăng/khoảnh khắc và không thể khôi phục.
+            </p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteId(null)}
+                className="locket-press rounded-full bg-slate-100 py-2.5 text-xs font-bold text-slate-700"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={confirmDeleteAction}
+                className="locket-press rounded-full bg-gradient-to-r from-rose-500 to-pink-500 py-2.5 text-xs font-bold text-white shadow-sm"
+              >
+                Xóa ngay
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Long-Press Context Menu for Khoảng Khắc */}
+      {contextPost && (
+        <div
+          className="anim-backdrop fixed inset-0 z-[112] flex items-end justify-center bg-slate-950/45 p-3 sm:items-center"
+          onClick={() => setContextPost(null)}
+        >
+          <div
+            className="anim-sheet soft-card w-full max-w-xs space-y-1.5 rounded-[26px] bg-white p-3 text-slate-900 shadow-2xl ring-1 ring-pink-200/80"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p className="px-3 py-1 text-[11px] font-bold text-slate-400">
+              {contextPost.authorName} · {formatRelativeVi(contextPost.createdAt)}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setLightboxUrl(contextPost.imageUrls[0]);
+                setContextPost(null);
+              }}
+              className="locket-press flex w-full items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-slate-800 hover:bg-pink-50"
+            >
+              <Maximize2 className="size-4 text-pink-500" />
+              <span>Xem toàn màn hình</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                void handleShare(contextPost);
+                setContextPost(null);
+              }}
+              className="locket-press flex w-full items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-slate-800 hover:bg-sky-50"
+            >
+              <Share2 className="size-4 text-sky-500" />
+              <span>Chia sẻ link gọn</span>
+            </button>
+            {(contextPost.authorId === currentUserId || isTeacher) && (
+              <button
+                type="button"
+                onClick={() => {
+                  const id = contextPost.id;
+                  setContextPost(null);
+                  handleDeletePost(id);
+                }}
+                className="locket-press flex w-full items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-rose-600 hover:bg-rose-50"
+              >
+                <Trash2 className="size-4" />
+                <span>Xóa khoảnh khắc</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Lightbox (Fullscreen Photo Viewer) */}
       {lightboxUrl && (
