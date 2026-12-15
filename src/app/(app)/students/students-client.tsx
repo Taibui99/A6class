@@ -449,7 +449,7 @@ export function StudentsClient({
                 <button
                   type="button"
                   onClick={() => (batchMode && allowRecord ? toggleSelect(s.id) : setDetailStudent(s))}
-                  className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                  className="flex min-w-0 flex-1 items-center gap-3 text-left transition active:scale-[0.985]"
                 >
                   {batchMode && allowRecord ? (
                     <span className="shrink-0 text-pink-500">
@@ -559,14 +559,14 @@ export function StudentsClient({
         typeof document !== "undefined" &&
         createPortal(
           <div
-            className="fixed inset-0 z-[100] flex items-end justify-center bg-zinc-950/45 backdrop-blur-[2px] sm:items-center sm:p-4"
+            className="anim-backdrop fixed inset-0 z-[100] flex items-end justify-center bg-slate-900/40 sm:items-center sm:p-4"
             onClick={() => setDetailStudent(null)}
           >
             <div
               role="dialog"
               aria-modal="true"
               aria-label={`Chi tiết học sinh ${detailStudent.fullName}`}
-              className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-zinc-200/80 bg-white p-5 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl sm:pb-5"
+              className="anim-sheet max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-pink-100 bg-white p-5 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:pb-5"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-zinc-200 sm:hidden" />
@@ -698,7 +698,7 @@ export function StudentsClient({
         typeof document !== "undefined" &&
         createPortal(
           <div
-            className="fixed inset-0 z-[100] flex items-end justify-center bg-zinc-950/45 backdrop-blur-[2px] sm:items-center sm:p-4"
+            className="anim-backdrop fixed inset-0 z-[100] flex items-end justify-center bg-slate-900/40 sm:items-center sm:p-4"
             onClick={() => setRecordTargets([])}
           >
             <form
@@ -707,7 +707,7 @@ export function StudentsClient({
               aria-label="Ghi nhận điểm"
               onSubmit={submitRecord}
               onClick={(e) => e.stopPropagation()}
-              className="max-h-[88dvh] w-full max-w-md space-y-3 overflow-y-auto rounded-t-3xl border border-zinc-200/80 bg-white p-5 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl sm:pb-5"
+              className="anim-sheet max-h-[88dvh] w-full max-w-md space-y-3 overflow-y-auto rounded-t-3xl border border-pink-100 bg-white p-5 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:pb-5"
             >
               <div className="mx-auto mb-1 h-1 w-10 rounded-full bg-zinc-200 sm:hidden" />
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
