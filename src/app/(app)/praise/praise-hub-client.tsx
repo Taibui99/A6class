@@ -3,8 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Camera,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Heart,
   ImagePlus,
+  Images,
+  LayoutGrid,
   MessageCircle,
   Pin,
   RefreshCw,
@@ -14,6 +19,8 @@ import {
   Sparkles,
   Trash2,
   X,
+  Zap,
+  ZapOff,
 } from "lucide-react";
 import { PraiseSendForm } from "./praise-send-form";
 
@@ -185,6 +192,13 @@ export function PraiseHubClient({
   const [locketCaption, setLocketCaption] = useState("");
   const [postingLocket, setPostingLocket] = useState(false);
   const [isMobileDevice, setIsMobileDevice] = useState(false);
+  const [locketViewMode, setLocketViewMode] = useState<"SNAP" | "GRID">("SNAP");
+  const [snapIndex, setSnapIndex] = useState(0);
+  const [flashOn, setFlashOn] = useState(false);
+  const [chatPostId, setChatPostId] = useState<string | null>(null);
+  const cameraBoxRef = useRef<HTMLDivElement | null>(null);
+  const historyBoxRef = useRef<HTMLDivElement | null>(null);
+  const touchStartXRef = useRef<number | null>(null);
 
   useEffect(() => {
     const detectMobile = () => {
@@ -275,13 +289,28 @@ export function PraiseHubClient({
     return () => window.removeEventListener("keydown", onKey);
   }, [lightboxUrl]);
 
+  const toggleFlash = async () => {
+    const next = !flashOn;
+    setFlashOn(next);
+    const track = streamRef.current?.getVideoTracks()[0];
+    if (track) {
+      try {
+        await track.applyConstraints({
+          advanced: [{ torch: next } as MediaTrackConstraintSet],
+        });
+      } catch {
+        // Front camera or unsupported device: screen-flash fallback on snap
+      }
+    }
+  };
+
   const snapLocketPhoto = async () => {
     const video = videoRef.current;
     const stream = streamRef.current;
     if (!video) return;
 
     setShutterFlash(true);
-    setTimeout(() => setShutterFlash(false), 160);
+    setTimeout(() => setShutterFlash(false), flashOn ? 280 : 160);
 
     // Prefer hardware sensor capture via ImageCapture API when available
     let source: CanvasImageSource = video;
@@ -496,8 +525,8 @@ export function PraiseHubClient({
     }
   };
 
-  const handleAddComment = async (postId: string, e: React.FormEvent) => {
-    e.preventDefault();
+  const handleAddComment = async (postId: string, e?: React.FormEvent) => {
+    e?.preventDefault();
     const text = (commentDrafts[postId] ?? "").trim();
     if (!text) return;
     const optId = `opt-${Date.now()}`;
@@ -948,152 +977,227 @@ export function PraiseHubClient({
         </div>
       )}
 
-      {/* TAB 2: KHOẢNG KHẮC 12A6 */}
+      {/* TAB 2: KHOẢNG KHẮC 12A6 (LOCKET UX) */}
       {activeTab === "LOCKET" && (
         <div className="space-y-5">
-          {/* Desktop View-Only Notice vs Mobile Camera Studio */}
+          {/* Mobile Camera Studio vs Desktop View-Only Pill */}
           {!isMobileDevice ? (
-            <div className="soft-card mx-auto flex max-w-xl items-center gap-3.5 p-4 sm:p-5">
-              <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-100 via-rose-100 to-sky-100 text-pink-600">
+            <div className="soft-card mx-auto flex max-w-md items-center gap-3 p-3.5">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 via-pink-100 to-sky-100 text-pink-600">
                 <Smartphone className="size-5" />
               </div>
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-sm font-bold text-slate-900">Khoảng Khắc 12A6</h2>
-                  <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-700">
-                    Chụp ảnh chỉ hỗ trợ trên điện thoại
-                  </span>
-                </div>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  Trên máy tính bạn có thể xem, thả cảm xúc, bình luận và chia sẻ ảnh cùng lớp. Hãy mở A6Class trên điện thoại để chụp ảnh chất lượng gốc!
+                <p className="text-xs font-bold text-slate-900">
+                  Máy tính chỉ hỗ trợ xem Khoảng Khắc 12A6
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  Mở A6Class trên điện thoại để chụp ảnh bằng camera chất lượng gốc.
                 </p>
               </div>
             </div>
           ) : (
-            <div className="soft-card mx-auto max-w-md p-5">
-            <div className="mb-3 flex items-center justify-between">
-              <div>
-                <h2 className="text-sm font-bold text-slate-900">Chụp Khoảng Khắc 12A6</h2>
-                <p className="text-[11px] text-slate-500">Chụp trực tiếp khoảnh khắc gửi lên tường lớp</p>
-              </div>
-              {cameraActive && (
+            <div
+              ref={cameraBoxRef}
+              className="mx-auto max-w-md rounded-[36px] bg-[#121215] p-4 text-white shadow-xl ring-1 ring-white/10"
+            >
+              {/* Locket Top Bar */}
+              <div className="mb-3 flex items-center justify-between gap-2 px-1">
+                <div className="flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 to-amber-400 text-xs font-black text-white">
+                  {currentUserName.trim().split(" ").pop()?.charAt(0) ?? "A"}
+                </div>
+                <div className="inline-flex rounded-full bg-white/10 p-0.5 text-[11px] font-bold">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLocketFilter("ALL");
+                      setSnapIndex(0);
+                    }}
+                    className={`rounded-full px-3 py-1 transition ${
+                      locketFilter === "ALL" ? "bg-white text-slate-900" : "text-white/75"
+                    }`}
+                  >
+                    Tất cả ({allLocketPosts.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLocketFilter("MINE");
+                      setSnapIndex(0);
+                    }}
+                    className={`rounded-full px-3 py-1 transition ${
+                      locketFilter === "MINE" ? "bg-white text-slate-900" : "text-white/75"
+                    }`}
+                  >
+                    Của tôi
+                  </button>
+                </div>
                 <button
                   type="button"
                   onClick={() => {
-                    const next = facingMode === "user" ? "environment" : "user";
-                    setFacingMode(next);
-                    void startCamera(next);
+                    setLocketViewMode((m) => (m === "SNAP" ? "GRID" : "SNAP"));
+                    historyBoxRef.current?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="inline-flex items-center gap-1 rounded-xl bg-sky-50 px-2.5 py-1.5 text-xs font-semibold text-sky-700"
+                  aria-label="Xem lịch sử"
+                  className="flex size-9 items-center justify-center rounded-full bg-white/10 text-white/90 hover:bg-white/20"
                 >
-                  <RefreshCw className="size-3.5" />
-                  Đổi cam
+                  <LayoutGrid className="size-4" />
                 </button>
-              )}
-            </div>
+              </div>
 
-            <div className="relative aspect-square w-full overflow-hidden rounded-3xl border-2 border-pink-200/80 bg-slate-950">
-              {shutterFlash && (
-                <div className="pointer-events-none absolute inset-0 z-20 bg-white/90" />
-              )}
-              {locketPhoto ? (
-                <img src={locketPhoto} alt="Ảnh Khoảng Khắc 12A6 vừa chụp" className="size-full object-cover" />
-              ) : cameraActive ? (
-                <video
-                  ref={videoRef}
-                  playsInline
-                  muted
-                  className={`size-full object-cover ${facingMode === "user" ? "-scale-x-100" : ""}`}
-                />
-              ) : (
-                <div className="flex size-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-pink-100 via-rose-50 to-sky-100 p-6 text-center">
-                  <Camera className="size-12 text-pink-400" />
-                  <p className="text-xs font-semibold text-slate-700">
-                    {cameraError || "Bấm Mở Camera để chụp trực tiếp khoảnh khắc lớp học"}
-                  </p>
-                  <div className="flex flex-wrap justify-center gap-2">
+              {/* Squircle Camera Viewfinder */}
+              <div className="relative aspect-square w-full overflow-hidden rounded-[32px] bg-black">
+                {shutterFlash && (
+                  <div className="pointer-events-none absolute inset-0 z-20 bg-white/95" />
+                )}
+
+                {cameraActive && !locketPhoto && (
+                  <button
+                    type="button"
+                    onClick={toggleFlash}
+                    aria-label="Bật tắt đèn flash"
+                    className={`absolute left-3.5 top-3.5 z-10 flex size-9 items-center justify-center rounded-full backdrop-blur-xs transition ${
+                      flashOn ? "bg-amber-400 text-slate-950" : "bg-black/45 text-white"
+                    }`}
+                  >
+                    {flashOn ? <Zap className="size-4 fill-current" /> : <ZapOff className="size-4" />}
+                  </button>
+                )}
+
+                {locketPhoto ? (
+                  <>
+                    <img
+                      src={locketPhoto}
+                      alt="Ảnh Khoảng Khắc 12A6 vừa chụp"
+                      className="size-full object-cover"
+                    />
+                    <div className="absolute inset-x-4 bottom-4 z-10">
+                      <input
+                        type="text"
+                        value={locketCaption}
+                        onChange={(e) => setLocketCaption(e.target.value)}
+                        placeholder="Thêm chú thích..."
+                        className="w-full rounded-full bg-black/65 px-4 py-2 text-center text-xs font-medium text-white placeholder:text-white/60 outline-hidden ring-1 ring-white/20 backdrop-blur-xs focus:ring-amber-400"
+                      />
+                    </div>
+                  </>
+                ) : cameraActive ? (
+                  <video
+                    ref={videoRef}
+                    playsInline
+                    muted
+                    autoPlay
+                    className={`size-full object-cover ${facingMode === "user" ? "-scale-x-100" : ""}`}
+                  />
+                ) : (
+                  <div className="flex size-full flex-col items-center justify-center gap-3 bg-gradient-to-b from-[#1e1b24] to-[#121215] p-6 text-center">
+                    <div className="flex size-16 items-center justify-center rounded-full bg-amber-400/15 text-amber-400 ring-1 ring-amber-400/30">
+                      <Camera className="size-8" />
+                    </div>
+                    <p className="text-xs font-medium text-white/80">
+                      {cameraError || "Chạm để mở camera chất lượng gốc 12A6"}
+                    </p>
                     <button
                       type="button"
                       onClick={() => startCamera(facingMode)}
-                      className="rounded-xl bg-gradient-to-r from-pink-400 to-rose-400 px-4 py-2 text-xs font-bold text-white shadow-sm"
+                      className="rounded-full bg-amber-400 px-5 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg transition active:scale-95"
                     >
                       Mở Camera
                     </button>
-                    <label className="cursor-pointer rounded-xl bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-xs">
-                      Chọn ảnh
-                      <input
-                        type="file"
-                        accept="image/*"
-                        capture="environment"
-                        onChange={handleUploadLocketFile}
-                        className="hidden"
-                      />
-                    </label>
                   </div>
-                </div>
-              )}
-            </div>
-
-            {cameraActive && !locketPhoto && (
-              <div className="mt-4 flex items-center justify-center gap-4">
-                <button
-                  type="button"
-                  onClick={stopCamera}
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600"
-                >
-                  Tắt cam
-                </button>
-                <button
-                  type="button"
-                  onClick={snapLocketPhoto}
-                  aria-label="Chụp ảnh"
-                  className="flex size-14 items-center justify-center rounded-full border-4 border-pink-200 bg-gradient-to-br from-pink-400 to-rose-500 text-white shadow-lg transition active:scale-90"
-                >
-                  <Camera className="size-6" />
-                </button>
+                )}
               </div>
-            )}
 
-            {locketPhoto && (
-              <form onSubmit={handlePublishLocket} className="mt-4 space-y-3">
-                <input
-                  type="text"
-                  value={locketCaption}
-                  onChange={(e) => setLocketCaption(e.target.value)}
-                  placeholder="Viết chú thích ngắn cho bức ảnh..."
-                  className="w-full rounded-xl border border-pink-100 bg-pink-50/30 px-3.5 py-2.5 text-xs outline-hidden focus:border-pink-300 focus:bg-white"
-                />
-                <div className="flex gap-2">
+              {/* Locket Bottom Shutter Controls */}
+              {locketPhoto ? (
+                <form onSubmit={handlePublishLocket} className="mt-4 flex items-center justify-between gap-3 px-2">
                   <button
                     type="button"
                     onClick={() => {
                       setLocketPhoto(null);
                       void startCamera(facingMode);
                     }}
-                    className="flex-1 rounded-xl border border-slate-200 py-2.5 text-xs font-semibold text-slate-700"
+                    className="rounded-full bg-white/10 px-4 py-2.5 text-xs font-bold text-white"
                   >
                     Chụp lại
                   </button>
                   <button
                     type="submit"
                     disabled={postingLocket}
-                    className="flex-1 rounded-xl bg-gradient-to-r from-pink-400 via-rose-400 to-sky-400 py-2.5 text-xs font-bold text-white shadow-sm disabled:opacity-50"
+                    className="flex size-16 items-center justify-center rounded-full bg-amber-400 text-slate-950 shadow-lg ring-4 ring-amber-400/30 transition active:scale-90 disabled:opacity-50"
+                    aria-label="Gửi Khoảng Khắc"
                   >
-                    {postingLocket ? "Đang gửi..." : "Đăng Khoảng Khắc"}
+                    <Send className="size-6" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLocketPhoto(null);
+                      setLocketCaption("");
+                    }}
+                    className="rounded-full bg-white/10 px-4 py-2.5 text-xs font-bold text-white/80"
+                  >
+                    Hủy
+                  </button>
+                </form>
+              ) : (
+                <div className="mt-4 flex items-center justify-around px-2">
+                  <label className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20">
+                    <Images className="size-5" />
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={handleUploadLocketFile}
+                      className="hidden"
+                    />
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={() => (cameraActive ? void snapLocketPhoto() : void startCamera(facingMode))}
+                    aria-label="Chụp Khoảng Khắc"
+                    className="flex size-16 items-center justify-center rounded-full bg-white ring-4 ring-amber-400 transition active:scale-90"
+                  >
+                    <span className="size-13 rounded-full border-2 border-slate-200 bg-white" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = facingMode === "user" ? "environment" : "user";
+                      setFacingMode(next);
+                      if (cameraActive) void startCamera(next);
+                    }}
+                    aria-label="Đổi camera"
+                    className="flex size-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+                  >
+                    <RefreshCw className="size-5" />
                   </button>
                 </div>
-              </form>
-            )}
-          </div>
-          )}
+              )}
 
-          {/* Locket Filter */}
-          <div className="flex items-center justify-between">
-            <div className="inline-flex rounded-xl bg-pink-50/80 p-1 ring-1 ring-pink-100">
+              {/* History Jump */}
               <button
                 type="button"
-                onClick={() => setLocketFilter("ALL")}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                onClick={() => historyBoxRef.current?.scrollIntoView({ behavior: "smooth" })}
+                className="mt-3 flex w-full flex-col items-center gap-0.5 py-1 text-[11px] font-bold text-white/70 hover:text-white"
+              >
+                <span>Lịch sử ({locketPosts.length})</span>
+                <ChevronDown className="size-4" />
+              </button>
+            </div>
+          )}
+
+          {/* Filter & View Mode Bar */}
+          <div ref={historyBoxRef} className="mx-auto flex max-w-md items-center justify-between gap-2">
+            <div className="inline-flex rounded-full bg-pink-50/90 p-1 ring-1 ring-pink-100">
+              <button
+                type="button"
+                onClick={() => {
+                  setLocketFilter("ALL");
+                  setSnapIndex(0);
+                }}
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                   locketFilter === "ALL" ? "bg-white text-pink-600 shadow-2xs" : "text-slate-500"
                 }`}
               >
@@ -1101,24 +1205,211 @@ export function PraiseHubClient({
               </button>
               <button
                 type="button"
-                onClick={() => setLocketFilter("MINE")}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                onClick={() => {
+                  setLocketFilter("MINE");
+                  setSnapIndex(0);
+                }}
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                   locketFilter === "MINE" ? "bg-white text-pink-600 shadow-2xs" : "text-slate-500"
                 }`}
               >
                 Ảnh của tôi
               </button>
             </div>
+
+            <div className="inline-flex rounded-full bg-slate-900 p-1 text-white">
+              <button
+                type="button"
+                onClick={() => setLocketViewMode("SNAP")}
+                className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                  locketViewMode === "SNAP" ? "bg-amber-400 text-slate-950" : "text-white/75"
+                }`}
+              >
+                Locket
+              </button>
+              <button
+                type="button"
+                onClick={() => setLocketViewMode("GRID")}
+                className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                  locketViewMode === "GRID" ? "bg-amber-400 text-slate-950" : "text-white/75"
+                }`}
+              >
+                Lưới
+              </button>
+            </div>
           </div>
 
-          {/* Locket 12A6 Wall */}
+          {/* KHOẢNG KHẮC 12A6 HISTORY: SNAP VIEW OR GRID VIEW */}
           {locketPosts.length === 0 ? (
-            <div className="soft-card p-10 text-center text-xs text-slate-400">
+            <div className="soft-card mx-auto max-w-md p-10 text-center text-xs text-slate-400">
               Chưa có khoảnh khắc nào. Hãy chụp bức ảnh đầu tiên của 12A6!
             </div>
+          ) : locketViewMode === "SNAP" ? (
+            (() => {
+              const safeIdx = Math.min(snapIndex, locketPosts.length - 1);
+              const post = locketPosts[safeIdx];
+              const canDelete = post.authorId === currentUserId || isTeacher;
+              return (
+                <div
+                  className="mx-auto max-w-md rounded-[36px] bg-[#121215] p-4 text-white shadow-xl ring-1 ring-white/10"
+                  onTouchStart={(e) => {
+                    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+                  }}
+                  onTouchEnd={(e) => {
+                    if (touchStartXRef.current === null) return;
+                    const dx = (e.changedTouches[0]?.clientX ?? 0) - touchStartXRef.current;
+                    touchStartXRef.current = null;
+                    if (dx < -45 && safeIdx < locketPosts.length - 1) setSnapIndex(safeIdx + 1);
+                    if (dx > 45 && safeIdx > 0) setSnapIndex(safeIdx - 1);
+                  }}
+                >
+                  {/* Top Bar */}
+                  <div className="mb-3 flex items-center justify-between px-1">
+                    <span className="text-[11px] font-bold text-white/60">
+                      {safeIdx + 1} / {locketPosts.length}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setChatPostId(post.id)}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/20"
+                    >
+                      <MessageCircle className="size-3.5" />
+                      <span>{post.comments.length}</span>
+                    </button>
+                  </div>
+
+                  {/* Squircle Photo */}
+                  <div className="relative aspect-square overflow-hidden rounded-[32px] bg-black">
+                    <img
+                      src={post.imageUrls[0]}
+                      alt={post.content || "Khoảng Khắc 12A6"}
+                      decoding="async"
+                      onClick={() => setLightboxUrl(post.imageUrls[0])}
+                      className="size-full cursor-pointer object-cover"
+                    />
+                    {safeIdx > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setSnapIndex(safeIdx - 1)}
+                        aria-label="Ảnh trước"
+                        className="absolute left-2.5 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-1.5 text-white hover:bg-black/75"
+                      >
+                        <ChevronLeft className="size-5" />
+                      </button>
+                    )}
+                    {safeIdx < locketPosts.length - 1 && (
+                      <button
+                        type="button"
+                        onClick={() => setSnapIndex(safeIdx + 1)}
+                        aria-label="Ảnh tiếp theo"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-1.5 text-white hover:bg-black/75"
+                      >
+                        <ChevronRight className="size-5" />
+                      </button>
+                    )}
+                    {canDelete && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeletePost(post.id)}
+                        aria-label="Xóa Khoảng Khắc"
+                        className="absolute right-3 top-3 rounded-full bg-black/55 p-2 text-white/90 hover:bg-rose-600"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </button>
+                    )}
+                    {post.content && (
+                      <div className="pointer-events-none absolute inset-x-4 bottom-3 flex justify-center">
+                        <span className="max-w-full rounded-full bg-black/65 px-4 py-1.5 text-center text-xs font-medium text-white backdrop-blur-xs">
+                          {post.content}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Author + Relative Time */}
+                  <div className="mt-3 flex items-center justify-center gap-2">
+                    <span className="flex size-6 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 to-amber-400 text-[10px] font-black text-white">
+                      {post.authorName.trim().split(" ").pop()?.charAt(0) ?? "A"}
+                    </span>
+                    <span className="text-xs font-bold text-white">{post.authorName}</span>
+                    <span className="text-xs text-white/50">{formatRelativeVi(post.createdAt)}</span>
+                  </div>
+
+                  {/* Inline Reply + Quick Emoji Reactions */}
+                  <div className="mt-3 flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5">
+                    <input
+                      type="text"
+                      value={commentDrafts[post.id] ?? ""}
+                      onChange={(e) =>
+                        setCommentDrafts((prev) => ({ ...prev, [post.id]: e.target.value }))
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          void handleAddComment(post.id);
+                        }
+                      }}
+                      placeholder="Trả lời..."
+                      className="min-w-0 flex-1 bg-transparent text-xs text-white placeholder:text-white/50 outline-hidden"
+                    />
+                    {REACTIONS.map((r) => {
+                      const active = post.myReaction === r.type;
+                      return (
+                        <button
+                          key={r.type}
+                          type="button"
+                          onClick={() => handleReact(post.id, r.type)}
+                          className={`rounded-full px-1.5 py-0.5 text-sm transition active:scale-125 ${
+                            active ? "bg-amber-400/30 ring-1 ring-amber-400" : "opacity-80 hover:opacity-100"
+                          }`}
+                          title={`${r.label} (${post.counts[r.type] ?? 0})`}
+                        >
+                          {r.emoji}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Bottom Dock */}
+                  <div className="mt-4 flex items-center justify-around px-2">
+                    <button
+                      type="button"
+                      onClick={() => setLocketViewMode("GRID")}
+                      aria-label="Chế độ lưới"
+                      className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white/85 hover:bg-white/20"
+                    >
+                      <LayoutGrid className="size-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (isMobileDevice) {
+                          cameraBoxRef.current?.scrollIntoView({ behavior: "smooth" });
+                          void startCamera(facingMode);
+                        } else {
+                          showToast("Mở trên điện thoại để chụp Khoảng Khắc 12A6!");
+                        }
+                      }}
+                      aria-label="Quay lại chụp"
+                      className="flex size-12 items-center justify-center rounded-full bg-white ring-3 ring-amber-400 transition active:scale-90"
+                    >
+                      <Camera className="size-5 text-slate-900" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleShare(post)}
+                      aria-label="Chia sẻ link gọn"
+                      className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white/85 hover:bg-white/20"
+                    >
+                      <Share2 className="size-4" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })()
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {locketPosts.map((post) => {
+              {locketPosts.map((post, idx) => {
                 const canDelete = post.authorId === currentUserId || isTeacher;
                 return (
                   <article key={post.id} className="soft-card cv-auto overflow-hidden p-3.5">
@@ -1128,7 +1419,10 @@ export function PraiseHubClient({
                         alt={post.content || "Khoảng Khắc 12A6"}
                         loading="lazy"
                         decoding="async"
-                        onClick={() => setLightboxUrl(post.imageUrls[0])}
+                        onClick={() => {
+                          setSnapIndex(idx);
+                          setLocketViewMode("SNAP");
+                        }}
                         className="size-full cursor-pointer object-cover transition duration-300 hover:scale-[1.02]"
                       />
                       <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-slate-950/55 to-transparent" />
@@ -1148,7 +1442,7 @@ export function PraiseHubClient({
                         )}
                       </div>
                       {post.content && (
-                        <div className="absolute inset-x-2.5 bottom-2.5 rounded-2xl bg-slate-900/70 px-3 py-1.5 text-xs font-medium text-white">
+                        <div className="absolute inset-x-2.5 bottom-2.5 rounded-full bg-slate-900/70 px-3 py-1 text-center text-xs font-medium text-white">
                           {post.content}
                         </div>
                       )}
@@ -1166,13 +1460,113 @@ export function PraiseHubClient({
               type="button"
               disabled={loadingMore}
               onClick={() => loadMore("LOCKET")}
-              className="soft-card w-full py-3 text-xs font-bold text-pink-600 transition hover:bg-pink-50/50 disabled:opacity-50"
+              className="soft-card mx-auto block w-full max-w-md py-3 text-xs font-bold text-pink-600 transition hover:bg-pink-50/50 disabled:opacity-50"
             >
               {loadingMore ? "Đang tải thêm..." : "Xem thêm Khoảng Khắc cũ hơn"}
             </button>
           )}
         </div>
       )}
+
+      {/* Locket Bubble Chat / Reply Modal */}
+      {chatPostId && (() => {
+        const chatPost = posts.find((p) => p.id === chatPostId);
+        if (!chatPost) return null;
+        return (
+          <div
+            className="fixed inset-0 z-[105] flex items-end justify-center bg-black/75 p-3 sm:items-center"
+            onClick={() => setChatPostId(null)}
+          >
+            <div
+              className="anim-sheet w-full max-w-md rounded-[28px] bg-[#16161a] p-4 text-white shadow-2xl ring-1 ring-white/10"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="flex size-7 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 to-amber-400 text-[11px] font-black text-white">
+                    {chatPost.authorName.trim().split(" ").pop()?.charAt(0) ?? "A"}
+                  </span>
+                  <span className="text-xs font-bold">{chatPost.authorName}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setChatPostId(null)}
+                  className="rounded-full bg-white/10 p-1.5 text-white/80 hover:bg-white/20"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+
+              {chatPost.imageUrls[0] && (
+                <div className="relative mb-3 aspect-video overflow-hidden rounded-2xl bg-black">
+                  <img
+                    src={chatPost.imageUrls[0]}
+                    alt=""
+                    className="size-full object-cover"
+                  />
+                  {chatPost.content && (
+                    <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-black/65 px-3 py-1 text-[11px] text-white">
+                      {chatPost.content}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
+                {chatPost.comments.length === 0 ? (
+                  <p className="py-6 text-center text-xs text-white/45">
+                    Chưa có tin nhắn nào. Hãy là người đầu tiên trả lời!
+                  </p>
+                ) : (
+                  chatPost.comments.map((c) => {
+                    const isMine = c.authorId === currentUserId;
+                    return (
+                      <div
+                        key={c.id}
+                        className={`flex flex-col ${isMine ? "items-end" : "items-start"}`}
+                      >
+                        <span className="mb-0.5 text-[10px] text-white/50">{c.authorName}</span>
+                        <div
+                          className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-xs ${
+                            isMine ? "bg-white text-slate-900 font-medium" : "bg-white/10 text-white"
+                          }`}
+                        >
+                          {c.content}
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              <div className="mt-3 flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-2">
+                <input
+                  type="text"
+                  value={commentDrafts[chatPost.id] ?? ""}
+                  onChange={(e) =>
+                    setCommentDrafts((prev) => ({ ...prev, [chatPost.id]: e.target.value }))
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      void handleAddComment(chatPost.id);
+                    }
+                  }}
+                  placeholder="Gửi tin nhắn..."
+                  className="min-w-0 flex-1 bg-transparent text-xs text-white placeholder:text-white/50 outline-hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleAddComment(chatPost.id)}
+                  className="rounded-full bg-amber-400 p-1.5 text-slate-950"
+                >
+                  <Send className="size-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Lightbox */}
       {lightboxUrl && (
