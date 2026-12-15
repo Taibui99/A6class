@@ -77,6 +77,7 @@ export function StudentsClient({
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState("");
+  const [popId, setPopId] = useState<string | null>(null);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -141,6 +142,8 @@ export function StudentsClient({
       });
       const json = await res.json();
       if (res.ok) {
+        setPopId(s.id);
+        setTimeout(() => setPopId(null), 650);
         setToast(
           isTeacher
             ? `Đã cộng nhanh ${delta > 0 ? `+${delta}` : delta}đ cho ${s.fullName}!`
@@ -286,14 +289,14 @@ export function StudentsClient({
         </div>
 
         {/* Soft Segmented Control (Desktop) & Scrollable Pills (Mobile) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 md:grid md:grid-cols-5 md:rounded-xl md:bg-zinc-100/90 md:p-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 md:grid md:grid-cols-5 md:rounded-xl md:bg-pink-50/70 md:p-1 md:ring-1 md:ring-pink-100 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           <button
             type="button"
             onClick={() => setSelectedTeam("ALL")}
             className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition md:rounded-lg md:px-2 ${
               selectedTeam === "ALL"
-                ? "bg-rose-500 text-white shadow-2xs md:bg-white md:text-zinc-900"
-                : "border border-zinc-200/80 bg-white text-zinc-600 hover:text-zinc-900 md:border-0 md:bg-transparent md:text-zinc-500"
+                ? "bg-gradient-to-r from-pink-400 to-rose-400 text-white shadow-2xs md:bg-white md:bg-none md:text-pink-600"
+                : "border border-pink-100 bg-white text-slate-600 hover:text-slate-900 md:border-0 md:bg-transparent md:text-slate-500"
             }`}
           >
             Tất cả
@@ -305,8 +308,8 @@ export function StudentsClient({
               onClick={() => setSelectedTeam(t.id)}
               className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition md:rounded-lg md:px-2 ${
                 selectedTeam === t.id
-                  ? "bg-rose-500 text-white shadow-2xs md:bg-white md:text-zinc-900"
-                  : "border border-zinc-200/80 bg-white text-zinc-600 hover:text-zinc-900 md:border-0 md:bg-transparent md:text-zinc-500"
+                  ? "bg-gradient-to-r from-pink-400 to-rose-400 text-white shadow-2xs md:bg-white md:bg-none md:text-pink-600"
+                  : "border border-pink-100 bg-white text-slate-600 hover:text-slate-900 md:border-0 md:bg-transparent md:text-slate-500"
               }`}
             >
               {t.name}
@@ -315,23 +318,24 @@ export function StudentsClient({
         </div>
       </div>
 
-      {/* Student Directory — Clean Inset Grouped List (Mobile App) & Sleek Directory Rows (Desktop) */}
+      {/* Student Directory — Lotus Soft Card with +1 Animation */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-zinc-200/75 bg-white px-4 py-12 text-center text-sm text-zinc-400">
+        <div className="soft-card px-4 py-12 text-center text-sm text-slate-400">
           Không tìm thấy học sinh phù hợp.
         </div>
       ) : (
-        <div className="divide-y divide-zinc-100 overflow-hidden rounded-2xl border border-zinc-200/75 bg-white shadow-[0_2px_10px_rgba(24,24,27,0.03)]">
-          {filtered.map((s) => {
+        <div className="soft-card anim-tab divide-y divide-pink-100/50 overflow-hidden">
+          {filtered.map((s, idx) => {
             const allowRecord = canRecordTarget(s);
             const isSelected = selectedIds.includes(s.id);
             const isOfficer = s.position !== "STUDENT";
+            const popped = popId === s.id;
 
             return (
               <div
                 key={s.id}
-                className={`flex items-center justify-between gap-3 px-4 py-3 transition ${
-                  isSelected ? "bg-rose-50/70" : "hover:bg-zinc-50/70"
+                className={`relative flex items-center justify-between gap-3 px-4 py-3 transition ${
+                  isSelected ? "bg-pink-50/70" : "hover:bg-pink-50/35"
                 }`}
               >
                 <button
@@ -340,19 +344,27 @@ export function StudentsClient({
                   className="flex min-w-0 flex-1 items-center gap-3 text-left"
                 >
                   {batchMode && allowRecord ? (
-                    <span className="shrink-0 text-rose-500">
-                      {isSelected ? <CheckSquare className="size-5" /> : <Square className="size-5 text-zinc-300" />}
+                    <span className="shrink-0 text-pink-500">
+                      {isSelected ? <CheckSquare className="size-5" /> : <Square className="size-5 text-slate-300" />}
                     </span>
                   ) : (
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-rose-50 text-xs font-bold text-rose-600 ring-1 ring-rose-100">
+                    <div
+                      className={`flex size-10 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                        idx % 3 === 0
+                          ? "bg-pink-100 text-pink-700"
+                          : idx % 3 === 1
+                            ? "bg-sky-100 text-sky-700"
+                            : "bg-amber-100 text-amber-800"
+                      }`}
+                    >
                       {s.fullName.trim().split(" ").pop()?.charAt(0) ?? "A"}
                     </div>
                   )}
 
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[14px] font-semibold text-zinc-900">{s.fullName}</p>
-                    <p className="mt-0.5 truncate text-[11px] text-zinc-500">
-                      <span className="font-medium text-zinc-600">{s.teamName}</span>
+                    <p className="truncate text-[14px] font-semibold text-slate-900">{s.fullName}</p>
+                    <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                      <span className="font-medium text-slate-600">{s.teamName}</span>
                       {" · "}
                       <span className={isOfficer ? "font-semibold text-amber-700" : ""}>
                         {POSITION_LABEL[s.position] ?? s.position}
@@ -361,14 +373,21 @@ export function StudentsClient({
                   </div>
                 </button>
 
-                <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                <div className="relative flex shrink-0 items-center gap-1.5 sm:gap-2">
+                  {popped && (
+                    <span className="anim-float pointer-events-none absolute -top-3 right-14 text-xs font-bold text-sky-600">
+                      +1đ
+                    </span>
+                  )}
                   <span
                     className={`rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
+                      popped ? "anim-pop " : ""
+                    }${
                       s.points > 0
-                        ? "bg-emerald-50 text-emerald-700"
+                        ? "bg-amber-50 text-amber-800 ring-1 ring-amber-200/70"
                         : s.points < 0
-                          ? "bg-rose-50 text-rose-600"
-                          : "bg-zinc-100 text-zinc-600"
+                          ? "bg-rose-50 text-rose-600 ring-1 ring-rose-200/70"
+                          : "bg-slate-100 text-slate-600"
                     }`}
                   >
                     {s.points > 0 ? `+${s.points}` : s.points}đ
@@ -381,7 +400,7 @@ export function StudentsClient({
                         disabled={saving}
                         onClick={() => quickOneTap(s, 1, "Tích cực phát biểu / Tác phong tốt")}
                         title="Cộng nhanh +1đ"
-                        className="inline-flex items-center rounded-xl border border-emerald-200/80 bg-emerald-50/80 px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 transition hover:bg-emerald-100 active:scale-95 disabled:opacity-40"
+                        className="inline-flex items-center rounded-xl bg-gradient-to-r from-sky-400 to-sky-500 px-2.5 py-1.5 text-[11px] font-bold text-white shadow-2xs transition hover:brightness-105 active:scale-90 disabled:opacity-40"
                       >
                         <Zap className="mr-0.5 size-3" />
                         +1
@@ -395,7 +414,7 @@ export function StudentsClient({
                           setAmount("2");
                         }}
                         title="Ghi nhận điểm chi tiết"
-                        className="hidden items-center gap-1 rounded-xl bg-rose-500 px-3 py-1.5 text-[11px] font-semibold text-white shadow-2xs transition hover:bg-rose-600 active:scale-95 sm:inline-flex"
+                        className="hidden items-center gap-1 rounded-xl bg-gradient-to-r from-pink-400 to-rose-400 px-3 py-1.5 text-[11px] font-bold text-white shadow-2xs transition hover:brightness-105 active:scale-95 sm:inline-flex"
                       >
                         <PlusCircle className="size-3.5" />
                         Chấm điểm

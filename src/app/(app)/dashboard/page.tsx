@@ -1,24 +1,31 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
-  Gamepad2,
-  Sparkles,
   PlusCircle,
-  ClipboardCheck,
-  BarChart3,
-  Settings,
   Trophy,
+  Sparkles,
+  ChevronRight,
 } from "lucide-react";
+import {
+  GradeArtIcon,
+  RankArtIcon,
+  ApproveArtIcon,
+  FlowerArtIcon,
+  StatsArtIcon,
+  GameArtIcon,
+  ListArtIcon,
+  AdminArtIcon,
+} from "@/components/ui/lotus-icons";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/current";
 
 export const dynamic = "force-dynamic";
 
 const BAR_COLORS = [
-  "bg-rose-500",
-  "bg-pink-400",
-  "bg-rose-300",
-  "bg-slate-300",
+  "bg-gradient-to-r from-pink-400 to-rose-400",
+  "bg-gradient-to-r from-sky-400 to-sky-500",
+  "bg-gradient-to-r from-amber-300 to-amber-400",
+  "bg-gradient-to-r from-pink-300 to-sky-300",
 ];
 
 export default async function DashboardPage() {
@@ -115,97 +122,105 @@ export default async function DashboardPage() {
   const weekLabel = activePeriod?.name ?? `Tuần ${latestDuty?.weekNumber ?? 13}`;
   const firstName = user.fullName.trim().split(" ").pop() ?? user.fullName;
 
-  const quickActions = [
-    { href: "/students", label: "Chấm điểm", short: "Chấm", icon: PlusCircle, accent: true },
-    { href: "/praise", label: "Khen bạn", short: "Khen", icon: Sparkles },
-    { href: "/approvals", label: isTeacher ? `Duyệt (${pendingCount})` : "Lịch sử", short: isTeacher ? `Duyệt` : "Lịch sử", icon: ClipboardCheck, badge: isTeacher && pendingCount > 0 ? pendingCount : undefined },
-    { href: "/game-duties", label: "Minigame", short: "Game", icon: Gamepad2 },
-    { href: "/stats", label: "Thống kê", short: "Thống kê", icon: BarChart3 },
-    ...(isTeacher ? [{ href: "/admin", label: "Quản trị", short: "Quản trị", icon: Settings }] : []),
+  const utilities = [
+    { href: "/students", label: "Chấm điểm", Icon: GradeArtIcon },
+    { href: "/weekly-ranking", label: "Xếp hạng", Icon: RankArtIcon },
+    { href: "/approvals", label: isTeacher ? `Duyệt (${pendingCount})` : "Lịch sử", Icon: ApproveArtIcon },
+    { href: "/praise", label: "Vườn hoa", Icon: FlowerArtIcon },
+    { href: "/stats", label: "Thống kê", Icon: StatsArtIcon },
+    { href: "/game-duties", label: "Trò chơi", Icon: GameArtIcon },
+    { href: "/my-space", label: "Cá nhân", Icon: ListArtIcon },
+    ...(isTeacher ? [{ href: "/admin", label: "Quản trị", Icon: AdminArtIcon }] : []),
   ];
 
   return (
-    <div className="space-y-6">
-      {/* =========================================================
-          MOBILE-ONLY NATIVE APP EXPERIENCE (< md)
-          ========================================================= */}
-      <div className="space-y-5 md:hidden">
-        {/* Greeting */}
-        <div className="flex items-end justify-between px-0.5">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-rose-500">
-              {weekLabel} · Lớp {cls.name}
-            </p>
-            <h1 className="mt-0.5 text-[22px] font-bold tracking-tight text-zinc-900">
-              Chào {firstName} 👋
-            </h1>
-          </div>
-          <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-600 ring-1 ring-rose-200/60">
-            {students.length} HS
+    <div className="anim-tab space-y-5">
+      {/* HEADER GREETING (DESKTOP + MOBILE) */}
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+          <span className="inline-block rounded-full bg-pink-100/80 px-3 py-0.5 text-[11px] font-bold text-pink-600">
+            {weekLabel} · Lớp {cls.name}
+          </span>
+          <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+            Xin chào, {firstName}
+          </h1>
+          <p className="mt-0.5 text-xs text-slate-500">
+            GVCN Cô Nguyễn Thị Lệ Thanh · {students.length} học sinh
+          </p>
+        </div>
+
+        <div className="hidden items-center gap-2 sm:flex">
+          <Link
+            href="/praise"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-pink-200/80 bg-white px-4 py-2.5 text-xs font-semibold text-pink-600 shadow-2xs transition hover:bg-pink-50"
+          >
+            <Sparkles className="size-4" />
+            Gửi lời khen
+          </Link>
+          <Link
+            href="/students"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-pink-400 to-rose-400 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:brightness-105"
+          >
+            <PlusCircle className="size-4" />
+            Chấm điểm ngay
+          </Link>
+        </div>
+      </div>
+
+      {/* DUAL / TRIPLE SOFT PASTEL KPI CARDS (CAKE STYLE) */}
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        <div className="rounded-2xl border border-pink-200/80 bg-gradient-to-br from-pink-50/90 via-white to-amber-50/50 p-4 shadow-2xs">
+          <p className="text-xs font-semibold text-pink-600/80">Điểm tuần lớp</p>
+          <p className="mt-1 text-2xl font-extrabold tabular-nums text-pink-600 sm:text-3xl">
+            {totalWeeklyPts > 0 ? `+${totalWeeklyPts}` : totalWeeklyPts}đ
+          </p>
+        </div>
+
+        <Link
+          href="/weekly-ranking"
+          className="rounded-2xl border border-sky-200/80 bg-gradient-to-br from-sky-50/90 via-white to-amber-50/40 p-4 shadow-2xs transition hover:border-sky-300"
+        >
+          <p className="text-xs font-semibold text-sky-600/85">Tổ dẫn đầu</p>
+          <p className="mt-1 truncate text-2xl font-extrabold text-slate-900 sm:text-3xl">
+            {hasAnyGroupPoints ? (topGroup?.groupName ?? "Tổ 1") : "Chưa có"}
+          </p>
+        </Link>
+
+        <Link
+          href="/approvals"
+          className="col-span-2 rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/80 via-white to-pink-50/40 p-4 shadow-2xs transition hover:border-amber-300 md:col-span-1"
+        >
+          <p className="text-xs font-semibold text-amber-700/85">
+            {isTeacher ? "Phiếu chờ duyệt" : "Hoạt động lớp"}
+          </p>
+          <p className="mt-1 text-2xl font-extrabold tabular-nums text-slate-900 sm:text-3xl">
+            {isTeacher ? `${pendingCount} phiếu` : `${transactions.length} lượt`}
+          </p>
+        </Link>
+      </div>
+
+      {/* DETAILED MULTI-COLOR SVG UTILITY GRID (4x2 MOBILE / 8x1 DESKTOP) */}
+      <div className="soft-card p-4 sm:p-5">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-sm font-bold text-slate-900">Tiện ích lớp {cls.name}</h2>
+          <span className="rounded-full bg-amber-100/80 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+            {weekLabel}
           </span>
         </div>
-
-        {/* Soft Rose Silk Wallet Card */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-rose-500 via-rose-400 to-pink-400 p-5 text-white shadow-[0_12px_32px_-8px_rgba(244,63,94,0.35)]">
-          <div className="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full bg-white/15 blur-2xl" />
-          <div className="relative flex items-center justify-between gap-3">
-            <div>
-              <p className="text-[11px] font-medium text-rose-100">Tổng điểm thi đua</p>
-              <p className="mt-0.5 text-3xl font-bold tabular-nums tracking-tight">
-                {totalWeeklyPts > 0 ? `+${totalWeeklyPts}` : totalWeeklyPts}đ
-              </p>
-            </div>
-            <Link
-              href="/students"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-2xl bg-white px-4 py-2.5 text-xs font-bold text-rose-600 shadow-xs transition active:scale-95"
-            >
-              <PlusCircle className="size-4" />
-              Chấm điểm
-            </Link>
-          </div>
-
-          <div className="relative mt-4 grid grid-cols-2 gap-2.5 border-t border-white/20 pt-3.5">
-            <div>
-              <p className="text-[10px] font-medium text-rose-100">Tổ dẫn đầu</p>
-              <p className="mt-0.5 truncate text-sm font-bold">
-                {hasAnyGroupPoints ? (topGroup?.groupName ?? "Tổ 1") : "Chưa có"}
-              </p>
-            </div>
-            <div>
-              <p className="text-[10px] font-medium text-rose-100">
-                {isTeacher ? "Phiếu chờ duyệt" : "Hoạt động lớp"}
-              </p>
-              <p className="mt-0.5 text-sm font-bold tabular-nums">
-                {isTeacher ? `${pendingCount} phiếu` : `${transactions.length} lượt`}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* App-style Icon Tile Grid (No horizontal overflow) */}
-        <div className="grid grid-cols-4 gap-2.5">
-          {quickActions.slice(0, 4).map((act) => {
-            const Icon = act.icon;
+        <div className="grid grid-cols-4 gap-x-2 gap-y-3.5 text-center md:grid-cols-8">
+          {utilities.map((u) => {
+            const Art = u.Icon;
             return (
               <Link
-                key={act.href}
-                href={act.href}
-                className="relative flex flex-col items-center gap-1.5 rounded-2xl border border-zinc-200/70 bg-white p-3 text-center shadow-[0_2px_8px_rgba(24,24,27,0.03)] transition active:scale-95"
+                key={u.href}
+                href={u.href}
+                className="group flex flex-col items-center gap-1.5 transition active:scale-95"
               >
-                {act.badge ? (
-                  <span className="absolute right-2 top-2 flex size-4 items-center justify-center rounded-full bg-rose-500 text-[9px] font-bold text-white">
-                    {act.badge}
-                  </span>
-                ) : null}
-                <span
-                  className={`flex size-10 items-center justify-center rounded-2xl ${
-                    act.accent ? "bg-rose-500 text-white" : "bg-rose-50 text-rose-500"
-                  }`}
-                >
-                  <Icon className="size-5" />
+                <span className="flex size-12 items-center justify-center rounded-2xl bg-white shadow-[0_2px_8px_rgba(244,114,182,0.12)] ring-1 ring-pink-100/80 transition-transform duration-150 group-hover:-translate-y-0.5">
+                  <Art className="size-7" />
                 </span>
-                <span className="w-full truncate text-[11px] font-semibold text-zinc-700">
-                  {act.short}
+                <span className="w-full truncate text-[11px] font-semibold text-slate-700">
+                  {u.label}
                 </span>
               </Link>
             );
@@ -213,95 +228,18 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      {/* =========================================================
-          DESKTOP EDITORIAL HEADER & 3-CARD METRIC ROW (md+)
-          ========================================================= */}
-      <div className="hidden space-y-5 md:block">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-rose-500">
-              {weekLabel} · Lớp {cls.name}
-            </p>
-            <h1 className="mt-1 text-[28px] font-bold tracking-tight text-zinc-900">
-              Xin chào, {firstName}
-            </h1>
-            <p className="mt-0.5 text-[13px] text-zinc-500">
-              GVCN Cô Nguyễn Thị Lệ Thanh · {students.length} học sinh
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Link
-              href="/praise"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/80 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50"
-            >
-              <Sparkles className="size-4 text-rose-500" />
-              Gửi lời khen
-            </Link>
-            <Link
-              href="/students"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500 px-4 py-2.5 text-xs font-semibold text-white shadow-[0_4px_14px_rgba(244,63,94,0.28)] transition hover:bg-rose-600"
-            >
-              <PlusCircle className="size-4" />
-              Chấm điểm ngay
-            </Link>
-          </div>
-        </div>
-
-        {/* 3-Card Refined KPI Row */}
-        <div className="grid grid-cols-3 gap-4">
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-rose-500 via-rose-400 to-pink-400 p-5 text-white shadow-[0_10px_28px_-8px_rgba(244,63,94,0.32)]">
-            <div className="pointer-events-none absolute -right-6 -top-6 size-24 rounded-full bg-white/15 blur-xl" />
-            <p className="text-xs font-medium text-rose-100">Tổng điểm tuần</p>
-            <p className="mt-1.5 text-3xl font-bold tabular-nums tracking-tight">
-              {totalWeeklyPts > 0 ? `+${totalWeeklyPts}` : totalWeeklyPts}đ
-            </p>
-            <p className="mt-1 text-[11px] text-rose-100/90">Cộng dồn toàn lớp</p>
-          </div>
-
-          <Link
-            href="/weekly-ranking"
-            className="rounded-2xl border border-zinc-200/75 bg-white p-5 shadow-[0_2px_10px_rgba(24,24,27,0.03)] transition hover:border-rose-200"
-          >
-            <p className="text-xs font-medium text-zinc-500">Tổ dẫn đầu</p>
-            <p className="mt-1.5 truncate text-3xl font-bold tracking-tight text-zinc-900">
-              {hasAnyGroupPoints ? (topGroup?.groupName ?? "Tổ 1") : "Chưa có"}
-            </p>
-            <p className="mt-1 text-[11px] font-medium text-rose-500">Xem bảng xếp hạng →</p>
-          </Link>
-
-          <Link
-            href="/approvals"
-            className="rounded-2xl border border-zinc-200/75 bg-white p-5 shadow-[0_2px_10px_rgba(24,24,27,0.03)] transition hover:border-rose-200"
-          >
-            <p className="text-xs font-medium text-zinc-500">
-              {isTeacher ? "Phiếu chờ duyệt" : "Hoạt động lớp"}
-            </p>
-            <p className="mt-1.5 text-3xl font-bold tabular-nums tracking-tight text-zinc-900">
-              {isTeacher ? pendingCount : transactions.length}
-            </p>
-            <p className="mt-1 text-[11px] font-medium text-zinc-400">
-              {isTeacher ? "Nhấn để duyệt nhanh →" : "Tổng lượt đã ghi nhận"}
-            </p>
-          </Link>
-        </div>
-      </div>
-
-      {/* =========================================================
-          SHARED 2-COLUMN BENTO (CLEAN LISTS)
-          ========================================================= */}
+      {/* 2-COLUMN BENTO: ĐUA TOP TỔ & BẢNG TIN THI ĐUA */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {/* Đua Top Tổ */}
         <Link
           href="/weekly-ranking"
-          className="block rounded-2xl border border-zinc-200/75 bg-white p-5 shadow-[0_2px_10px_rgba(24,24,27,0.03)] transition hover:border-rose-200/80 active:scale-[0.99]"
+          className="soft-card block p-5 transition hover:border-pink-300/70"
         >
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
-              <Trophy className="size-3.5 text-rose-500" />
+            <h2 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+              <Trophy className="size-4 text-pink-500" />
               Xếp hạng 4 tổ
             </h2>
-            <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-600">
+            <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700">
               {weekLabel}
             </span>
           </div>
@@ -314,16 +252,16 @@ export default async function DashboardPage() {
               return (
                 <div key={g.id} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-zinc-800">
+                    <span className="font-semibold text-slate-800">
                       {idx + 1}. {g.groupName}
                     </span>
-                    <span className="font-bold tabular-nums text-zinc-900">
+                    <span className="font-bold tabular-nums text-slate-900">
                       {g.points > 0 ? `+${g.points}` : g.points}đ
                     </span>
                   </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-zinc-100">
+                  <div className="h-2 overflow-hidden rounded-full bg-pink-50">
                     <div
-                      className={`h-full rounded-full ${BAR_COLORS[idx % BAR_COLORS.length]}`}
+                      className={`h-full rounded-full ${BAR_COLORS[idx % BAR_COLORS.length]} transition-all duration-500`}
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -333,53 +271,51 @@ export default async function DashboardPage() {
           </div>
         </Link>
 
-        {/* Hoạt động gần đây */}
-        <div className="overflow-hidden rounded-2xl border border-zinc-200/75 bg-white shadow-[0_2px_10px_rgba(24,24,27,0.03)]">
-          <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-3.5">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-              Hoạt động gần đây
+        <div className="soft-card overflow-hidden">
+          <div className="flex items-center justify-between border-b border-pink-100/70 px-5 py-3.5">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Bảng tin thi đua hôm nay
             </h2>
-            {latestDuty && (
-              <Link href="/game-duties" className="text-[11px] font-semibold text-rose-500 hover:underline">
-                🎮 {latestDuty.gameName}
-              </Link>
-            )}
+            <Link href="/approvals" className="flex items-center gap-0.5 text-xs font-semibold text-pink-600 hover:underline">
+              Xem hết <ChevronRight className="size-3.5" />
+            </Link>
           </div>
 
           {recentActs.length === 0 ? (
             <Link
               href="/students"
-              className="flex flex-col items-center justify-center px-4 py-10 text-center transition hover:bg-zinc-50/70"
+              className="flex flex-col items-center justify-center px-4 py-10 text-center transition hover:bg-pink-50/30"
             >
-              <span className="mb-2 flex size-10 items-center justify-center rounded-2xl bg-rose-50 text-lg">
-                ✨
-              </span>
-              <p className="text-xs font-semibold text-zinc-700">
+              <ApproveArtIcon className="mb-2 size-9" />
+              <p className="text-xs font-semibold text-slate-700">
                 Chưa có hoạt động nào trong {weekLabel}
               </p>
-              <p className="mt-0.5 text-[11px] text-zinc-400">
+              <p className="mt-0.5 text-[11px] text-slate-400">
                 Bấm để bắt đầu chấm điểm cho lớp
               </p>
             </Link>
           ) : (
-            <div className="divide-y divide-zinc-100">
+            <div className="divide-y divide-pink-100/50">
               {recentActs.map((act) => {
                 const name = act.targetUser?.fullName ?? "Học sinh";
                 return (
                   <Link
                     key={act.id}
                     href="/approvals"
-                    className="flex items-center justify-between gap-3 px-5 py-3 transition hover:bg-zinc-50/80"
+                    className="flex items-center justify-between gap-3 px-5 py-3 transition hover:bg-pink-50/35"
                   >
-                    <div className="min-w-0">
-                      <p className="truncate text-[13px] font-semibold text-zinc-900">{name}</p>
-                      <p className="truncate text-xs text-zinc-500">{act.reason}</p>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <ApproveArtIcon className="size-8 shrink-0" />
+                      <div className="min-w-0">
+                        <p className="truncate text-[13px] font-semibold text-slate-900">{name}</p>
+                        <p className="truncate text-xs text-slate-500">{act.reason}</p>
+                      </div>
                     </div>
                     <span
-                      className={`shrink-0 rounded-lg px-2 py-0.5 text-xs font-bold tabular-nums ${
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold tabular-nums ${
                         act.amount >= 0
-                          ? "bg-emerald-50 text-emerald-700"
-                          : "bg-rose-50 text-rose-600"
+                          ? "bg-amber-50 text-amber-800 ring-1 ring-amber-200/70"
+                          : "bg-rose-50 text-rose-600 ring-1 ring-rose-200/70"
                       }`}
                     >
                       {act.amount > 0 ? `+${act.amount}` : act.amount}đ
@@ -392,15 +328,42 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      {/* =========================================================
-          GƯƠNG MẶT NỔI BẬT (CLEAN HONOR STRIP)
-          ========================================================= */}
-      <div className="rounded-2xl border border-zinc-200/75 bg-white p-5 shadow-[0_2px_10px_rgba(24,24,27,0.03)]">
+      {/* LOTUS + SKY + BUTTER YELLOW CAMPAIGN BANNER */}
+      <div className="lotus-banner flex flex-col justify-between gap-4 rounded-2xl p-5 text-white shadow-sm sm:flex-row sm:items-center">
+        <div>
+          <h3 className="text-base font-bold">Tổng kết thi đua {weekLabel}</h3>
+          <p className="mt-0.5 text-xs text-white/90">
+            Theo dõi bảng xếp hạng Tổ &amp; Cá nhân và xuất báo cáo Excel nhanh chóng.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link
+              href="/weekly-ranking"
+              className="inline-flex items-center gap-1 rounded-full bg-white/25 px-4 py-1.5 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-white/35"
+            >
+              Xem bảng xếp hạng <ChevronRight className="size-3.5" />
+            </Link>
+            {latestDuty && (
+              <Link
+                href="/game-duties"
+                className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-xs transition hover:bg-white/25"
+              >
+                Trò chơi: {latestDuty.gameName}
+              </Link>
+            )}
+          </div>
+        </div>
+        <div className="hidden size-16 shrink-0 items-center justify-center rounded-2xl bg-white/25 backdrop-blur-xs sm:flex">
+          <RankArtIcon className="size-10" />
+        </div>
+      </div>
+
+      {/* GƯƠNG MẶT NỔI BẬT */}
+      <div className="soft-card p-5">
         <div className="mb-3 flex items-center justify-between">
-          <p className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
             Gương mặt nổi bật
           </p>
-          <Link href="/students" className="text-[11px] font-semibold text-rose-500 hover:underline">
+          <Link href="/students" className="text-xs font-semibold text-pink-600 hover:underline">
             Danh sách lớp →
           </Link>
         </div>
@@ -413,21 +376,23 @@ export default async function DashboardPage() {
               <Link
                 key={st.id}
                 href="/students"
-                className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl p-2 transition hover:bg-zinc-50 active:scale-95"
+                className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl p-2 transition hover:bg-pink-50/50 active:scale-95"
               >
                 <div
                   className={`relative flex size-11 items-center justify-center rounded-full text-sm font-bold ${
                     idx === 0 && st.points > 0
-                      ? "bg-rose-500 text-white ring-4 ring-rose-100"
-                      : "bg-rose-50 text-rose-600"
+                      ? "bg-gradient-to-br from-pink-400 to-rose-400 text-white ring-4 ring-pink-100"
+                      : idx % 2 === 0
+                        ? "bg-pink-100/80 text-pink-700"
+                        : "bg-sky-100/80 text-sky-700"
                   }`}
                 >
                   {initial}
                 </div>
-                <span className="w-full truncate text-center text-[11px] font-semibold text-zinc-700">
+                <span className="w-full truncate text-center text-[11px] font-semibold text-slate-700">
                   {shortName}
                 </span>
-                <span className="text-[10px] font-medium tabular-nums text-zinc-400">
+                <span className="text-[10px] font-semibold tabular-nums text-amber-700">
                   {st.points > 0 ? `+${st.points}` : st.points}đ
                 </span>
               </Link>

@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Trophy,
   LayoutDashboard,
   Users,
-  Gamepad2,
+  Trophy,
+  Plus,
   LayoutGrid,
   X,
 } from "lucide-react";
@@ -27,15 +27,10 @@ export function BottomNav() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [menuOpen]);
 
-  const primaryItems = [
-    { href: "/dashboard", label: "Trang chủ", icon: LayoutDashboard },
-    { href: "/students", label: "Học sinh", icon: Users },
-    { href: "/weekly-ranking", label: "Xếp hạng", icon: Trophy },
-    { href: "/game-duties", label: "Trò chơi", icon: Gamepad2 },
-  ];
+  const primaryHrefs = ["/dashboard", "/students", "/weekly-ranking"];
 
   const extraItems = navItems.filter(
-    (item) => !primaryItems.some((p) => p.href === item.href)
+    (item) => !primaryHrefs.includes(item.href)
   );
 
   return (
@@ -90,42 +85,65 @@ export function BottomNav() {
         </div>
       )}
 
-      {/* Floating Native Mobile Dock */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(10px+env(safe-area-inset-bottom))] md:hidden">
-        <nav className="pointer-events-auto mx-auto grid h-[60px] max-w-md grid-cols-5 items-center rounded-2xl border border-zinc-200/80 bg-white/95 px-1.5 shadow-[0_8px_30px_rgba(24,24,27,0.08)] backdrop-blur-xl">
-          {primaryItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = isActivePath(pathname, item.href);
+      {/* Cake-style Bottom Bar with Center Lotus Pink+Amber Highlight Button */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-pink-100/80 bg-white/95 px-2 pb-[calc(6px+env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl md:hidden">
+        <nav className="mx-auto grid max-w-md grid-cols-5 items-center text-center">
+          <Link
+            href="/dashboard"
+            aria-current={isActivePath(pathname, "/dashboard") ? "page" : undefined}
+            className={cn(
+              "flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors",
+              isActivePath(pathname, "/dashboard") ? "text-pink-600" : "text-slate-400"
+            )}
+          >
+            <LayoutDashboard className="size-[19px] shrink-0" aria-hidden />
+            <span>Trang chủ</span>
+          </Link>
 
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isActive ? "page" : undefined}
-                className={cn(
-                  "flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[10px] font-semibold transition-all active:scale-95",
-                  isActive ? "bg-rose-50 text-rose-600" : "text-zinc-400 hover:text-zinc-700"
-                )}
-              >
-                <Icon
-                  className={cn("size-[18px] shrink-0", isActive ? "stroke-[2.3]" : "stroke-[1.8]")}
-                  aria-hidden
-                />
-                <span className="truncate">{item.label}</span>
-              </Link>
-            );
-          })}
+          <Link
+            href="/students"
+            aria-current={isActivePath(pathname, "/students") ? "page" : undefined}
+            className={cn(
+              "flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors",
+              isActivePath(pathname, "/students") ? "text-pink-600" : "text-slate-400"
+            )}
+          >
+            <Users className="size-[19px] shrink-0" aria-hidden />
+            <span>Học sinh</span>
+          </Link>
+
+          <Link
+            href="/students"
+            className="-mt-4 flex flex-col items-center justify-center gap-0.5 transition active:scale-90"
+          >
+            <span className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-400 via-rose-400 to-amber-300 text-white shadow-[0_6px_16px_rgba(244,114,182,0.4)]">
+              <Plus className="size-5 stroke-[2.5]" aria-hidden />
+            </span>
+            <span className="text-[11px] font-bold text-pink-600">Chấm</span>
+          </Link>
+
+          <Link
+            href="/weekly-ranking"
+            aria-current={isActivePath(pathname, "/weekly-ranking") ? "page" : undefined}
+            className={cn(
+              "flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors",
+              isActivePath(pathname, "/weekly-ranking") ? "text-pink-600" : "text-slate-400"
+            )}
+          >
+            <Trophy className="size-[19px] shrink-0" aria-hidden />
+            <span>Xếp hạng</span>
+          </Link>
 
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
             className={cn(
-              "flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[10px] font-semibold transition-all active:scale-95",
-              menuOpen ? "bg-rose-50 text-rose-600" : "text-zinc-400 hover:text-zinc-700"
+              "flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors",
+              menuOpen ? "text-pink-600" : "text-slate-400"
             )}
           >
-            <LayoutGrid className="size-[18px] shrink-0 stroke-[1.8]" aria-hidden />
-            <span className="truncate">Thêm</span>
+            <LayoutGrid className="size-[19px] shrink-0" aria-hidden />
+            <span>Tiện ích</span>
           </button>
         </nav>
       </div>

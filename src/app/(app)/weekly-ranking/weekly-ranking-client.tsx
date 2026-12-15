@@ -111,9 +111,9 @@ export function WeeklyRankingClient({
 
       {/* TOP 3 PODIUM — only crown when there are actual positive points */}
       {first && first.points > 0 ? (
-        <div className="rounded-2xl bg-gradient-to-br from-rose-500 via-pink-500 to-rose-400 p-5 text-white shadow-[0_8px_24px_rgba(244,63,94,0.2)] sm:p-6">
+        <div className="lotus-banner rounded-2xl p-5 text-white shadow-sm sm:p-6">
           <div className="mb-4 text-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold text-white backdrop-blur-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/25 px-3 py-1 text-[11px] font-bold text-white backdrop-blur-xs">
               <Crown className="size-3.5 fill-current" />
               <span>VINH DANH TOP 3 — {periodLabel.toUpperCase()}</span>
             </span>
@@ -122,7 +122,7 @@ export function WeeklyRankingClient({
           <div className="mx-auto grid max-w-2xl grid-cols-3 items-end gap-2 sm:gap-4">
             {second && second.points > 0 ? (
               <div className="text-center">
-                <div className="mx-auto mb-1.5 flex size-11 items-center justify-center rounded-full bg-white/20 text-base font-bold sm:size-14">
+                <div className="mx-auto mb-1.5 flex size-11 items-center justify-center rounded-full bg-white/25 text-base font-bold sm:size-14">
                   {second.fullName.charAt(0)}
                 </div>
                 <div className="truncate px-1 text-[11px] font-bold sm:text-xs">{second.fullName}</div>
@@ -136,12 +136,11 @@ export function WeeklyRankingClient({
             )}
 
             <div className="text-center">
-              <div className="mb-0.5 text-xl">👑</div>
-              <div className="mx-auto mb-1.5 flex size-14 items-center justify-center rounded-full bg-amber-300 text-xl font-bold text-slate-900 shadow-md sm:size-16">
+              <div className="mx-auto mb-1.5 flex size-14 items-center justify-center rounded-full bg-amber-200 text-xl font-bold text-amber-900 shadow-md sm:size-16">
                 {first.fullName.charAt(0)}
               </div>
               <div className="truncate px-1 text-xs font-bold text-amber-100 sm:text-sm">{first.fullName}</div>
-              <div className="mt-2 rounded-t-2xl bg-amber-300 py-6 text-slate-900 shadow-md">
+              <div className="mt-2 rounded-t-2xl bg-amber-200 py-6 text-amber-950 shadow-md">
                 <div className="text-[10px] font-bold">HẠNG #1</div>
                 <div className="text-lg font-bold tabular-nums sm:text-2xl">{first.points}đ</div>
               </div>
@@ -149,7 +148,7 @@ export function WeeklyRankingClient({
 
             {third && third.points > 0 ? (
               <div className="text-center">
-                <div className="mx-auto mb-1.5 flex size-11 items-center justify-center rounded-full bg-white/20 text-base font-bold sm:size-14">
+                <div className="mx-auto mb-1.5 flex size-11 items-center justify-center rounded-full bg-white/25 text-base font-bold sm:size-14">
                   {third.fullName.charAt(0)}
                 </div>
                 <div className="truncate px-1 text-[11px] font-bold sm:text-xs">{third.fullName}</div>
@@ -164,17 +163,17 @@ export function WeeklyRankingClient({
           </div>
         </div>
       ) : (
-        <div className="rounded-2xl border border-slate-200/75 bg-white p-6 text-center shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <Trophy className="mx-auto mb-2 size-7 text-rose-400" />
+        <div className="soft-card p-6 text-center">
+          <Trophy className="mx-auto mb-2 size-7 text-pink-400" />
           <p className="text-sm font-semibold text-slate-800">Chưa có điểm thi đua trong {periodLabel}</p>
           <p className="mt-0.5 text-xs text-slate-500">Bảng vinh danh Top 3 sẽ tự động hiện khi lớp bắt đầu ghi nhận điểm.</p>
         </div>
       )}
 
       {/* TEAM RANKING */}
-      <div className="rounded-2xl border border-slate-200/75 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-        <h2 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
-          <Users className="size-4 text-rose-500" />
+      <div className="soft-card p-5">
+        <h2 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+          <Users className="size-4 text-pink-500" />
           <span>Xếp hạng các tổ ({periodLabel})</span>
         </h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -185,15 +184,15 @@ export function WeeklyRankingClient({
                 key={t.id}
                 className={`rounded-2xl border p-4 ${
                   isLeader
-                    ? "border-rose-200 bg-rose-50/70 text-slate-900"
-                    : "border-slate-200/75 bg-slate-50/60 text-slate-800"
+                    ? "border-pink-200 bg-gradient-to-br from-pink-50 via-white to-amber-50/70 text-slate-900"
+                    : "border-sky-100 bg-sky-50/35 text-slate-800"
                 }`}
               >
                 <div className="flex items-center justify-between text-xs font-bold">
-                  <span className={isLeader ? "text-rose-600" : "text-slate-500"}>
-                    {isLeader ? "👑 Hạng #1" : `Hạng #${idx + 1}`}
+                  <span className={isLeader ? "text-pink-600" : "text-slate-500"}>
+                    Hạng #{idx + 1}
                   </span>
-                  <Medal className={`size-4 ${isLeader ? "text-rose-500" : "text-slate-400"}`} />
+                  <Medal className={`size-4 ${isLeader ? "text-amber-500" : "text-sky-400"}`} />
                 </div>
                 <div className="mt-1 text-base font-bold text-slate-900">{t.name}</div>
                 <div className="mt-0.5 text-xl font-bold tabular-nums text-slate-900">{t.points}đ</div>

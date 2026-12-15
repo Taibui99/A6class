@@ -63,29 +63,29 @@ export default async function StatsPage() {
       />
 
       <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-2xl border border-slate-200/75 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="rounded-2xl border border-pink-200/70 bg-gradient-to-br from-pink-50/70 to-white p-4 shadow-2xs">
           <p className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
             <TrendingUp className="size-3.5" /> Điểm cộng
           </p>
           <p className="mt-1 text-2xl font-bold tabular-nums text-emerald-600">+{totalPlus}</p>
         </div>
-        <div className="rounded-2xl border border-slate-200/75 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="rounded-2xl border border-sky-200/70 bg-gradient-to-br from-sky-50/70 to-white p-4 shadow-2xs">
           <p className="flex items-center gap-1 text-[11px] font-semibold text-rose-600">
             <TrendingDown className="size-3.5" /> Điểm trừ
           </p>
           <p className="mt-1 text-2xl font-bold tabular-nums text-rose-600">-{totalMinus}</p>
         </div>
-        <div className="rounded-2xl border border-slate-200/75 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="rounded-2xl border border-amber-200/70 bg-gradient-to-br from-amber-50/70 to-white p-4 shadow-2xs">
           <p className="flex items-center gap-1 text-[11px] font-semibold text-slate-600">
-            <Users className="size-3.5 text-rose-500" /> Lượt ghi
+            <Users className="size-3.5 text-pink-500" /> Lượt ghi
           </p>
           <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{transactions.length}</p>
         </div>
       </div>
 
       {/* Team comparison */}
-      <div className="rounded-2xl border border-slate-200/75 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">So sánh điểm theo Tổ</h2>
+      <div className="soft-card p-5">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">So sánh điểm theo Tổ</h2>
         <div className="mt-3 space-y-3">
           {teamStats.map((t) => {
             const pct = t.net > 0 ? Math.max(4, Math.round((t.net / maxNet) * 100)) : 0;
@@ -100,9 +100,9 @@ export default async function StatsPage() {
                     <span className="text-[11px] font-normal text-slate-400">(+{t.plus} / -{t.minus})</span>
                   </span>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                <div className="h-2 overflow-hidden rounded-full bg-pink-50">
                   <div
-                    className="h-full rounded-full bg-rose-500 transition-all"
+                    className="h-full rounded-full bg-gradient-to-r from-pink-400 via-rose-400 to-sky-400 transition-all"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
