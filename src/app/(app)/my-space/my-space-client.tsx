@@ -65,36 +65,49 @@ export function MySpaceClient({
     }
   }
 
+  const approvedPraises = logs.filter((l) => l.approvalStatus === "APPROVED" && l.amount > 0).length;
+  const approvedReminders = logs.filter((l) => l.approvalStatus === "APPROVED" && l.amount < 0).length;
+
   return (
-    <div className="space-y-4">
-      {/* Profile Hero */}
-      <div className="rounded-[26px] bg-gradient-to-br from-[#EC4899] via-[#F43F5E] to-[#FB7185] p-5 text-white shadow-lg shadow-rose-200/60">
+    <div className="anim-tab space-y-4">
+      {/* Profile Hero — Lotus Pink + Sky Blue + Butter Yellow */}
+      <div className="lotus-banner rounded-3xl p-5 text-white shadow-[0_12px_28px_-10px_rgba(244,114,182,0.45)] sm:p-6">
         <div className="flex items-center gap-3.5">
-          <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-xs">
+          <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/25 backdrop-blur-xs">
             <UserCircle2 className="size-8 text-white" />
           </div>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-pink-100">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-white/85">
               Không gian cá nhân
             </p>
-            <h1 className="truncate text-xl font-black">{fullName}</h1>
-            <p className="text-xs font-semibold text-pink-100">
-              {teamName} • {role === "STUDENT" ? "Học sinh 12A6" : "Giáo viên chủ nhiệm"}
+            <h1 className="truncate text-xl font-extrabold sm:text-2xl">{fullName}</h1>
+            <p className="text-xs font-medium text-white/90">
+              {teamName} · {role === "STUDENT" ? "Học sinh 12A6" : "Giáo viên chủ nhiệm"}
             </p>
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2.5">
-          <div className="rounded-2xl bg-white/15 p-3 backdrop-blur-xs">
-            <p className="text-[11px] font-semibold text-pink-100">Điểm tích lũy</p>
-            <p className="mt-0.5 text-2xl font-black">{totalPoints}đ</p>
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <div className="rounded-2xl bg-white/20 p-3 backdrop-blur-xs">
+            <p className="text-[11px] font-medium text-white/85">Điểm tích lũy</p>
+            <p className="mt-0.5 text-2xl font-extrabold tabular-nums">
+              {totalPoints > 0 ? `+${totalPoints}` : totalPoints}đ
+            </p>
           </div>
-          <div className="rounded-2xl bg-white/15 p-3 backdrop-blur-xs">
-            <p className="text-[11px] font-semibold text-pink-100">Thứ hạng lớp</p>
-            <p className="mt-0.5 flex items-center gap-1.5 text-2xl font-black">
+          <div className="rounded-2xl bg-white/20 p-3 backdrop-blur-xs">
+            <p className="text-[11px] font-medium text-white/85">Thứ hạng lớp</p>
+            <p className="mt-0.5 flex items-center gap-1.5 text-2xl font-extrabold tabular-nums">
               <Trophy className="size-5 text-amber-200" />
               {rank ? `#${rank}` : "—"}
             </p>
+          </div>
+          <div className="rounded-2xl bg-white/20 p-3 backdrop-blur-xs">
+            <p className="text-[11px] font-medium text-white/85">Lượt khen (+)</p>
+            <p className="mt-0.5 text-2xl font-extrabold tabular-nums">{approvedPraises}</p>
+          </div>
+          <div className="rounded-2xl bg-white/20 p-3 backdrop-blur-xs">
+            <p className="text-[11px] font-medium text-white/85">Lượt nhắc (−)</p>
+            <p className="mt-0.5 text-2xl font-extrabold tabular-nums">{approvedReminders}</p>
           </div>
         </div>
       </div>
@@ -102,10 +115,10 @@ export function MySpaceClient({
       {/* Change password */}
       <form
         onSubmit={handleChangePassword}
-        className="rounded-3xl border border-rose-100 bg-white p-5 shadow-xs"
+        className="soft-card p-5"
       >
-        <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
-          <Key className="size-4 text-rose-500" />
+        <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
+          <Key className="size-4 text-pink-500" />
           Đổi mật khẩu tài khoản
         </h2>
         <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
@@ -115,7 +128,7 @@ export function MySpaceClient({
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
             placeholder="Mật khẩu hiện tại"
-            className="min-w-0 rounded-2xl border border-pink-200 bg-[#FFFDF9] px-3.5 py-2.5 text-xs outline-hidden focus:border-rose-400"
+            className="min-w-0 rounded-xl border border-pink-100 bg-white px-3.5 py-2.5 text-xs outline-hidden focus:border-pink-300"
           />
           <input
             type="password"
@@ -123,12 +136,12 @@ export function MySpaceClient({
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             placeholder="Mật khẩu mới (tối thiểu 6 ký tự)"
-            className="min-w-0 rounded-2xl border border-pink-200 bg-[#FFFDF9] px-3.5 py-2.5 text-xs outline-hidden focus:border-rose-400"
+            className="min-w-0 rounded-xl border border-pink-100 bg-white px-3.5 py-2.5 text-xs outline-hidden focus:border-pink-300"
           />
           <button
             type="submit"
             disabled={saving}
-            className="shrink-0 rounded-2xl bg-gradient-to-r from-[#EC4899] to-[#F43F5E] px-4 py-2.5 text-xs font-extrabold text-white shadow-xs hover:brightness-105 disabled:opacity-50"
+            className="shrink-0 rounded-xl bg-gradient-to-r from-pink-400 to-rose-400 px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:brightness-105 disabled:opacity-50"
           >
             {saving ? "Đang lưu..." : "Cập nhật mật khẩu"}
           </button>
@@ -146,9 +159,9 @@ export function MySpaceClient({
       </form>
 
       {/* Personal history */}
-      <div className="rounded-3xl border border-rose-100 bg-white p-5 shadow-xs">
-        <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
-          <Clock className="size-4 text-rose-500" />
+      <div className="soft-card p-5">
+        <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
+          <Clock className="size-4 text-pink-500" />
           Lịch sử điểm của bạn
         </h2>
 

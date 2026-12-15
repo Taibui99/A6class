@@ -77,7 +77,9 @@ export function StudentsClient({
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState("");
-  const [popId, setPopId] = useState<string | null>(null);
+  const [popState, setPopState] = useState<{ id: string; delta: number } | null>(null);
+  const [scoreFilter, setScoreFilter] = useState<"ALL" | "POSITIVE" | "ZERO" | "NEGATIVE">("ALL");
+  const [sortBy, setSortBy] = useState<"NAME" | "HIGHEST" | "LOWEST">("NAME");
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -97,12 +99,28 @@ export function StudentsClient({
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return students.filter((s) => {
-      if (selectedTeam !== "ALL" && s.teamId !== selectedTeam) return false;
-      if (q && !s.fullName.toLowerCase().includes(q)) return false;
-      return true;
-    });
-  }, [students, selectedTeam, query]);
+    return students
+      .filter((s) => {
+        if (selectedTeam !== "ALL" && s.teamId !== selectedTeam) return false;
+        if (q && !s.fullName.toLowerCase().includes(q)) return false;
+        if (scoreFilter === "POSITIVE" && s.points <= 0) return false;
+        if (scoreFilter === "ZERO" && s.points !== 0) return false;
+        if (scoreFilter === "NEGATIVE" && s.points >= 0) return false;
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortBy === "HIGHEST") return b.points - a.points || a.fullName.localeCompare(b.fullName, "vi");
+        if (sortBy === "LOWEST") return a.points - b.points || a.fullName.localeCompare(b.fullName, "vi");
+        return a.fullName.localeCompare(b.fullName, "vi");
+      });
+  }, [students, selectedTeam, query, scoreFilter, sortBy]);
+
+  const summaryStats = useMemo(() => {
+    const totalPts = filtered.reduce((acc, s) => acc + s.points, 0);
+    const positiveCount = filtered.filter((s) => s.points > 0).length;
+    const negativeCount = filtered.filter((s) => s.points < 0).length;
+    return { totalPts, positiveCount, negativeCount };
+  }, [filtered]);
 
   const filteredCriteria = criteria.filter((c) => c.kind === kind);
 
@@ -142,11 +160,11 @@ export function StudentsClient({
       });
       const json = await res.json();
       if (res.ok) {
-        setPopId(s.id);
-        setTimeout(() => setPopId(null), 650);
+        setPopState({ id: s.id, delta });
+        setTimeout(() => setPopState(null), 650);
         setToast(
           isTeacher
-            ? `Đã cộng nhanh ${delta > 0 ? `+${delta}` : delta}đ cho ${s.fullName}!`
+            ? `Đã ghi nhanh ${delta > 0 ? `+${delta}` : delta}đ cho ${s.fullName}!`
             : `Đã gửi phiếu ${delta > 0 ? `+${delta}` : delta}đ cho ${s.fullName} (chờ GVCN duyệt).`
         );
         router.refresh();
@@ -288,6 +306,63 @@ export function StudentsClient({
           )}
         </div>
 
+        {/* Live Summary Strip + Smart Filters */}
+        <div className="grid grid-cols-3 gap-2.5">
+          <div className="rounded-2xl border border-pink-200/70 bg-gradient-to-br from-pink-50/80 to-white px-3.5 py-2.5">
+            <p className="text-[11px] font-medium text-slate-500">Đang hiển thị</p>
+            <p className="text-base font-bold tabular-nums text-slate-900">{filtered.length} học sinh</p>
+          </div>
+          <div className="rounded-2xl border border-sky-200/70 bg-gradient-to-br from-sky-50/80 to-white px-3.5 py-2.5">
+            <p className="text-[11px] font-medium text-slate-500">Tổng điểm nhóm</p>
+            <p className="text-base font-bold tabular-nums text-sky-700">
+              {summaryStats.totalPts > 0 ? `+${summaryStats.totalPts}` : summaryStats.totalPts}đ
+            </p>
+          </div>
+          <div className="rounded-2xl border border-amber-200/70 bg-gradient-to-br from-amber-50/80 to-white px-3.5 py-2.5">
+            <p className="text-[11px] font-medium text-slate-500">Tích cực / Nhắc</p>
+            <p className="text-base font-bold tabular-nums text-amber-800">
+              {summaryStats.positiveCount} / {summaryStats.negativeCount}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                { id: "ALL", label: "Tất cả điểm" },
+                { id: "POSITIVE", label: "Điểm dương (+)" },
+                { id: "ZERO", label: "Chưa có (0đ)" },
+                { id: "NEGATIVE", label: "Cần nhắc (−)" },
+              ] as const
+            ).map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setScoreFilter(f.id)}
+                className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                  scoreFilter === f.id
+                    ? "bg-sky-500 text-white shadow-2xs"
+                    : "border border-pink-100 bg-white text-slate-600 hover:bg-pink-50/60"
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as "NAME" | "HIGHEST" | "LOWEST")}
+            aria-label="Sắp xếp danh sách"
+            className="rounded-xl border border-pink-100 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 outline-hidden focus:border-pink-300"
+          >
+            <option value="NAME">Sắp xếp: Tên A–Z</option>
+            <option value="HIGHEST">Điểm: Cao → Thấp</option>
+            <option value="LOWEST">Điểm: Thấp → Cao</option>
+          </select>
+        </div>
+
         {/* Soft Segmented Control (Desktop) & Scrollable Pills (Mobile) */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 md:grid md:grid-cols-5 md:rounded-xl md:bg-pink-50/70 md:p-1 md:ring-1 md:ring-pink-100 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           <button
@@ -329,7 +404,9 @@ export function StudentsClient({
             const allowRecord = canRecordTarget(s);
             const isSelected = selectedIds.includes(s.id);
             const isOfficer = s.position !== "STUDENT";
-            const popped = popId === s.id;
+            const popped = popState?.id === s.id ? popState.delta : null;
+            const praiseLogs = s.logs.filter((l) => l.amount > 0).length;
+            const remindLogs = s.logs.filter((l) => l.amount < 0).length;
 
             return (
               <div
@@ -369,19 +446,28 @@ export function StudentsClient({
                       <span className={isOfficer ? "font-semibold text-amber-700" : ""}>
                         {POSITION_LABEL[s.position] ?? s.position}
                       </span>
+                      {(praiseLogs > 0 || remindLogs > 0) && (
+                        <span className="ml-1.5 text-slate-400">
+                          · +{praiseLogs} khen / {remindLogs} nhắc
+                        </span>
+                      )}
                     </p>
                   </div>
                 </button>
 
                 <div className="relative flex shrink-0 items-center gap-1.5 sm:gap-2">
-                  {popped && (
-                    <span className="anim-float pointer-events-none absolute -top-3 right-14 text-xs font-bold text-sky-600">
-                      +1đ
+                  {popped !== null && (
+                    <span
+                      className={`anim-float pointer-events-none absolute -top-3 right-16 text-xs font-bold ${
+                        popped > 0 ? "text-sky-600" : "text-rose-600"
+                      }`}
+                    >
+                      {popped > 0 ? `+${popped}` : popped}đ
                     </span>
                   )}
                   <span
                     className={`rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
-                      popped ? "anim-pop " : ""
+                      popped !== null ? "anim-pop " : ""
                     }${
                       s.points > 0
                         ? "bg-amber-50 text-amber-800 ring-1 ring-amber-200/70"
@@ -404,6 +490,15 @@ export function StudentsClient({
                       >
                         <Zap className="mr-0.5 size-3" />
                         +1
+                      </button>
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => quickOneTap(s, -1, "Nhắc nhở nề nếp / Tác phong")}
+                        title="Nhắc nhở -1đ"
+                        className="inline-flex items-center rounded-xl border border-rose-200 bg-rose-50 px-2 py-1.5 text-[11px] font-bold text-rose-600 transition hover:bg-rose-100 active:scale-90 disabled:opacity-40"
+                      >
+                        -1
                       </button>
                       <button
                         type="button"
@@ -462,7 +557,28 @@ export function StudentsClient({
                 </button>
               </div>
 
-              <div className="mt-3 max-h-64 space-y-2 overflow-y-auto pr-1">
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                <div className="rounded-xl border border-pink-200/80 bg-pink-50/50 p-2.5 text-center">
+                  <p className="text-[10px] font-medium text-slate-500">Tổng điểm</p>
+                  <p className="text-base font-extrabold tabular-nums text-pink-600">
+                    {detailStudent.points > 0 ? `+${detailStudent.points}` : detailStudent.points}đ
+                  </p>
+                </div>
+                <div className="rounded-xl border border-sky-200/80 bg-sky-50/50 p-2.5 text-center">
+                  <p className="text-[10px] font-medium text-slate-500">Lượt khen</p>
+                  <p className="text-base font-extrabold tabular-nums text-sky-700">
+                    {detailStudent.logs.filter((l) => l.amount > 0).length}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-2.5 text-center">
+                  <p className="text-[10px] font-medium text-slate-500">Lượt nhắc</p>
+                  <p className="text-base font-extrabold tabular-nums text-amber-800">
+                    {detailStudent.logs.filter((l) => l.amount < 0).length}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-3 max-h-60 space-y-2 overflow-y-auto pr-1">
                 {detailStudent.logs.length === 0 ? (
                   <p className="py-6 text-center text-xs text-slate-400">
                     Chưa có lượt ghi nhận điểm nào.
@@ -471,14 +587,22 @@ export function StudentsClient({
                   detailStudent.logs.map((log) => (
                     <div
                       key={log.id}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2 text-xs"
+                      className="flex items-center justify-between gap-2 rounded-xl border border-pink-100/70 bg-pink-50/30 px-3 py-2 text-xs"
                     >
                       <div className="min-w-0">
                         <p className="font-semibold text-slate-800">{log.reason}</p>
-                        {log.note && <p className="text-[11px] text-slate-500">{log.note}</p>}
+                        <p className="text-[10px] text-slate-400">
+                          {new Date(log.createdAt).toLocaleString("vi-VN", {
+                            day: "2-digit",
+                            month: "2-digit",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                          {log.note ? ` · ${log.note}` : ""}
+                        </p>
                       </div>
                       <span
-                        className={`shrink-0 rounded-lg px-2 py-0.5 font-bold ${
+                        className={`shrink-0 rounded-lg px-2 py-0.5 font-bold tabular-nums ${
                           log.amount >= 0
                             ? "bg-emerald-100 text-emerald-700"
                             : "bg-rose-100 text-rose-700"
@@ -501,9 +625,21 @@ export function StudentsClient({
                       setDetailStudent(null);
                       quickOneTap(target, 1, "Tích cực phát biểu / Tác phong tốt");
                     }}
-                    className="flex-1 rounded-xl border border-emerald-200 bg-emerald-50 py-2.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-40"
+                    className="flex-1 rounded-xl bg-sky-500 py-2.5 text-xs font-bold text-white transition hover:bg-sky-600 disabled:opacity-40"
                   >
                     +1đ nhanh
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => {
+                      const target = detailStudent;
+                      setDetailStudent(null);
+                      quickOneTap(target, -1, "Nhắc nhở nề nếp / Tác phong");
+                    }}
+                    className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-600 transition hover:bg-rose-100 disabled:opacity-40"
+                  >
+                    -1đ
                   </button>
                   <button
                     type="button"

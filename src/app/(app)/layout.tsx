@@ -22,8 +22,8 @@ export default async function AppLayout({
 
   return (
     <div className="lotus-canvas min-h-dvh text-slate-900 antialiased md:grid md:grid-cols-[248px_minmax(0,1fr)]">
-      {/* Desktop Sidebar — Lotus Pink + Sky Blue + Butter Yellow */}
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-pink-100/80 bg-white/85 px-4 py-5 backdrop-blur-md md:flex">
+      {/* Desktop Sidebar — Richer Lotus Pink + Sky Tint */}
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-pink-200/75 bg-gradient-to-b from-pink-100/80 via-rose-50/75 to-sky-50/70 px-4 py-5 backdrop-blur-md md:flex">
         <Link href="/dashboard" className="group flex items-center gap-3 px-2">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-pink-400 via-rose-400 to-amber-300 text-sm font-black text-white shadow-xs transition-transform group-hover:scale-105">
             A6
@@ -64,7 +64,7 @@ export default async function AppLayout({
 
         {/* Main content */}
         <main className="flex-1 pb-[calc(84px+env(safe-area-inset-bottom))] md:pb-10">
-          <div className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
+          <div className="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
             {user.mustChangePassword && <FirstLoginBanner isTeacher={isTeacher} />}
             <AnimatedPage>{children}</AnimatedPage>
           </div>
