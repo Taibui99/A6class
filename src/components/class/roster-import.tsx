@@ -67,24 +67,15 @@ export function RosterImport({
   async function downloadTemplate() {
     setMakingTemplate(true);
     try {
-      const XLSX = await import("xlsx");
+      const { exportStyledRosterTemplate } = await import("@/lib/excel-styled");
       const teamById = new Map(teams.map((t) => [t.id, t.name]));
-      const aoa: string[][] = [
-        ["Họ tên", "Email", "Tổ", "Chức vụ"],
-        ...students.map((s) => [
-          s.user.fullName,
-          isPlaceholderEmail(s.user.email) ? "" : s.user.email,
-          (s.teamId && teamById.get(s.teamId)) || "",
-          roleLabel(s.role),
-        ]),
-      ];
-      while (aoa.length < 11) aoa.push(["", "", "", ""]);
-      const ws = XLSX.utils.aoa_to_sheet(aoa);
-      ws["!cols"] = [{ wch: 24 }, { wch: 30 }, { wch: 10 }, { wch: 14 }];
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Danh sach");
-      const safe = (className || "lop").replace(/[\\/:*?"<>|]/g, "").trim() || "lop";
-      XLSX.writeFile(wb, `danh-sach-${safe}.xlsx`);
+      const rows: Array<[string, string, string, string]> = students.map((s) => [
+        s.user.fullName,
+        isPlaceholderEmail(s.user.email) ? "" : s.user.email,
+        (s.teamId && teamById.get(s.teamId)) || "",
+        roleLabel(s.role),
+      ]);
+      exportStyledRosterTemplate({ className, rows });
     } finally {
       setMakingTemplate(false);
     }

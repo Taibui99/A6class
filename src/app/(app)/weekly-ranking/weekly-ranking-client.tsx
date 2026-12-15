@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Download, Crown, Trophy, Users, Medal } from "lucide-react";
-import * as XLSX from "xlsx";
+import { exportStyledRankingWorkbook } from "@/lib/excel-styled";
 
 type TeamItem = { id: string; name: string };
 type StudentItem = { id: string; fullName: string; teamId: string | null; teamName: string; role: string };
@@ -56,18 +56,24 @@ export function WeeklyRankingClient({
     selectedPeriod === "ALL" ? "Toàn kỳ" : periods.find((p) => p.id === selectedPeriod)?.name ?? "Tuần";
 
   const handleExport = () => {
-    const rows = rankedStudents.map((s, idx) => ({
-      "Hạng": idx + 1,
-      "Họ và tên": s.fullName,
-      "Tổ": s.teamName,
-      "Điểm": s.points,
-      "Lượt khen": s.praises,
-      "Nhắc nhở": s.reminders,
-    }));
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "XepHang");
-    XLSX.writeFile(wb, `XepHang_${className}_${periodLabel.replace(/\s+/g, "_")}.xlsx`);
+    exportStyledRankingWorkbook({
+      className,
+      periodLabel,
+      students: rankedStudents.map((s) => ({
+        fullName: s.fullName,
+        teamName: s.teamName,
+        points: s.points,
+        praises: s.praises,
+        reminders: s.reminders,
+      })),
+      teams: rankedTeams.map((t) => ({
+        name: t.name,
+        count: t.count,
+        points: t.points,
+        praises: t.praises,
+        reminders: t.reminders,
+      })),
+    });
   };
 
   const first = rankedStudents[0];
