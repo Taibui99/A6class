@@ -228,6 +228,18 @@ export function PraiseHubClient({
   const [recapPlaying, setRecapPlaying] = useState(true);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [flyOutDir, setFlyOutDir] = useState<"LEFT" | "RIGHT" | null>(null);
+
+  const triggerSnapStep = (dir: "NEXT" | "PREV", total: number, currentIdx: number) => {
+    if (total <= 1 || flyOutDir) return;
+    triggerHaptic(10);
+    setFlyOutDir(dir === "NEXT" ? "LEFT" : "RIGHT");
+    setTimeout(() => {
+      setSnapIndex(dir === "NEXT" ? (currentIdx + 1) % total : (currentIdx - 1 + total) % total);
+      setFlyOutDir(null);
+      setDragOffset({ x: 0, y: 0 });
+    }, 200);
+  };
 
   useEffect(() => {
     const detectHardware = () => {
@@ -1865,6 +1877,7 @@ export function PraiseHubClient({
                     {/* Active Top Card */}
                     <div
                       onTouchStart={(e) => {
+                        if (flyOutDir) return;
                         e.stopPropagation();
                         const t = e.touches[0];
                         if (!t) return;
@@ -1879,6 +1892,7 @@ export function PraiseHubClient({
                         }, 440);
                       }}
                       onTouchMove={(e) => {
+                        if (flyOutDir) return;
                         e.stopPropagation();
                         if (!touchStartRef.current) return;
                         const t = e.touches[0];
@@ -1892,8 +1906,8 @@ export function PraiseHubClient({
                           }
                         }
                         setDragOffset({
-                          x: Math.max(-125, Math.min(125, dx)),
-                          y: Math.max(-35, Math.min(95, dy)),
+                          x: Math.max(-135, Math.min(135, dx)),
+                          y: Math.max(-18, Math.min(18, dy * 0.25)),
                         });
                       }}
                       onTouchEnd={(e) => {
@@ -1902,32 +1916,31 @@ export function PraiseHubClient({
                           clearTimeout(longPressTimerRef.current);
                           longPressTimerRef.current = null;
                         }
-                        const { x, y } = dragOffset;
+                        const { x } = dragOffset;
                         touchStartRef.current = null;
                         setIsDraggingSnap(false);
-                        setDragOffset({ x: 0, y: 0 });
 
-                        if (y > 78 && isMobileDevice) {
-                          triggerHaptic(12);
-                          setLocketPanel("CAMERA");
-                          return;
-                        }
-                        if (total > 1 && x < -50) {
-                          triggerHaptic(10);
-                          setSnapIndex((safeIdx + 1) % total);
-                        } else if (total > 1 && x > 50) {
-                          triggerHaptic(10);
-                          setSnapIndex((safeIdx - 1 + total) % total);
+                        if (total > 1 && x < -48) {
+                          triggerSnapStep("NEXT", total, safeIdx);
+                        } else if (total > 1 && x > 48) {
+                          triggerSnapStep("PREV", total, safeIdx);
+                        } else {
+                          setDragOffset({ x: 0, y: 0 });
                         }
                       }}
                       style={{
                         transform:
-                          dragOffset.x !== 0 || dragOffset.y !== 0
-                            ? `translate3d(${dragOffset.x}px, ${dragOffset.y}px, 0) rotate(${dragOffset.x * 0.04}deg) scale(${isDraggingSnap ? 0.97 : 1})`
-                            : undefined,
+                          flyOutDir === "LEFT"
+                            ? "translate3d(-120%, 16px, 0) rotate(-14deg) scale(0.95)"
+                            : flyOutDir === "RIGHT"
+                              ? "translate3d(120%, 16px, 0) rotate(14deg) scale(0.95)"
+                              : dragOffset.x !== 0 || dragOffset.y !== 0
+                                ? `translate3d(${dragOffset.x}px, ${dragOffset.y}px, 0) rotate(${dragOffset.x * 0.04}deg) scale(${isDraggingSnap ? 0.97 : 1})`
+                                : undefined,
+                        opacity: flyOutDir ? 0 : 1,
                       }}
                       className={`relative z-10 size-full touch-none overscroll-none overflow-hidden rounded-[30px] bg-slate-100 shadow-lg ring-1 ring-pink-200 select-none ${
-                        isDraggingSnap ? "" : "transition-transform duration-200 ease-out"
+                        isDraggingSnap ? "" : "transition-all duration-200 ease-out"
                       }`}
                     >
                       <img
@@ -1937,7 +1950,7 @@ export function PraiseHubClient({
                         decoding="async"
                         draggable={false}
                         onClick={() => setLightboxUrl(post.imageUrls[0])}
-                        className="locket-crossfade size-full cursor-pointer object-cover"
+                        className="size-full cursor-pointer object-cover"
                       />
                       {floatingEmojis.map((item) => (
                         <span
@@ -1952,9 +1965,9 @@ export function PraiseHubClient({
                         <>
                           <button
                             type="button"
-                            onClick={() => {
-                              triggerHaptic(10);
-                              setSnapIndex((safeIdx - 1 + total) % total);
+                            onClick={(ev) => {
+                              ev.stopPropagation();
+                              triggerSnapStep("PREV", total, safeIdx);
                             }}
                             aria-label="Ảnh trước"
                             className="locket-press absolute left-2.5 top-1/2 -translate-y-1/2 rounded-full bg-black/45 p-1.5 text-white hover:bg-black/70"
@@ -1963,9 +1976,9 @@ export function PraiseHubClient({
                           </button>
                           <button
                             type="button"
-                            onClick={() => {
-                              triggerHaptic(10);
-                              setSnapIndex((safeIdx + 1) % total);
+                            onClick={(ev) => {
+                              ev.stopPropagation();
+                              triggerSnapStep("NEXT", total, safeIdx);
                             }}
                             aria-label="Ảnh tiếp theo"
                             className="locket-press absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full bg-black/45 p-1.5 text-white hover:bg-black/70"
