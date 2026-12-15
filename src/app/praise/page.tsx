@@ -6,7 +6,7 @@ import { PraiseHubClient, type ReactionKind, type SocialPost } from "./praise-hu
 
 export const dynamic = "force-dynamic";
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 6;
 
 export default async function PraisePage() {
   const user = await getCurrentUser();
