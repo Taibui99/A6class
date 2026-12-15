@@ -93,6 +93,7 @@ export default async function PraisePage() {
 
       return {
         id: p.id,
+        shareCode: p.shareCode,
         kind: isLocket ? "LOCKET" : "POST",
         authorId: p.author.id,
         authorName: p.author.fullName,

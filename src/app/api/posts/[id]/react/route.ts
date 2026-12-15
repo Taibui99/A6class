@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/current";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 
 const VALID_TYPES = ["LIKE", "LOVE", "CELEBRATE", "INSIGHTFUL"] as const;
 type ReactionKind = (typeof VALID_TYPES)[number];
@@ -14,7 +15,31 @@ export async function POST(
     return NextResponse.json({ error: "Vui lòng đăng nhập." }, { status: 401 });
   }
 
+  const rl = checkRateLimit(`react:${user.id}`, 60, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Thao tác quá nhanh, thử lại sau ${rl.retryAfterSec}s.` },
+      { status: 429 }
+    );
+  }
+
   const { id: postId } = await context.params;
+
+  const [membership, post] = await Promise.all([
+    prisma.classMembership.findFirst({
+      where: { userId: user.id },
+      select: { classId: true },
+    }),
+    prisma.post.findUnique({
+      where: { id: postId },
+      select: { id: true, classId: true },
+    }),
+  ]);
+
+  if (!post || (membership && post.classId !== membership.classId)) {
+    return NextResponse.json({ error: "Không tìm thấy bài đăng." }, { status: 404 });
+  }
+
   const body = await req.json().catch(() => ({}));
   const type = VALID_TYPES.includes(body.type) ? (body.type as ReactionKind) : "LIKE";
 

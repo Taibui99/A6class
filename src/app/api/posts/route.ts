@@ -2,6 +2,12 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/current";
 import { isStaff } from "@/lib/auth/roles";
+import { checkRateLimit } from "@/lib/security/rate-limit";
+import {
+  generateShareCode,
+  isSafeImageDataUrl,
+  sanitizeUserText,
+} from "@/lib/security/share-crypto";
 
 export async function GET(req: Request) {
   const user = await getCurrentUser();
@@ -61,6 +67,7 @@ export async function GET(req: Request) {
     }
     return {
       id: p.id,
+      shareCode: p.shareCode,
       kind: isLocket ? "LOCKET" : "POST",
       authorId: p.author.id,
       authorName: p.author.fullName,
@@ -91,20 +98,29 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Vui lòng đăng nhập." }, { status: 401 });
   }
 
+  const rl = checkRateLimit(`post:${user.id}`, 15, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Bạn đăng bài quá nhanh, vui lòng thử lại sau ${rl.retryAfterSec}s.` },
+      { status: 429 }
+    );
+  }
+
   const body = await req.json().catch(() => ({}));
   const kind = body.kind === "LOCKET" ? "LOCKET" : "POST";
-  const rawContent = String(body.content ?? "").trim().slice(0, 2000);
+  const rawContent = sanitizeUserText(body.content, 2000);
   const imageUrls: string[] = Array.isArray(body.imageUrls)
-    ? body.imageUrls
-        .filter((u: unknown) => typeof u === "string" && u.length > 0 && u.length < 450_000)
-        .slice(0, 4)
+    ? body.imageUrls.filter(isSafeImageDataUrl).slice(0, 4)
     : [];
 
   if (!rawContent && imageUrls.length === 0) {
     return NextResponse.json({ error: "Vui lòng nhập nội dung hoặc thêm ảnh." }, { status: 400 });
   }
   if (kind === "LOCKET" && imageUrls.length === 0) {
-    return NextResponse.json({ error: "Locket cần có ít nhất 1 bức ảnh." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Khoảng Khắc 12A6 cần có ít nhất 1 bức ảnh." },
+      { status: 400 }
+    );
   }
 
   const membership = await prisma.classMembership.findFirst({
@@ -120,9 +136,11 @@ export async function POST(req: Request) {
 
   const content = kind === "LOCKET" ? `[[LOCKET]]${rawContent}` : rawContent;
   const isPinned = isStaff(user.role) && Boolean(body.isPinned) && kind === "POST";
+  const shareCode = generateShareCode(9);
 
   const post = await prisma.post.create({
     data: {
+      shareCode,
       classId,
       authorId: user.id,
       content,
@@ -149,8 +167,18 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ error: "Thiếu ID bài đăng." }, { status: 400 });
   }
 
-  const post = await prisma.post.findUnique({ where: { id }, select: { id: true, authorId: true } });
-  if (!post) {
+  const [membership, post] = await Promise.all([
+    prisma.classMembership.findFirst({
+      where: { userId: user.id },
+      select: { classId: true },
+    }),
+    prisma.post.findUnique({
+      where: { id },
+      select: { id: true, authorId: true, classId: true },
+    }),
+  ]);
+
+  if (!post || (membership && post.classId !== membership.classId)) {
     return NextResponse.json({ error: "Không tìm thấy bài đăng." }, { status: 404 });
   }
   if (post.authorId !== user.id && !isStaff(user.role)) {

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/current";
+import { checkRateLimit } from "@/lib/security/rate-limit";
+import { sanitizeUserText } from "@/lib/security/share-crypto";
 
 export async function POST(
   req: Request,
@@ -11,11 +13,34 @@ export async function POST(
     return NextResponse.json({ error: "Vui lòng đăng nhập." }, { status: 401 });
   }
 
+  const rl = checkRateLimit(`comment:${user.id}`, 30, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Bình luận quá nhanh, thử lại sau ${rl.retryAfterSec}s.` },
+      { status: 429 }
+    );
+  }
+
   const { id: postId } = await context.params;
   const body = await req.json().catch(() => ({}));
-  const content = String(body.content ?? "").trim();
+  const content = sanitizeUserText(body.content, 500);
   if (!content) {
     return NextResponse.json({ error: "Nội dung bình luận trống." }, { status: 400 });
+  }
+
+  const [membership, post] = await Promise.all([
+    prisma.classMembership.findFirst({
+      where: { userId: user.id },
+      select: { classId: true },
+    }),
+    prisma.post.findUnique({
+      where: { id: postId },
+      select: { id: true, classId: true },
+    }),
+  ]);
+
+  if (!post || (membership && post.classId !== membership.classId)) {
+    return NextResponse.json({ error: "Không tìm thấy bài đăng." }, { status: 404 });
   }
 
   const comment = await prisma.comment.create({

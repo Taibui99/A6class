@@ -29,6 +29,7 @@ export type SocialComment = {
 
 export type SocialPost = {
   id: string;
+  shareCode?: string | null;
   kind: "POST" | "LOCKET";
   authorId: string;
   authorName: string;
@@ -277,6 +278,7 @@ export function PraiseHubClient({
       if (res.ok && json.post) {
         const newPost: SocialPost = {
           id: json.post.id,
+          shareCode: json.post.shareCode ?? null,
           kind: "POST",
           authorId: currentUserId,
           authorName: currentUserName,
@@ -320,6 +322,7 @@ export function PraiseHubClient({
       if (res.ok && json.post) {
         const newLocket: SocialPost = {
           id: json.post.id,
+          shareCode: json.post.shareCode ?? null,
           kind: "LOCKET",
           authorId: currentUserId,
           authorName: currentUserName,
@@ -335,9 +338,9 @@ export function PraiseHubClient({
         setPosts((prev) => [newLocket, ...prev]);
         setLocketPhoto(null);
         setLocketCaption("");
-        showToast("Đã gửi khoảnh khắc lên Locket 12A6!");
+        showToast("Đã gửi ảnh lên Khoảng Khắc 12A6!");
       } else {
-        showToast(json.error || "Không thể đăng Locket.");
+        showToast(json.error || "Không thể đăng Khoảng Khắc.");
       }
     } finally {
       setPostingLocket(false);
@@ -426,12 +429,33 @@ export function PraiseHubClient({
   };
 
   const handleShare = async (post: SocialPost) => {
-    const shareUrl = `${window.location.origin}/share/${post.id}`;
+    let code = post.shareCode;
+    if (!code) {
+      try {
+        const res = await fetch(`/api/posts/${post.id}/share`, { method: "POST" });
+        const json = await res.json();
+        if (res.ok && json.shareCode) {
+          code = json.shareCode;
+          setPosts((prev) =>
+            prev.map((p) => (p.id === post.id ? { ...p, shareCode: code } : p))
+          );
+        }
+      } catch {
+        // ignore
+      }
+    }
+
+    if (!code) {
+      showToast("Không thể tạo link bảo mật lúc này.");
+      return;
+    }
+
+    const shareUrl = `${window.location.origin}/s/${code}`;
     try {
       if (navigator.share) {
         await navigator.share({
-          title: `Bài đăng Lớp 12A6 — ${post.authorName}`,
-          text: post.content || "Xem bài đăng từ Lớp 12A6",
+          title: `Lớp 12A6 — ${post.authorName}`,
+          text: post.content || "Xem khoảnh khắc từ Lớp 12A6",
           url: shareUrl,
         });
         return;
@@ -441,7 +465,7 @@ export function PraiseHubClient({
     }
     try {
       await navigator.clipboard.writeText(shareUrl);
-      showToast("Đã sao chép link chia sẻ bài đăng!");
+      showToast(`Đã sao chép link gọn & bảo mật (/s/${code})`);
     } catch {
       showToast(shareUrl);
     }
@@ -551,7 +575,7 @@ export function PraiseHubClient({
               Vườn hoa &amp; Khoảnh khắc 12A6
             </span>
             <h1 className="mt-2 text-2xl font-extrabold tracking-tight">
-              {activeTab === "POSTS" ? "Bảng tin & Lời khen GVCN" : "Locket Lớp 12A6"}
+              {activeTab === "POSTS" ? "Bảng tin & Lời khen GVCN" : "Khoảng Khắc 12A6"}
             </h1>
             <p className="mt-0.5 text-xs text-white/90">
               {activeTab === "POSTS"
@@ -579,7 +603,7 @@ export function PraiseHubClient({
               }`}
             >
               <Camera className="size-3.5" />
-              Locket 12A6 ({locketPosts.length})
+              Khoảng Khắc 12A6 ({locketPosts.length})
             </button>
           </div>
         </div>
@@ -811,7 +835,7 @@ export function PraiseHubClient({
           <div className="soft-card mx-auto max-w-md p-5">
             <div className="mb-3 flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-bold text-slate-900">Chụp Locket 12A6</h2>
+                <h2 className="text-sm font-bold text-slate-900">Chụp Khoảng Khắc 12A6</h2>
                 <p className="text-[11px] text-slate-500">Chụp trực tiếp khoảnh khắc gửi lên tường lớp</p>
               </div>
               {cameraActive && (
@@ -835,7 +859,7 @@ export function PraiseHubClient({
                 <div className="pointer-events-none absolute inset-0 z-20 bg-white/90" />
               )}
               {locketPhoto ? (
-                <img src={locketPhoto} alt="Ảnh Locket vừa chụp" className="size-full object-cover" />
+                <img src={locketPhoto} alt="Ảnh Khoảng Khắc 12A6 vừa chụp" className="size-full object-cover" />
               ) : cameraActive ? (
                 <video
                   ref={videoRef}
@@ -917,7 +941,7 @@ export function PraiseHubClient({
                     disabled={postingLocket}
                     className="flex-1 rounded-xl bg-gradient-to-r from-pink-400 via-rose-400 to-sky-400 py-2.5 text-xs font-bold text-white shadow-sm disabled:opacity-50"
                   >
-                    {postingLocket ? "Đang gửi..." : "Đăng Locket"}
+                    {postingLocket ? "Đang gửi..." : "Đăng Khoảng Khắc"}
                   </button>
                 </div>
               </form>
@@ -951,7 +975,7 @@ export function PraiseHubClient({
           {/* Locket 12A6 Wall */}
           {locketPosts.length === 0 ? (
             <div className="soft-card p-10 text-center text-xs text-slate-400">
-              Chưa có bức ảnh Locket nào. Hãy chụp khoảnh khắc đầu tiên của 12A6!
+              Chưa có khoảnh khắc nào. Hãy chụp bức ảnh đầu tiên của 12A6!
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -962,7 +986,7 @@ export function PraiseHubClient({
                     <div className="relative aspect-square overflow-hidden rounded-[22px] bg-slate-100">
                       <img
                         src={post.imageUrls[0]}
-                        alt={post.content || "Locket 12A6"}
+                        alt={post.content || "Khoảng Khắc 12A6"}
                         onClick={() => setLightboxUrl(post.imageUrls[0])}
                         className="size-full cursor-pointer object-cover transition duration-300 hover:scale-[1.02]"
                       />
@@ -976,7 +1000,7 @@ export function PraiseHubClient({
                             type="button"
                             onClick={() => handleDeletePost(post.id)}
                             className="shrink-0 rounded-full bg-slate-900/60 p-1.5 text-white hover:bg-rose-600"
-                            aria-label="Xóa Locket"
+                            aria-label="Xóa Khoảng Khắc"
                           >
                             <Trash2 className="size-3.5" />
                           </button>
@@ -1003,7 +1027,7 @@ export function PraiseHubClient({
               onClick={() => loadMore("LOCKET")}
               className="soft-card w-full py-3 text-xs font-bold text-pink-600 transition hover:bg-pink-50/50 disabled:opacity-50"
             >
-              {loadingMore ? "Đang tải thêm..." : "Xem thêm ảnh Locket cũ hơn"}
+              {loadingMore ? "Đang tải thêm..." : "Xem thêm Khoảng Khắc cũ hơn"}
             </button>
           )}
         </div>

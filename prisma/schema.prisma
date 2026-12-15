@@ -395,6 +395,7 @@ model TeamAchievement {
 
 model Post {
   id        String   @id @default(cuid())
+  shareCode String?  @unique
   classId   String
   authorId  String
   content   String
