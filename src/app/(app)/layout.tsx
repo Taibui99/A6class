@@ -9,6 +9,7 @@ import { AnimatedPage } from "@/components/layout/animated-page";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { FirstLoginBanner } from "@/components/layout/first-login-banner";
+import { WelcomeOverlay } from "@/components/layout/welcome-overlay";
 import Link from "next/link";
 
 export default async function AppLayout({
@@ -23,6 +24,7 @@ export default async function AppLayout({
 
   return (
     <div className="lotus-canvas min-h-dvh text-slate-900 antialiased md:grid md:grid-cols-[248px_minmax(0,1fr)]">
+      <WelcomeOverlay />
       {/* Desktop Sidebar — Richer Lotus Pink + Sky Tint */}
       <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-pink-200/75 bg-gradient-to-b from-pink-100/90 via-rose-50/90 to-sky-50/90 px-4 py-5 md:flex">
         <Link href="/dashboard" className="group flex items-center gap-3 px-2">

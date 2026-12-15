@@ -13,7 +13,15 @@ export async function POST(req: Request) {
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { id: true, fullName: true, role: true, status: true, passwordHash: true, mustChangePassword: true },
+    select: {
+      id: true,
+      fullName: true,
+      role: true,
+      status: true,
+      passwordHash: true,
+      mustChangePassword: true,
+      lastLoginAt: true,
+    },
   });
 
   if (!user || user.status !== "ACTIVE") {
@@ -21,14 +29,13 @@ export async function POST(req: Request) {
   }
 
   const isTeacher = user.role === "TEACHER" || user.role === "ADMIN";
-  const isFirstTimeStudent = !isTeacher && !user.passwordHash;
+  const isFirstTimeUser = !user.passwordHash && !user.lastLoginAt;
 
   let ok = false;
   let activatedOwnPassword = false;
 
-  if (isFirstTimeStudent) {
-    // Học sinh lần đầu đăng nhập: có thể nhập mật khẩu riêng (>= 4 ký tự) để tự kích hoạt ngay,
-    // hoặc dùng mật khẩu mặc định "123456".
+  if (isFirstTimeUser) {
+    // Lần đầu kích hoạt tài khoản mới: tự đặt mật khẩu riêng (>= 4 ký tự).
     if (password.trim().length < 4) {
       return NextResponse.json(
         { error: "Lần đầu vào lớp: hãy đặt mật khẩu mới tối thiểu 4 ký tự." },
@@ -36,7 +43,7 @@ export async function POST(req: Request) {
       );
     }
     ok = true;
-    activatedOwnPassword = password !== "123456";
+    activatedOwnPassword = password !== "123456" && password !== "admin123";
   } else {
     ok = verifyPassword(password, user.passwordHash, isTeacher);
   }
