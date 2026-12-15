@@ -253,6 +253,25 @@ export function PraiseHubClient({
   }, []);
 
   const [welcomePhase, setWelcomePhase] = useState<"SPLASH" | "BLUR_OUT" | "DONE">("SPLASH");
+  const [momentWelcomePhase, setMomentWelcomePhase] = useState<"SPLASH" | "FADE_OUT" | "DONE">("DONE");
+  const momentTimersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
+
+  const enterKhoangKhac = () => {
+    momentTimersRef.current.forEach(clearTimeout);
+    momentTimersRef.current = [];
+    setActiveTab("LOCKET");
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setMomentWelcomePhase("DONE");
+      return;
+    }
+    setMomentWelcomePhase("SPLASH");
+    const t1 = setTimeout(() => setMomentWelcomePhase("FADE_OUT"), 960);
+    const t2 = setTimeout(() => setMomentWelcomePhase("DONE"), 1280);
+    momentTimersRef.current = [t1, t2];
+  };
 
   useEffect(() => {
     if (
@@ -1002,6 +1021,40 @@ export function PraiseHubClient({
         </div>
       )}
 
+      {/* Diagonal Staggered Welcome Animation when entering Khoảng Khắc 12A6 */}
+      {activeTab === "LOCKET" && momentWelcomePhase !== "DONE" && (
+        <div
+          onClick={() => setMomentWelcomePhase("DONE")}
+          className={`fixed inset-0 z-[130] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#FFF8FB] px-6 select-none ${
+            momentWelcomePhase === "FADE_OUT" ? "locket-splash-out pointer-events-none" : ""
+          }`}
+        >
+          <div className="flex w-full max-w-xs flex-col gap-3 sm:max-w-sm">
+            <span
+              style={{ "--word-tilt": "-3deg", animationDelay: "30ms" } as React.CSSProperties}
+              className="locket-word-pop self-start text-4xl font-black tracking-tight text-pink-500 sm:text-6xl"
+            >
+              Khoảng
+            </span>
+            <span
+              style={{ "--word-tilt": "2.5deg", animationDelay: "140ms" } as React.CSSProperties}
+              className="locket-word-pop self-center pl-6 text-4xl font-black tracking-tight text-rose-500 sm:pl-10 sm:text-6xl"
+            >
+              Khắc
+            </span>
+            <span
+              style={{ "--word-tilt": "-2deg", animationDelay: "250ms" } as React.CSSProperties}
+              className="locket-word-pop self-end rounded-full bg-amber-100 px-6 py-1 text-3xl font-black tracking-wide text-amber-600 sm:text-5xl"
+            >
+              12A6
+            </span>
+          </div>
+          <p className="mt-10 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+            Chạm để vào ngay
+          </p>
+        </div>
+      )}
+
       {welcomePhase !== "SPLASH" && (
       <div className="mx-auto max-w-5xl space-y-4">
         {/* Standalone Top Bar (Adapts cleanly when in dedicated Khoảng Khắc 12A6 mode) */}
@@ -1090,7 +1143,7 @@ export function PraiseHubClient({
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab("LOCKET")}
+              onClick={enterKhoangKhac}
               className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white transition hover:bg-white/10"
             >
               <Camera className="size-3.5" />
@@ -1323,7 +1376,7 @@ export function PraiseHubClient({
       )}
 
       {/* TAB 2: KHOẢNG KHẮC 12A6 (DEDICATED CAMERA OR HISTORY VIEW) */}
-      {activeTab === "LOCKET" && (
+      {activeTab === "LOCKET" && momentWelcomePhase !== "SPLASH" && (
         <div className="space-y-4">
           {/* Desktop View-Only Pill */}
           {!isMobileDevice && (
