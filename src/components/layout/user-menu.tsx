@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { LogOut, Loader2, GraduationCap } from "lucide-react";
 
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -48,12 +49,19 @@ export function UserMenu({
             <LogOut aria-hidden="true" className="size-4" />
           )}
         </button>
-        <Avatar data-size="sm">
-          {user.avatarUrl ? (
-            <AvatarImage src={user.avatarUrl} alt={user.fullName} />
-          ) : null}
-          <AvatarFallback>{getInitials(user.fullName)}</AvatarFallback>
-        </Avatar>
+        <Link
+          href="/my-space"
+          aria-label="Quản lý tài khoản"
+          title="Quản lý tài khoản"
+          className="rounded-full transition active:scale-95"
+        >
+          <Avatar data-size="sm">
+            {user.avatarUrl ? (
+              <AvatarImage src={user.avatarUrl} alt={user.fullName} />
+            ) : null}
+            <AvatarFallback>{getInitials(user.fullName)}</AvatarFallback>
+          </Avatar>
+        </Link>
       </div>
     );
   }
@@ -61,26 +69,32 @@ export function UserMenu({
   return (
     <div className="p-2.5">
       <div className="flex items-center gap-2.5 rounded-xl p-1.5 transition-colors hover:bg-white">
-        <Avatar>
-          {user.avatarUrl ? (
-            <AvatarImage src={user.avatarUrl} alt={user.fullName} />
-          ) : null}
-          <AvatarFallback>{getInitials(user.fullName)}</AvatarFallback>
-        </Avatar>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[13px] font-semibold text-slate-900">{user.fullName}</p>
-          <p className="flex items-center gap-1 truncate text-[11px] font-medium text-slate-500">
-            <GraduationCap aria-hidden="true" className="size-3 shrink-0" />
-            <span className="truncate">
-              {user.role === "ADMIN"
-                ? "Quản trị viên"
-                : isTeacher
-                  ? "Giáo viên"
-                  : "Học sinh"}
-              {user.className ? ` · ${user.className}` : ""}
-            </span>
-          </p>
-        </div>
+        <Link
+          href="/my-space"
+          title="Quản lý tài khoản"
+          className="flex min-w-0 flex-1 items-center gap-2.5"
+        >
+          <Avatar>
+            {user.avatarUrl ? (
+              <AvatarImage src={user.avatarUrl} alt={user.fullName} />
+            ) : null}
+            <AvatarFallback>{getInitials(user.fullName)}</AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[13px] font-semibold text-slate-900">{user.fullName}</p>
+            <p className="flex items-center gap-1 truncate text-[11px] font-medium text-slate-500">
+              <GraduationCap aria-hidden="true" className="size-3 shrink-0" />
+              <span className="truncate">
+                {user.role === "ADMIN"
+                  ? "Quản trị viên"
+                  : isTeacher
+                    ? "Giáo viên"
+                    : "Học sinh"}
+                {user.className ? ` · ${user.className}` : ""}
+              </span>
+            </p>
+          </div>
+        </Link>
         <Button
           type="button"
           variant="ghost"
