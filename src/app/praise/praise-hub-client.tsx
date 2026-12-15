@@ -260,6 +260,12 @@ export function PraiseHubClient({
     momentTimersRef.current.forEach(clearTimeout);
     momentTimersRef.current = [];
     setActiveTab("LOCKET");
+    if (isMobileDevice) {
+      setLocketPanel("CAMERA");
+      void startCamera(facingMode);
+    } else {
+      setLocketPanel("HISTORY");
+    }
     if (
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
@@ -417,6 +423,18 @@ export function PraiseHubClient({
     return () => stopCamera();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
+
+  // Attach warmed-up camera stream as soon as <video> mounts after welcome splash
+  useEffect(() => {
+    const videoEl = videoRef.current;
+    const stream = streamRef.current;
+    if (cameraActive && stream && videoEl && videoEl.srcObject !== stream) {
+      videoEl.setAttribute("playsinline", "true");
+      videoEl.muted = true;
+      videoEl.srcObject = stream;
+      void videoEl.play().catch(() => {});
+    }
+  }, [cameraActive, momentWelcomePhase, locketPanel]);
 
   useEffect(() => {
     if (!lightboxUrl) return;
