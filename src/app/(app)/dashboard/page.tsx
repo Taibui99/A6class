@@ -18,6 +18,8 @@ import {
 } from "@/components/ui/lotus-icons";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/current";
+import { ensureActivePeriod } from "@/lib/competition/service";
+import { currentWeekLabel } from "@/lib/competition/scoring";
 
 export const dynamic = "force-dynamic";
 
@@ -70,10 +72,7 @@ export default async function DashboardPage() {
       prisma.pointTransaction.count({
         where: { classId: cls.id, approvalStatus: "PENDING" },
       }),
-      prisma.competitionPeriod.findFirst({
-        where: { classId: cls.id, isActive: true },
-        orderBy: { startDate: "desc" },
-      }),
+      ensureActivePeriod(cls.id),
       prisma.weeklyGameDuty.findFirst({
         where: { classId: cls.id },
         orderBy: { weekNumber: "desc" },
@@ -119,7 +118,7 @@ export default async function DashboardPage() {
   const maxGroupPts = Math.max(10, ...groupRanking.map((g) => Math.max(0, g.points)));
   const totalWeeklyPts = students.reduce((sum, s) => sum + s.points, 0);
   const recentActs = transactions.filter((t) => t.targetUserId).slice(0, 5);
-  const weekLabel = activePeriod?.name ?? `Tuần ${latestDuty?.weekNumber ?? 13}`;
+  const weekLabel = activePeriod?.name ?? currentWeekLabel();
   const firstName = user.fullName.trim().split(" ").pop() ?? user.fullName;
 
   const utilities = [

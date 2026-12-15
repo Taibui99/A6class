@@ -3,7 +3,7 @@ import "server-only";
 import type { CompetitionAccess } from "@/lib/competition/access";
 import { resolveCompetitionAccess } from "@/lib/competition/access";
 import { COMPETITION_CLASS } from "@/lib/competition/config";
-import { periodLabel, startOfWeek } from "@/lib/competition/scoring";
+import { currentWeekLabel, startOfWeek } from "@/lib/competition/scoring";
 import { auth } from "@/lib/auth/server";
 import { getCurrentUser } from "@/lib/auth/current";
 import { isStaff } from "@/lib/auth/roles";
@@ -101,24 +101,31 @@ export async function getAccessForPeriod(
   return { access, userId: user.id };
 }
 
-/** Lấy kỳ thi đang chạy, tạo mới nếu chưa có (tuần hiện tại). */
+/** Lấy kỳ thi đang chạy, tự động chuyển sang tuần mới khi qua thứ Hai tuần tiếp theo. */
 export async function ensureActivePeriod(classId: string) {
+  const weekStart = startOfWeek(new Date());
   const active = await prisma.competitionPeriod.findFirst({
     where: { classId, isActive: true },
     orderBy: { startDate: "desc" },
   });
-  if (active) return active;
+  if (active && active.endDate >= weekStart) return active;
 
-  const start = startOfWeek(new Date());
-  const end = new Date(start);
+  if (active) {
+    await prisma.competitionPeriod.updateMany({
+      where: { classId, isActive: true },
+      data: { isActive: false },
+    });
+  }
+
+  const end = new Date(weekStart);
   end.setDate(end.getDate() + 6);
   end.setHours(23, 59, 59, 999);
 
   return prisma.competitionPeriod.create({
     data: {
       classId,
-      name: periodLabel(start, end),
-      startDate: start,
+      name: currentWeekLabel(weekStart),
+      startDate: weekStart,
       endDate: end,
       isActive: true,
     },

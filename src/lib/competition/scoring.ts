@@ -180,13 +180,24 @@ export function lastSevenDays(
   return out;
 }
 
-/** Vòng thi (Tuần 1, Tuần 2...) tính từ ngày bắt đầu năm học 01/09. */
-export function weekNumberOf(date: Date, schoolYearStart = new Date(date.getFullYear(), 8, 1)): number {
-  const start = new Date(schoolYearStart);
+/** Ngày thứ Hai đầu tiên của năm học (tính từ 05/09). */
+export function getSchoolYearStart(date: Date): Date {
+  const year = date.getMonth() >= 8 ? date.getFullYear() : date.getFullYear() - 1;
+  const sept5 = new Date(year, 8, 5);
+  sept5.setHours(0, 0, 0, 0);
+  const dow = sept5.getDay(); // 0 = CN, 1 = T2 ...
+  const offset = dow === 1 ? 0 : dow === 0 ? 1 : 8 - dow;
+  sept5.setDate(sept5.getDate() + offset);
+  return sept5;
+}
+
+/** Vòng thi (Tuần 1, Tuần 2...) tự động tính theo tuần thực tế của năm học. */
+export function weekNumberOf(date: Date, schoolYearStart?: Date): number {
+  const start = new Date(schoolYearStart ?? getSchoolYearStart(date));
   start.setHours(0, 0, 0, 0);
   const d = new Date(date);
   d.setHours(0, 0, 0, 0);
-  return Math.floor((d.getTime() - start.getTime()) / (7 * 86400000)) + 1;
+  return Math.max(1, Math.floor((d.getTime() - start.getTime()) / (7 * 86400000)) + 1);
 }
 
 /** Thứ Hai của tuần chứa `date`. */
@@ -198,7 +209,12 @@ export function startOfWeek(date: Date): Date {
   return d;
 }
 
-/** Tên kỳ thi theo số tuần: "Tuần 3 · 15/09 – 21/09". */
+/** Tên tuần ngắn gọn: "Tuần 15". */
+export function currentWeekLabel(date = new Date()): string {
+  return `Tuần ${weekNumberOf(date)}`;
+}
+
+/** Tên kỳ thi theo số tuần: "Tuần 15 · 14/12 – 20/12". */
 export function periodLabel(startDate: Date, endDate: Date): string {
   const fmt = new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit" });
   return `Tuần ${weekNumberOf(startDate)} · ${fmt.format(startDate)} – ${fmt.format(endDate)}`;

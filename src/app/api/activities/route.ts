@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/current";
+import { ensureActivePeriod } from "@/lib/competition/service";
 
 export async function GET(req: Request) {
   const user = await getCurrentUser();
@@ -120,10 +121,7 @@ export async function POST(req: Request) {
     }
   }
 
-  const activePeriod = await prisma.competitionPeriod.findFirst({
-    where: { classId: cls.id, isActive: true },
-    orderBy: { startDate: "desc" },
-  });
+  const activePeriod = await ensureActivePeriod(cls.id);
 
   const approvalStatus = isTeacher ? "APPROVED" : "PENDING";
 

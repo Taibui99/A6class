@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/current";
+import { ensureActivePeriod } from "@/lib/competition/service";
+import { currentWeekLabel } from "@/lib/competition/scoring";
 import { AdminClient } from "./admin-client";
 
 export const dynamic = "force-dynamic";
@@ -34,17 +36,13 @@ export default async function AdminPage() {
           orderBy: [{ kind: "asc" }, { sortOrder: "asc" }],
           select: { id: true, label: true, kind: true, points: true, isActive: true },
         }),
-        prisma.competitionPeriod.findFirst({
-          where: { classId: cls.id, isActive: true },
-          orderBy: { startDate: "desc" },
-          select: { name: true },
-        }),
+        ensureActivePeriod(cls.id),
       ])
     : [[], [], [], null];
 
   return (
     <AdminClient
-      currentWeekName={activePeriod?.name ?? "Tuần 13"}
+      currentWeekName={activePeriod?.name ?? currentWeekLabel()}
       teams={teams}
       students={memberships.map((m) => ({
         membershipId: m.id,
