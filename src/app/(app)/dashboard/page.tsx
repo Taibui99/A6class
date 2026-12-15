@@ -170,7 +170,7 @@ export default async function DashboardPage() {
 
         {/* 3 Hero Metric Pills */}
         <div className="relative mt-5 grid grid-cols-3 gap-2.5 sm:gap-3">
-          <div className="rounded-2xl bg-white/20 p-3 backdrop-blur-xs sm:p-3.5">
+          <div className="rounded-2xl bg-white/20 p-3 sm:p-3.5">
             <p className="text-[11px] font-medium text-white/85">Điểm tuần lớp</p>
             <p className="mt-0.5 text-xl font-extrabold tabular-nums sm:text-2xl">
               {totalWeeklyPts > 0 ? `+${totalWeeklyPts}` : totalWeeklyPts}đ
@@ -178,7 +178,7 @@ export default async function DashboardPage() {
           </div>
           <Link
             href="/weekly-ranking"
-            className="rounded-2xl bg-white/20 p-3 backdrop-blur-xs transition hover:bg-white/30 sm:p-3.5"
+            className="rounded-2xl bg-white/20 p-3 transition hover:bg-white/30 sm:p-3.5"
           >
             <p className="text-[11px] font-medium text-white/85">Tổ dẫn đầu</p>
             <p className="mt-0.5 truncate text-xl font-extrabold sm:text-2xl">
@@ -187,7 +187,7 @@ export default async function DashboardPage() {
           </Link>
           <Link
             href="/approvals"
-            className="rounded-2xl bg-white/20 p-3 backdrop-blur-xs transition hover:bg-white/30 sm:p-3.5"
+            className="rounded-2xl bg-white/20 p-3 transition hover:bg-white/30 sm:p-3.5"
           >
             <p className="text-[11px] font-medium text-white/85">
               {isTeacher ? "Phiếu chờ duyệt" : "Hoạt động lớp"}

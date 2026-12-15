@@ -23,7 +23,7 @@ export default async function AppLayout({
   return (
     <div className="lotus-canvas min-h-dvh text-slate-900 antialiased md:grid md:grid-cols-[248px_minmax(0,1fr)]">
       {/* Desktop Sidebar — Richer Lotus Pink + Sky Tint */}
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-pink-200/75 bg-gradient-to-b from-pink-100/80 via-rose-50/75 to-sky-50/70 px-4 py-5 backdrop-blur-md md:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-pink-200/75 bg-gradient-to-b from-pink-100/90 via-rose-50/90 to-sky-50/90 px-4 py-5 md:flex">
         <Link href="/dashboard" className="group flex items-center gap-3 px-2">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-pink-400 via-rose-400 to-amber-300 text-sm font-black text-white shadow-xs transition-transform group-hover:scale-105">
             A6
@@ -45,7 +45,7 @@ export default async function AppLayout({
 
       <div className="flex min-w-0 flex-col">
         {/* Mobile App Header — Lotus Wash */}
-        <header className="lotus-header sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-pink-100/70 px-4 backdrop-blur-xl md:hidden">
+        <header className="lotus-header sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-pink-100/70 px-4 md:hidden">
           <Link href="/dashboard" className="flex items-center gap-2.5 active:opacity-70">
             <span className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-br from-pink-400 via-rose-400 to-amber-300 text-xs font-black text-white shadow-xs">
               A6

@@ -75,6 +75,11 @@ export function StudentsClient({
   const [reason, setReason] = useState("");
   const [amount, setAmount] = useState("2");
   const [note, setNote] = useState("");
+  const [localStudents, setLocalStudents] = useState<StudentItem[]>(students);
+
+  useEffect(() => {
+    setLocalStudents(students);
+  }, [students]);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState("");
   const [popState, setPopState] = useState<{ id: string; delta: number } | null>(null);
@@ -99,7 +104,7 @@ export function StudentsClient({
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return students
+    return localStudents
       .filter((s) => {
         if (selectedTeam !== "ALL" && s.teamId !== selectedTeam) return false;
         if (q && !s.fullName.toLowerCase().includes(q)) return false;
@@ -113,7 +118,7 @@ export function StudentsClient({
         if (sortBy === "LOWEST") return a.points - b.points || a.fullName.localeCompare(b.fullName, "vi");
         return a.fullName.localeCompare(b.fullName, "vi");
       });
-  }, [students, selectedTeam, query, scoreFilter, sortBy]);
+  }, [localStudents, selectedTeam, query, scoreFilter, sortBy]);
 
   const summaryStats = useMemo(() => {
     const totalPts = filtered.reduce((acc, s) => acc + s.points, 0);
@@ -146,7 +151,33 @@ export function StudentsClient({
   };
 
   async function quickOneTap(s: StudentItem, delta: number, quickReason: string) {
-    setSaving(true);
+    // Optimistic 0ms UI update for teachers
+    if (isTeacher) {
+      setLocalStudents((prev) =>
+        prev.map((item) =>
+          item.id === s.id
+            ? {
+                ...item,
+                points: item.points + delta,
+                logs: [
+                  {
+                    id: `opt-${Date.now()}`,
+                    amount: delta,
+                    reason: quickReason,
+                    note: null,
+                    createdAt: new Date().toISOString(),
+                  },
+                  ...item.logs,
+                ],
+              }
+            : item
+        )
+      );
+      setPopState({ id: s.id, delta });
+      setTimeout(() => setPopState(null), 650);
+      setToast(`Đã ghi nhanh ${delta > 0 ? `+${delta}` : delta}đ cho ${s.fullName}!`);
+    }
+
     try {
       const res = await fetch("/api/activities", {
         method: "POST",
@@ -160,19 +191,19 @@ export function StudentsClient({
       });
       const json = await res.json();
       if (res.ok) {
-        setPopState({ id: s.id, delta });
-        setTimeout(() => setPopState(null), 650);
-        setToast(
-          isTeacher
-            ? `Đã ghi nhanh ${delta > 0 ? `+${delta}` : delta}đ cho ${s.fullName}!`
-            : `Đã gửi phiếu ${delta > 0 ? `+${delta}` : delta}đ cho ${s.fullName} (chờ GVCN duyệt).`
-        );
+        if (!isTeacher) {
+          setToast(
+            `Đã gửi phiếu ${delta > 0 ? `+${delta}` : delta}đ cho ${s.fullName} (chờ GVCN duyệt).`
+          );
+        }
         router.refresh();
       } else {
+        if (isTeacher) setLocalStudents(students);
         setToast(json.error || "Không thể ghi nhận.");
       }
-    } finally {
-      setSaving(false);
+    } catch {
+      if (isTeacher) setLocalStudents(students);
+      setToast("Lỗi kết nối máy chủ.");
     }
   }
 

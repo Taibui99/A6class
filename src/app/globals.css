@@ -1560,33 +1560,22 @@ select {
 }
 
 .lotus-canvas {
-  background:
-    radial-gradient(90% 45% at 0% 0%, rgba(251, 207, 232, 0.42) 0%, transparent 70%),
-    radial-gradient(80% 45% at 100% 10%, rgba(186, 230, 253, 0.42) 0%, transparent 70%),
-    radial-gradient(70% 40% at 50% 100%, rgba(254, 243, 199, 0.42) 0%, transparent 70%),
-    #FFFBFD;
+  background: linear-gradient(155deg, #FDF2F8 0%, #FFFDF9 52%, #F0F9FF 100%);
 }
 
 .lotus-header {
-  background:
-    radial-gradient(85% 120% at 10% 10%, rgba(244, 114, 182, 0.22) 0%, transparent 65%),
-    radial-gradient(85% 120% at 90% 0%, rgba(125, 211, 252, 0.28) 0%, transparent 65%),
-    radial-gradient(60% 90% at 55% 95%, rgba(253, 230, 138, 0.24) 0%, transparent 65%),
-    linear-gradient(180deg, #FDF2F8 0%, #FFF8FB 100%);
+  background: linear-gradient(90deg, #FDF2F8 0%, #FFFDF7 55%, #F0F9FF 100%);
 }
 
 .lotus-banner {
-  background:
-    radial-gradient(80% 120% at 95% 15%, rgba(254, 240, 138, 0.45) 0%, transparent 55%),
-    radial-gradient(70% 100% at 10% 90%, rgba(125, 211, 252, 0.35) 0%, transparent 55%),
-    linear-gradient(125deg, #F472B6 0%, #EC4899 50%, #38BDF8 100%);
+  background: linear-gradient(125deg, #F472B6 0%, #EC4899 52%, #38BDF8 100%);
 }
 
 .soft-card {
-  background: rgba(255, 255, 255, 0.92);
+  background: #FFFFFF;
   border: 1px solid rgba(244, 114, 182, 0.16);
   border-radius: 20px;
-  box-shadow: 0 2px 10px rgba(244, 114, 182, 0.06), 0 1px 3px rgba(15, 23, 42, 0.03);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -93,7 +93,7 @@ export function BottomNav() {
       )}
 
       {/* Smooth Morphing Mobile Bottom Bar: active tab rises smoothly, inactive tabs shrink */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-pink-100/80 bg-white/95 px-2 pb-[calc(6px+env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-pink-100/80 bg-white px-2 pb-[calc(6px+env(safe-area-inset-bottom))] pt-1.5 md:hidden">
         <nav className="mx-auto grid max-w-md grid-cols-5 items-end text-center">
           {tabs.map((tab) => {
             const active = !menuOpen && isActivePath(pathname, tab.href);
