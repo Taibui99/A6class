@@ -34,8 +34,8 @@ export async function GET() {
       return {
         id: m.user.id,
         fullName: m.user.fullName,
-        teamName: isTeacher ? "Quản trị" : (m.team?.name ?? "Lớp"),
-        roleLabel: isTeacher ? (m.user.role === "ADMIN" ? "ADMIN" : "GVCN") : (ROLE_LABEL[m.role] ?? "Học sinh"),
+        teamName: m.user.role === "ADMIN" ? "Quản trị" : isTeacher ? "Giáo viên" : (m.team?.name ?? "Lớp"),
+        roleLabel: m.user.role === "ADMIN" ? "ADMIN" : isTeacher ? "GVCN" : (ROLE_LABEL[m.role] ?? "Học sinh"),
         isTeacher,
         hasLoggedIn: Boolean(m.user.lastLoginAt),
       };

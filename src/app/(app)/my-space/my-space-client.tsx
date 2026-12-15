@@ -226,7 +226,7 @@ export function MySpaceClient({
                 )}
               </div>
               <p className="text-xs font-medium text-white/90">
-                {teamName} · {role === "STUDENT" ? "Học sinh 12A6" : "Giáo viên chủ nhiệm"} · {email}
+                {teamName} · {role === "ADMIN" ? "Quản trị viên" : role === "TEACHER" ? "Giáo viên chủ nhiệm" : "Học sinh 12A6"}
               </p>
               {bio.trim() && (
                 <p className="mt-1 text-xs italic text-white/95">&ldquo;{bio.trim()}&rdquo;</p>
