@@ -1,5 +1,9 @@
 import type { ReactNode } from "react";
 
+/**
+ * Apple / Linear Large Title header — sits directly on the canvas with
+ * crisp hierarchy, zero heavy outer box, and optional right action.
+ */
 export function PageHero({
   badge,
   title,
@@ -12,12 +16,12 @@ export function PageHero({
   right?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center sm:rounded-2xl sm:border sm:border-slate-200/70 sm:bg-white sm:p-4 sm:shadow-2xs">
+    <div className="flex flex-col justify-between gap-3 px-0.5 pb-1 sm:flex-row sm:items-end">
       <div className="min-w-0">
-        <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-rose-500">
+        <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-rose-500">
           {badge}
-        </span>
-        <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+        </p>
+        <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
           {title}
         </h1>
         <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>

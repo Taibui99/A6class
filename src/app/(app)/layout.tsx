@@ -21,9 +21,9 @@ export default async function AppLayout({
   const isTeacher = isStaff(user.role);
 
   return (
-    <div className="min-h-dvh bg-[#F8F9FB] md:grid md:grid-cols-[248px_minmax(0,1fr)]">
-      {/* Sidebar sạch gọn cho desktop */}
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-5 overflow-y-auto border-r border-slate-200/70 bg-white p-4 md:flex">
+    <div className="min-h-dvh bg-[#FAFAFC] text-slate-900 antialiased md:grid md:grid-cols-[240px_minmax(0,1fr)]">
+      {/* Sidebar tối giản kiểu Linear / Apple */}
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-5 overflow-y-auto border-r border-slate-200/60 bg-white/80 p-3.5 backdrop-blur-xl md:flex">
         <div className="flex items-center gap-2.5 px-1 pt-1">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-rose-500 via-pink-500 to-amber-400 text-base text-white shadow-sm">
             🌸
@@ -41,14 +41,14 @@ export default async function AppLayout({
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        {/* Top bar gọn kiểu iOS / Zalo cho điện thoại */}
-        <header className="sticky top-0 z-40 flex h-12 items-center justify-between gap-3 border-b border-slate-200/70 bg-white/95 px-4 backdrop-blur-md md:hidden">
-          <Link href="/dashboard" className="flex items-center gap-2">
-            <span className="flex size-7 items-center justify-center rounded-lg bg-gradient-to-tr from-rose-500 to-pink-500 text-xs text-white">
+        {/* Top bar tối giản kiểu iOS */}
+        <header className="sticky top-0 z-40 flex h-12 items-center justify-between gap-3 border-b border-slate-200/60 bg-[#FAFAFC]/85 px-4 backdrop-blur-xl md:hidden">
+          <Link href="/dashboard" className="flex items-center gap-2 active:opacity-70">
+            <span className="flex size-6 items-center justify-center rounded-lg bg-gradient-to-tr from-rose-500 to-pink-500 text-[11px] text-white">
               🌸
             </span>
-            <span className="text-[15px] font-extrabold tracking-tight text-slate-900">
-              Lớp 12A6
+            <span className="text-[15px] font-bold tracking-tight text-slate-900">
+              12A6
             </span>
           </Link>
           <div className="flex shrink-0 items-center gap-2">
