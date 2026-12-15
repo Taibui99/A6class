@@ -77,6 +77,51 @@ export function isSafeImageDataUrl(value: unknown): value is string {
 }
 
 /**
+ * Parses a validated raster data URL into { mime, buffer, sha256 }.
+ */
+export function parseImageDataUrl(
+  dataUrl: string
+): { mime: string; buffer: Buffer; sha256: string } | null {
+  const m = /^data:(image\/(?:jpeg|jpg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
+  if (!m) return null;
+  const mime = m[1] === "image/jpg" ? "image/jpeg" : m[1];
+  const buffer = Buffer.from(m[2], "base64");
+  const sha256 = crypto.createHash("sha256").update(buffer).digest("hex");
+  return { mime, buffer, sha256 };
+}
+
+/**
+ * Encrypts binary media with AES-256-GCM (12-byte IV + 16-byte AuthTag + ciphertext).
+ * Eliminates +33% base64 overhead and protects stored images at rest.
+ */
+export function encryptMediaBuffer(plain: Buffer): Buffer {
+  const key = getShareKey();
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
+  const encrypted = Buffer.concat([cipher.update(plain), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return Buffer.concat([iv, tag, encrypted]);
+}
+
+/**
+ * Decrypts AES-256-GCM binary media. Returns null if tampered.
+ */
+export function decryptMediaBuffer(packed: Buffer): Buffer | null {
+  try {
+    if (packed.length < 29) return null;
+    const iv = packed.subarray(0, 12);
+    const tag = packed.subarray(12, 28);
+    const ciphertext = packed.subarray(28);
+    const key = getShareKey();
+    const decipher = crypto.createDecipheriv("aes-256-gcm", key, iv);
+    decipher.setAuthTag(tag);
+    return Buffer.concat([decipher.update(ciphertext), decipher.final()]);
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Strips null bytes and unsafe control characters from user text.
  */
 export function sanitizeUserText(input: unknown, maxLength: number): string {

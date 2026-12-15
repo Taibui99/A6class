@@ -4,8 +4,10 @@ import { getCurrentUser } from "@/lib/auth/current";
 import { isStaff } from "@/lib/auth/roles";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import {
+  encryptMediaBuffer,
   generateShareCode,
   isSafeImageDataUrl,
+  parseImageDataUrl,
   sanitizeUserText,
 } from "@/lib/security/share-crypto";
 
@@ -138,13 +140,38 @@ export async function POST(req: Request) {
   const isPinned = isStaff(user.role) && Boolean(body.isPinned) && kind === "POST";
   const shareCode = generateShareCode(9);
 
+  // Convert base64 data URLs -> SHA-256 deduplicated, AES-256-GCM encrypted binary MediaAssets
+  const storedImageUrls: string[] = [];
+  for (const rawUrl of imageUrls) {
+    const parsed = parseImageDataUrl(rawUrl);
+    if (!parsed) continue;
+    const existing = await prisma.mediaAsset.findUnique({
+      where: { sha256: parsed.sha256 },
+      select: { id: true },
+    });
+    if (existing) {
+      storedImageUrls.push(`/api/media/${existing.id}`);
+      continue;
+    }
+    const encrypted = encryptMediaBuffer(parsed.buffer);
+    const created = await prisma.mediaAsset.create({
+      data: {
+        sha256: parsed.sha256,
+        mime: parsed.mime,
+        data: new Uint8Array(encrypted),
+      },
+      select: { id: true },
+    });
+    storedImageUrls.push(`/api/media/${created.id}`);
+  }
+
   const post = await prisma.post.create({
     data: {
       shareCode,
       classId,
       authorId: user.id,
       content,
-      imageUrls,
+      imageUrls: storedImageUrls,
       isPinned,
     },
     include: {

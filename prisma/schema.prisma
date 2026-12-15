@@ -451,6 +451,14 @@ enum ReactionType {
   INSIGHTFUL
 }
 
+model MediaAsset {
+  id        String   @id @default(cuid())
+  sha256    String   @unique
+  mime      String
+  data      Bytes
+  createdAt DateTime @default(now())
+}
+
 // ============================================
 // QUESTIONS / HELP
 // ============================================

@@ -99,23 +99,23 @@ function blobToDataUrl(blob: Blob): Promise<string> {
  * Encodes a canvas cleanly with WebP (fallback JPEG), preserving crisp 1440px detail
  * while keeping payload lightweight and stripping all EXIF/GPS metadata.
  */
-async function encodeCanvasSharp(canvas: HTMLCanvasElement, quality = 0.86): Promise<string> {
+async function encodeCanvasSharp(canvas: HTMLCanvasElement, quality = 0.84): Promise<string> {
   const tryMime = async (mime: string, qualities: number[]) => {
     for (const q of qualities) {
       const blob = await canvasToBlob(canvas, mime, q);
       if (!blob) return null;
       if (mime === "image/webp" && blob.type !== "image/webp") return null;
-      if (blob.size <= 620_000 || q === qualities[qualities.length - 1]) {
+      if (blob.size <= 140_000 || q === qualities[qualities.length - 1]) {
         return blobToDataUrl(blob);
       }
     }
     return null;
   };
 
-  const webp = await tryMime("image/webp", [quality, Math.max(0.75, quality - 0.08), 0.7]);
+  const webp = await tryMime("image/webp", [quality, 0.74, 0.66]);
   if (webp) return webp;
 
-  const jpeg = await tryMime("image/jpeg", [quality, Math.max(0.75, quality - 0.08), 0.7]);
+  const jpeg = await tryMime("image/jpeg", [quality, 0.74, 0.66]);
   if (jpeg) return jpeg;
 
   return canvas.toDataURL("image/jpeg", quality);
