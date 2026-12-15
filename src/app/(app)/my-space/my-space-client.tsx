@@ -27,13 +27,22 @@ type LogItem = {
 };
 
 const PRESET_AVATARS = [
-  { id: "preset:lotus", label: "Sen hồng", bg: "from-pink-400 via-rose-400 to-amber-300" },
-  { id: "preset:sky", label: "Bầu trời", bg: "from-sky-400 via-cyan-400 to-indigo-400" },
-  { id: "preset:sun", label: "Nắng mai", bg: "from-amber-400 via-orange-400 to-pink-400" },
-  { id: "preset:cat", label: "Mèo con", bg: "from-violet-400 via-fuchsia-400 to-pink-400" },
-  { id: "preset:star", label: "Ngôi sao", bg: "from-emerald-400 via-teal-400 to-sky-400" },
-  { id: "preset:flower", label: "Hoa đào", bg: "from-rose-400 via-pink-300 to-amber-200" },
+  { id: "/avatars/lotus.jpg", label: "Sen hồng" },
+  { id: "/avatars/sky.jpg", label: "Bầu trời" },
+  { id: "/avatars/sun.jpg", label: "Nắng mai" },
+  { id: "/avatars/cat.jpg", label: "Mèo con" },
+  { id: "/avatars/star.jpg", label: "Ngôi sao" },
+  { id: "/avatars/flower.jpg", label: "Hoa đào" },
 ] as const;
+
+const LEGACY_PRESET_MAP: Record<string, string> = {
+  "preset:lotus": "/avatars/lotus.jpg",
+  "preset:sky": "/avatars/sky.jpg",
+  "preset:sun": "/avatars/sun.jpg",
+  "preset:cat": "/avatars/cat.jpg",
+  "preset:star": "/avatars/star.jpg",
+  "preset:flower": "/avatars/flower.jpg",
+};
 
 async function cropAvatarFile(file: File): Promise<string> {
   const objectUrl = URL.createObjectURL(file);
@@ -70,13 +79,13 @@ function AvatarBadge({
   fullName: string;
   sizeClass?: string;
 }) {
-  const preset = PRESET_AVATARS.find((p) => p.id === avatarUrl);
+  const resolved = avatarUrl ? (LEGACY_PRESET_MAP[avatarUrl] ?? avatarUrl) : null;
   const initial = fullName.trim().split(" ").pop()?.charAt(0) ?? "A";
 
-  if (avatarUrl && !preset) {
+  if (resolved) {
     return (
       <img
-        src={avatarUrl}
+        src={resolved}
         alt={fullName}
         className={`${sizeClass} shrink-0 rounded-2xl object-cover ring-2 ring-white/60 shadow-sm`}
       />
@@ -85,9 +94,7 @@ function AvatarBadge({
 
   return (
     <div
-      className={`${sizeClass} flex shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${
-        preset ? preset.bg : "from-white/30 to-white/10"
-      } text-xl font-black text-white ring-2 ring-white/50 shadow-sm`}
+      className={`${sizeClass} flex shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-white/30 to-white/10 text-xl font-black text-white ring-2 ring-white/50 shadow-sm`}
     >
       {initial}
     </div>
@@ -286,7 +293,7 @@ export function MySpaceClient({
           <p className="text-xs font-semibold text-slate-600">Chọn Avatar mẫu hoặc tải ảnh riêng</p>
           <div className="flex flex-wrap items-center gap-2.5">
             {PRESET_AVATARS.map((p) => {
-              const selected = avatarUrl === p.id;
+              const selected = avatarUrl === p.id || LEGACY_PRESET_MAP[avatarUrl ?? ""] === p.id;
               return (
                 <button
                   key={p.id}
@@ -296,11 +303,11 @@ export function MySpaceClient({
                     selected ? "bg-pink-50 ring-2 ring-pink-400" : "hover:bg-pink-50/50"
                   }`}
                 >
-                  <span
-                    className={`flex size-11 items-center justify-center rounded-xl bg-gradient-to-br ${p.bg} text-sm font-black text-white shadow-2xs`}
-                  >
-                    {fullName.trim().split(" ").pop()?.charAt(0) ?? "A"}
-                  </span>
+                  <img
+                    src={p.id}
+                    alt={p.label}
+                    className="size-12 rounded-xl object-cover shadow-2xs"
+                  />
                   <span className="text-[10px] font-bold text-slate-600">{p.label}</span>
                 </button>
               );

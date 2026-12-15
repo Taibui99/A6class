@@ -5,6 +5,12 @@ import { checkRateLimit } from "@/lib/security/rate-limit";
 import { isSafeImageDataUrl, sanitizeUserText } from "@/lib/security/share-crypto";
 
 const PRESET_AVATARS = new Set([
+  "/avatars/lotus.jpg",
+  "/avatars/sky.jpg",
+  "/avatars/sun.jpg",
+  "/avatars/cat.jpg",
+  "/avatars/star.jpg",
+  "/avatars/flower.jpg",
   "preset:lotus",
   "preset:sky",
   "preset:sun",

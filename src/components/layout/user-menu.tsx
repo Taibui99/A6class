@@ -62,6 +62,15 @@ export function UserMenu({
   }
 
   const isTeacher = isTeacherProp ?? isStaff(user.role);
+  const LEGACY_MAP: Record<string, string> = {
+    "preset:lotus": "/avatars/lotus.jpg",
+    "preset:sky": "/avatars/sky.jpg",
+    "preset:sun": "/avatars/sun.jpg",
+    "preset:cat": "/avatars/cat.jpg",
+    "preset:star": "/avatars/star.jpg",
+    "preset:flower": "/avatars/flower.jpg",
+  };
+  const resolvedAvatar = user.avatarUrl ? (LEGACY_MAP[user.avatarUrl] ?? user.avatarUrl) : null;
   const utilityHrefs = ["/praise", "/game-duties", "/approvals", "/stats", "/admin"];
   const utilityItems = navItems.filter(
     (item) => utilityHrefs.includes(item.href) && (!item.teacherOnly || isTeacher)
@@ -78,8 +87,8 @@ export function UserMenu({
           className="flex items-center gap-1.5 rounded-full bg-white/80 p-0.5 pr-2 ring-1 ring-pink-200/80 transition active:scale-95"
         >
           <Avatar data-size="sm">
-            {user.avatarUrl ? (
-              <AvatarImage src={user.avatarUrl} alt={user.fullName} />
+            {resolvedAvatar ? (
+              <AvatarImage src={resolvedAvatar} alt={user.fullName} />
             ) : null}
             <AvatarFallback>{getInitials(user.fullName)}</AvatarFallback>
           </Avatar>
@@ -121,8 +130,8 @@ export function UserMenu({
                   className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-xs ring-1 ring-pink-100 transition active:scale-[0.98]"
                 >
                   <Avatar>
-                    {user.avatarUrl ? (
-                      <AvatarImage src={user.avatarUrl} alt={user.fullName} />
+                    {resolvedAvatar ? (
+                      <AvatarImage src={resolvedAvatar} alt={user.fullName} />
                     ) : null}
                     <AvatarFallback>{getInitials(user.fullName)}</AvatarFallback>
                   </Avatar>
@@ -222,8 +231,8 @@ export function UserMenu({
           className="flex min-w-0 flex-1 items-center gap-2.5"
         >
           <Avatar>
-            {user.avatarUrl ? (
-              <AvatarImage src={user.avatarUrl} alt={user.fullName} />
+            {resolvedAvatar ? (
+              <AvatarImage src={resolvedAvatar} alt={user.fullName} />
             ) : null}
             <AvatarFallback>{getInitials(user.fullName)}</AvatarFallback>
           </Avatar>

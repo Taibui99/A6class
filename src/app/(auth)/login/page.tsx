@@ -27,12 +27,12 @@ type RosterItem = {
 };
 
 const PRESET_AVATARS = [
-  { id: "preset:lotus", label: "Sen hồng", bg: "from-pink-400 via-rose-400 to-amber-300" },
-  { id: "preset:sky", label: "Bầu trời", bg: "from-sky-400 via-cyan-400 to-indigo-400" },
-  { id: "preset:sun", label: "Nắng mai", bg: "from-amber-400 via-orange-400 to-pink-400" },
-  { id: "preset:cat", label: "Mèo con", bg: "from-violet-400 via-fuchsia-400 to-pink-400" },
-  { id: "preset:star", label: "Ngôi sao", bg: "from-emerald-400 via-teal-400 to-sky-400" },
-  { id: "preset:flower", label: "Hoa đào", bg: "from-rose-400 via-pink-300 to-amber-200" },
+  { id: "/avatars/lotus.jpg", label: "Sen hồng" },
+  { id: "/avatars/sky.jpg", label: "Bầu trời" },
+  { id: "/avatars/sun.jpg", label: "Nắng mai" },
+  { id: "/avatars/cat.jpg", label: "Mèo con" },
+  { id: "/avatars/star.jpg", label: "Ngôi sao" },
+  { id: "/avatars/flower.jpg", label: "Hoa đào" },
 ] as const;
 
 async function cropAvatarFile(file: File): Promise<string> {
@@ -76,7 +76,7 @@ export default function LoginPage() {
 
   // 3-step Setup Wizard for first-time accounts (!hasLoggedIn)
   const [setupStep, setSetupStep] = useState<0 | 1 | 2 | 3>(0);
-  const [avatarUrl, setAvatarUrl] = useState<string>("preset:lotus");
+  const [avatarUrl, setAvatarUrl] = useState<string>("/avatars/lotus.jpg");
   const [nickname, setNickname] = useState("");
   const [bio, setBio] = useState("");
 
@@ -209,14 +209,23 @@ export default function LoginPage() {
     <div className="flex min-h-dvh items-center justify-center bg-[#FFF8FB] p-4">
       <div className="w-full max-w-md overflow-hidden rounded-3xl border border-pink-100 bg-white shadow-[0_12px_36px_rgba(236,72,153,0.12)]">
         <div className="bg-gradient-to-r from-pink-500 via-rose-500 to-sky-400 p-6 text-white">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold">
-            <Sparkles className="size-3.5" />
-            <span>Lớp {className} · Ngôi nhà số 12A6</span>
+          <div className="flex items-center gap-3">
+            <img
+              src="/logo-a6.jpg"
+              alt="Logo A6Class"
+              className="size-12 shrink-0 rounded-2xl object-cover ring-2 ring-white/50 shadow-sm"
+            />
+            <div>
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-bold">
+                <Sparkles className="size-3" />
+                <span>Lớp {className} · Ngôi nhà số 12A6</span>
+              </div>
+              <h1 className="mt-1 text-xl font-black sm:text-2xl">
+                {setupStep > 0 ? "Thiết lập tài khoản mới" : `Đăng nhập Lớp ${className}`}
+              </h1>
+            </div>
           </div>
-          <h1 className="mt-2 text-2xl font-black">
-            {setupStep > 0 ? "Thiết lập tài khoản mới" : `Đăng nhập Lớp ${className}`}
-          </h1>
-          <p className="mt-1 text-xs text-pink-50">
+          <p className="mt-2 text-xs text-pink-50">
             {setupStep > 0
               ? `Bước ${setupStep}/3 · ${selectedPerson?.fullName ?? ""}`
               : "Chọn tên của bạn trong danh sách lớp để đăng nhập hoặc đăng ký lần đầu."}
@@ -321,11 +330,11 @@ export default function LoginPage() {
                         avatarUrl === p.id ? "bg-pink-50 ring-2 ring-pink-400" : ""
                       }`}
                     >
-                      <span
-                        className={`flex size-10 items-center justify-center rounded-lg bg-gradient-to-br ${p.bg} text-xs font-black text-white`}
-                      >
-                        {selectedPerson.fullName.trim().split(" ").pop()?.charAt(0) ?? "A"}
-                      </span>
+                      <img
+                        src={p.id}
+                        alt={p.label}
+                        className="size-11 rounded-lg object-cover"
+                      />
                     </button>
                   ))}
                   <label className="flex cursor-pointer items-center gap-1 rounded-xl border border-dashed border-pink-200 bg-pink-50/50 px-3 py-2 text-[11px] font-bold text-pink-600">

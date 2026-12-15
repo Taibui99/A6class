@@ -28,9 +28,11 @@ export default async function AppLayout({
       {/* Desktop Sidebar — Richer Lotus Pink + Sky Tint */}
       <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-pink-200/75 bg-gradient-to-b from-pink-100/90 via-rose-50/90 to-sky-50/90 px-4 py-5 md:flex">
         <Link href="/dashboard" className="group flex items-center gap-3 px-2">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-pink-400 via-rose-400 to-amber-300 text-sm font-black text-white shadow-xs transition-transform group-hover:scale-105">
-            A6
-          </span>
+          <img
+            src="/logo-a6.jpg"
+            alt="Logo A6Class"
+            className="size-9 shrink-0 rounded-xl object-cover shadow-xs ring-1 ring-pink-200 transition-transform group-hover:scale-105"
+          />
           <div className="min-w-0">
             <span className="block text-[17px] font-extrabold tracking-tight text-slate-900">
               A6<span className="text-pink-500">Class</span>
@@ -88,9 +90,11 @@ export default async function AppLayout({
         {/* Mobile App Header — Lotus Wash */}
         <header className="lotus-header sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-pink-100/70 px-4 md:hidden">
           <Link href="/dashboard" className="flex items-center gap-2.5 active:opacity-70">
-            <span className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-br from-pink-400 via-rose-400 to-amber-300 text-xs font-black text-white shadow-xs">
-              A6
-            </span>
+            <img
+              src="/logo-a6.jpg"
+              alt="Logo A6Class"
+              className="size-8 shrink-0 rounded-xl object-cover shadow-xs ring-1 ring-pink-200"
+            />
             <div className="leading-tight">
               <span className="block text-[15px] font-bold tracking-tight text-slate-900">
                 A6<span className="text-pink-500">Class</span>
