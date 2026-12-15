@@ -344,8 +344,17 @@ export function PraiseHubClient({
         if (caps.zoom && caps.zoom.max >= 2) {
           setHwZoomSupported(true);
         }
+        await track.applyConstraints({
+          advanced: [
+            {
+              focusMode: "continuous",
+              exposureMode: "continuous",
+              whiteBalanceMode: "continuous",
+            } as unknown as MediaTrackConstraintSet,
+          ],
+        });
       } catch {
-        // ignore
+        // ignore unsupported advanced constraints
       }
     }
 
@@ -416,16 +425,37 @@ export function PraiseHubClient({
       const ImageCaptureCtor = (
         window as unknown as {
           ImageCapture?: new (t: MediaStreamTrack) => {
-            takePhoto: () => Promise<Blob>;
+            getPhotoCapabilities?: () => Promise<{
+              imageWidth?: { max?: number };
+              imageHeight?: { max?: number };
+            }>;
+            takePhoto: (settings?: { imageWidth?: number; imageHeight?: number }) => Promise<Blob>;
           };
         }
       ).ImageCapture;
       if (track && ImageCaptureCtor && typeof createImageBitmap === "function") {
         const ic = new ImageCaptureCtor(track);
+        let photoSettings: { imageWidth?: number; imageHeight?: number } | undefined;
+        try {
+          if (typeof ic.getPhotoCapabilities === "function") {
+            const caps = await Promise.race([
+              ic.getPhotoCapabilities(),
+              new Promise<null>((r) => setTimeout(() => r(null), 350)),
+            ]);
+            if (caps?.imageWidth?.max && caps?.imageHeight?.max) {
+              photoSettings = {
+                imageWidth: caps.imageWidth.max,
+                imageHeight: caps.imageHeight.max,
+              };
+            }
+          }
+        } catch {
+          // ignore capabilities error
+        }
         const photoBlob = await Promise.race([
-          ic.takePhoto(),
+          ic.takePhoto(photoSettings),
           new Promise<never>((_, reject) =>
-            setTimeout(() => reject(new Error("ImageCapture timeout")), 1500)
+            setTimeout(() => reject(new Error("ImageCapture timeout")), 1800)
           ),
         ]);
         bitmapToClose = await createImageBitmap(photoBlob);
@@ -447,8 +477,8 @@ export function PraiseHubClient({
       const cropSize = Math.min(srcW, srcH) / effectiveZoom;
       const sx = (srcW - cropSize) / 2;
       const sy = (srcH - cropSize) / 2;
-      const maxOut = deviceTier === "FLAGSHIP" ? 2048 : deviceTier === "BUDGET" ? 1080 : 1440;
-      const qualityOut = deviceTier === "FLAGSHIP" ? 0.88 : deviceTier === "BUDGET" ? 0.80 : 0.85;
+      const maxOut = deviceTier === "FLAGSHIP" ? 2048 : 1600;
+      const qualityOut = deviceTier === "FLAGSHIP" ? 0.88 : 0.85;
       const outSize = Math.min(maxOut, Math.round(cropSize));
 
       const canvas = document.createElement("canvas");
