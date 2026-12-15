@@ -3,6 +3,88 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/current";
 import { isStaff } from "@/lib/auth/roles";
 
+export async function GET(req: Request) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Vui lòng đăng nhập." }, { status: 401 });
+  }
+
+  const { searchParams } = new URL(req.url);
+  const kind = searchParams.get("kind") === "LOCKET" ? "LOCKET" : "POST";
+  const cursor = searchParams.get("cursor") || undefined;
+  const take = Math.min(20, Math.max(4, Number(searchParams.get("take") ?? 12)));
+
+  const membership = await prisma.classMembership.findFirst({
+    where: { userId: user.id },
+    select: { classId: true },
+  });
+  const classId =
+    membership?.classId ?? (await prisma.class.findFirst({ select: { id: true } }))?.id;
+
+  if (!classId) {
+    return NextResponse.json({ posts: [], nextCursor: null });
+  }
+
+  const where =
+    kind === "LOCKET"
+      ? { classId, content: { startsWith: "[[LOCKET]]" } }
+      : { classId, NOT: { content: { startsWith: "[[LOCKET]]" } } };
+
+  const rows = await prisma.post.findMany({
+    where,
+    orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }],
+    take: take + 1,
+    ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+    include: {
+      author: { select: { id: true, fullName: true, role: true } },
+      reactions: { select: { userId: true, type: true } },
+      comments: {
+        orderBy: { createdAt: "asc" },
+        include: {
+          author: { select: { id: true, fullName: true, role: true } },
+        },
+      },
+    },
+  });
+
+  const hasMore = rows.length > take;
+  const sliced = hasMore ? rows.slice(0, take) : rows;
+  const nextCursor = hasMore ? sliced[sliced.length - 1]?.id ?? null : null;
+
+  const posts = sliced.map((p) => {
+    const isLocket = p.content.startsWith("[[LOCKET]]");
+    const counts = { LIKE: 0, LOVE: 0, CELEBRATE: 0, INSIGHTFUL: 0 };
+    let myReaction: string | null = null;
+    for (const r of p.reactions) {
+      counts[r.type] += 1;
+      if (r.userId === user.id) myReaction = r.type;
+    }
+    return {
+      id: p.id,
+      kind: isLocket ? "LOCKET" : "POST",
+      authorId: p.author.id,
+      authorName: p.author.fullName,
+      authorRole: p.author.role,
+      content: isLocket ? p.content.slice("[[LOCKET]]".length) : p.content,
+      imageUrls: p.imageUrls,
+      isPinned: p.isPinned,
+      createdAt: p.createdAt.toISOString(),
+      counts,
+      myReaction,
+      comments: p.comments.map((c) => ({
+        id: c.id,
+        authorId: c.author.id,
+        authorName: c.author.fullName,
+        authorRole: c.author.role,
+        content: c.content,
+        createdAt: c.createdAt.toISOString(),
+      })),
+    };
+  });
+
+  return NextResponse.json({ posts, nextCursor });
+}
+
 export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) {
@@ -11,9 +93,11 @@ export async function POST(req: Request) {
 
   const body = await req.json().catch(() => ({}));
   const kind = body.kind === "LOCKET" ? "LOCKET" : "POST";
-  const rawContent = String(body.content ?? "").trim();
+  const rawContent = String(body.content ?? "").trim().slice(0, 2000);
   const imageUrls: string[] = Array.isArray(body.imageUrls)
-    ? body.imageUrls.filter((u: unknown) => typeof u === "string" && u.length > 0).slice(0, 4)
+    ? body.imageUrls
+        .filter((u: unknown) => typeof u === "string" && u.length > 0 && u.length < 450_000)
+        .slice(0, 4)
     : [];
 
   if (!rawContent && imageUrls.length === 0) {

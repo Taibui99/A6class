@@ -61,7 +61,7 @@ const REACTIONS: Array<{ type: ReactionKind; emoji: string; label: string }> = [
 
 const QUICK_ICONS = ["🌸", "🌟", "👏", "❤️", "🎉", "🏆", "💪", "📸"];
 
-async function compressImageFile(file: File, maxDim = 960): Promise<string> {
+async function compressImageFile(file: File, maxDim = 800): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
@@ -76,7 +76,7 @@ async function compressImageFile(file: File, maxDim = 960): Promise<string> {
         const ctx = canvas.getContext("2d");
         if (!ctx) return reject(new Error("Canvas error"));
         ctx.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL("image/jpeg", 0.78));
+        resolve(canvas.toDataURL("image/jpeg", 0.72));
       };
       img.onerror = reject;
       img.src = String(reader.result);
@@ -86,11 +86,21 @@ async function compressImageFile(file: File, maxDim = 960): Promise<string> {
   });
 }
 
+function formatRelativeVi(iso: string): string {
+  const diff = Date.now() - new Date(iso).getTime();
+  if (diff < 60_000) return "Vừa xong";
+  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)} phút trước`;
+  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)} giờ trước`;
+  return new Date(iso).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
+}
+
 export function PraiseHubClient({
   currentUserId,
   currentUserName,
   isTeacher,
   initialPosts,
+  initialPostCursor,
+  initialLocketCursor,
   praises,
   peers,
 }: {
@@ -98,11 +108,18 @@ export function PraiseHubClient({
   currentUserName: string;
   isTeacher: boolean;
   initialPosts: SocialPost[];
+  initialPostCursor: string | null;
+  initialLocketCursor: string | null;
   praises: PraiseLogItem[];
   peers: Array<{ id: string; fullName: string; teamName: string }>;
 }) {
   const [activeTab, setActiveTab] = useState<"POSTS" | "LOCKET">("POSTS");
   const [posts, setPosts] = useState<SocialPost[]>(initialPosts);
+  const [postCursor, setPostCursor] = useState<string | null>(initialPostCursor);
+  const [locketCursor, setLocketCursor] = useState<string | null>(initialLocketCursor);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [locketFilter, setLocketFilter] = useState<"ALL" | "MINE">("ALL");
+  const [shutterFlash, setShutterFlash] = useState(false);
   const [toast, setToast] = useState("");
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
 
@@ -171,24 +188,57 @@ export function PraiseHubClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
 
+  useEffect(() => {
+    if (!lightboxUrl) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxUrl(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxUrl]);
+
   const snapLocketPhoto = () => {
     const video = videoRef.current;
     if (!video) return;
+    setShutterFlash(true);
+    setTimeout(() => setShutterFlash(false), 160);
     const size = Math.min(video.videoWidth || 720, video.videoHeight || 720);
     const sx = ((video.videoWidth || size) - size) / 2;
     const sy = ((video.videoHeight || size) - size) / 2;
     const canvas = document.createElement("canvas");
-    canvas.width = 800;
-    canvas.height = 800;
+    canvas.width = 720;
+    canvas.height = 720;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     if (facingMode === "user") {
-      ctx.translate(800, 0);
+      ctx.translate(720, 0);
       ctx.scale(-1, 1);
     }
-    ctx.drawImage(video, sx, sy, size, size, 0, 0, 800, 800);
-    setLocketPhoto(canvas.toDataURL("image/jpeg", 0.8));
+    ctx.drawImage(video, sx, sy, size, size, 0, 0, 720, 720);
+    setLocketPhoto(canvas.toDataURL("image/jpeg", 0.72));
     stopCamera();
+  };
+
+  const loadMore = async (kind: "POST" | "LOCKET") => {
+    const cursor = kind === "POST" ? postCursor : locketCursor;
+    if (!cursor || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const res = await fetch(`/api/posts?kind=${kind}&cursor=${encodeURIComponent(cursor)}`);
+      if (!res.ok) return;
+      const json = await res.json();
+      if (Array.isArray(json.posts)) {
+        setPosts((prev) => {
+          const existingIds = new Set(prev.map((p) => p.id));
+          const fresh = (json.posts as SocialPost[]).filter((p) => !existingIds.has(p.id));
+          return [...prev, ...fresh];
+        });
+      }
+      if (kind === "POST") setPostCursor(json.nextCursor ?? null);
+      else setLocketCursor(json.nextCursor ?? null);
+    } finally {
+      setLoadingMore(false);
+    }
   };
 
   const handleUploadPostImages = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -329,19 +379,42 @@ export function PraiseHubClient({
     e.preventDefault();
     const text = (commentDrafts[postId] ?? "").trim();
     if (!text) return;
+    const optId = `opt-${Date.now()}`;
+    const optComment: SocialComment = {
+      id: optId,
+      authorId: currentUserId,
+      authorName: currentUserName,
+      authorRole: isTeacher ? "TEACHER" : "STUDENT",
+      content: text,
+      createdAt: new Date().toISOString(),
+    };
     setCommentDrafts((prev) => ({ ...prev, [postId]: "" }));
+    setOpenComments((prev) => ({ ...prev, [postId]: true }));
+    setPosts((prev) =>
+      prev.map((p) => (p.id === postId ? { ...p, comments: [...p.comments, optComment] } : p))
+    );
 
     const res = await fetch(`/api/posts/${postId}/comment`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ content: text }),
     });
-    const json = await res.json();
+    const json = await res.json().catch(() => ({}));
     if (res.ok && json.comment) {
       setPosts((prev) =>
-        prev.map((p) => (p.id === postId ? { ...p, comments: [...p.comments, json.comment] } : p))
+        prev.map((p) =>
+          p.id === postId
+            ? { ...p, comments: p.comments.map((c) => (c.id === optId ? json.comment : c)) }
+            : p
+        )
       );
-      setOpenComments((prev) => ({ ...prev, [postId]: true }));
+    } else {
+      setPosts((prev) =>
+        prev.map((p) =>
+          p.id === postId ? { ...p, comments: p.comments.filter((c) => c.id !== optId) } : p
+        )
+      );
+      showToast("Không gửi được bình luận.");
     }
   };
 
@@ -375,7 +448,11 @@ export function PraiseHubClient({
   };
 
   const feedPosts = posts.filter((p) => p.kind === "POST");
-  const locketPosts = posts.filter((p) => p.kind === "LOCKET");
+  const allLocketPosts = posts.filter((p) => p.kind === "LOCKET");
+  const locketPosts =
+    locketFilter === "MINE"
+      ? allLocketPosts.filter((p) => p.authorId === currentUserId)
+      : allLocketPosts;
 
   const renderReactionsAndComments = (post: SocialPost) => (
     <>
@@ -677,6 +754,17 @@ export function PraiseHubClient({
                 );
               })
             )}
+
+            {postCursor && (
+              <button
+                type="button"
+                disabled={loadingMore}
+                onClick={() => loadMore("POST")}
+                className="soft-card w-full py-3 text-xs font-bold text-pink-600 transition hover:bg-pink-50/50 disabled:opacity-50"
+              >
+                {loadingMore ? "Đang tải thêm..." : "Xem thêm bài viết cũ hơn"}
+              </button>
+            )}
           </div>
 
           {/* Right Column: Quick Peer Praise + Gold Praise Feed */}
@@ -743,6 +831,9 @@ export function PraiseHubClient({
             </div>
 
             <div className="relative aspect-square w-full overflow-hidden rounded-3xl border-2 border-pink-200/80 bg-slate-950">
+              {shutterFlash && (
+                <div className="pointer-events-none absolute inset-0 z-20 bg-white/90" />
+              )}
               {locketPhoto ? (
                 <img src={locketPhoto} alt="Ảnh Locket vừa chụp" className="size-full object-cover" />
               ) : cameraActive ? (
@@ -833,6 +924,30 @@ export function PraiseHubClient({
             )}
           </div>
 
+          {/* Locket Filter */}
+          <div className="flex items-center justify-between">
+            <div className="inline-flex rounded-xl bg-pink-50/80 p-1 ring-1 ring-pink-100">
+              <button
+                type="button"
+                onClick={() => setLocketFilter("ALL")}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  locketFilter === "ALL" ? "bg-white text-pink-600 shadow-2xs" : "text-slate-500"
+                }`}
+              >
+                Tất cả ({allLocketPosts.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setLocketFilter("MINE")}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  locketFilter === "MINE" ? "bg-white text-pink-600 shadow-2xs" : "text-slate-500"
+                }`}
+              >
+                Ảnh của tôi
+              </button>
+            </div>
+          </div>
+
           {/* Locket 12A6 Wall */}
           {locketPosts.length === 0 ? (
             <div className="soft-card p-10 text-center text-xs text-slate-400">
@@ -844,22 +959,23 @@ export function PraiseHubClient({
                 const canDelete = post.authorId === currentUserId || isTeacher;
                 return (
                   <article key={post.id} className="soft-card overflow-hidden p-3.5">
-                    <div className="relative aspect-square overflow-hidden rounded-2xl bg-slate-100">
+                    <div className="relative aspect-square overflow-hidden rounded-[22px] bg-slate-100">
                       <img
                         src={post.imageUrls[0]}
                         alt={post.content || "Locket 12A6"}
                         onClick={() => setLightboxUrl(post.imageUrls[0])}
-                        className="size-full cursor-pointer object-cover"
+                        className="size-full cursor-pointer object-cover transition duration-300 hover:scale-[1.02]"
                       />
-                      <div className="absolute inset-x-2 top-2 flex items-center justify-between">
-                        <span className="rounded-full bg-slate-900/65 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-xs">
-                          {post.authorName}
+                      <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-slate-950/55 to-transparent" />
+                      <div className="absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-2">
+                        <span className="truncate rounded-full bg-slate-900/60 px-2.5 py-1 text-[11px] font-bold text-white">
+                          {post.authorName} · {formatRelativeVi(post.createdAt)}
                         </span>
                         {canDelete && (
                           <button
                             type="button"
                             onClick={() => handleDeletePost(post.id)}
-                            className="rounded-full bg-slate-900/65 p-1.5 text-white hover:bg-rose-600"
+                            className="shrink-0 rounded-full bg-slate-900/60 p-1.5 text-white hover:bg-rose-600"
                             aria-label="Xóa Locket"
                           >
                             <Trash2 className="size-3.5" />
@@ -867,7 +983,7 @@ export function PraiseHubClient({
                         )}
                       </div>
                       {post.content && (
-                        <div className="absolute inset-x-2 bottom-2 rounded-xl bg-slate-900/65 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-xs">
+                        <div className="absolute inset-x-2.5 bottom-2.5 rounded-2xl bg-slate-900/70 px-3 py-1.5 text-xs font-medium text-white">
                           {post.content}
                         </div>
                       )}
@@ -878,6 +994,17 @@ export function PraiseHubClient({
                 );
               })}
             </div>
+          )}
+
+          {locketCursor && locketFilter === "ALL" && (
+            <button
+              type="button"
+              disabled={loadingMore}
+              onClick={() => loadMore("LOCKET")}
+              className="soft-card w-full py-3 text-xs font-bold text-pink-600 transition hover:bg-pink-50/50 disabled:opacity-50"
+            >
+              {loadingMore ? "Đang tải thêm..." : "Xem thêm ảnh Locket cũ hơn"}
+            </button>
           )}
         </div>
       )}

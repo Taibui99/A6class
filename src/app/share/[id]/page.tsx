@@ -1,9 +1,34 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MessageCircle, ArrowRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const post = await prisma.post.findUnique({
+    where: { id },
+    select: {
+      content: true,
+      author: { select: { fullName: true } },
+      class: { select: { name: true } },
+    },
+  });
+  if (!post) return { title: "Bài đăng không tồn tại — A6Class" };
+  const clean = post.content.startsWith("[[LOCKET]]")
+    ? post.content.slice("[[LOCKET]]".length)
+    : post.content;
+  return {
+    title: `Lớp ${post.class.name} · ${post.author.fullName}`,
+    description: clean.slice(0, 140) || `Xem bài đăng & khoảnh khắc từ Lớp ${post.class.name}`,
+  };
+}
 
 const REACTION_META = [
   { key: "LIKE", emoji: "👍", label: "Thích" },
