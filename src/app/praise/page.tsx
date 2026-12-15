@@ -24,7 +24,7 @@ export default async function PraisePage() {
         prisma.pointTransaction.findMany({
           where: { classId, amount: { gt: 0 }, targetUserId: { not: null }, approvalStatus: "APPROVED" },
           orderBy: { createdAt: "desc" },
-          take: 30,
+          take: 15,
           select: {
             id: true,
             amount: true,

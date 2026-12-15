@@ -252,7 +252,6 @@ export function PraiseHubClient({
     detectHardware();
   }, []);
 
-  const [welcomePhase, setWelcomePhase] = useState<"SPLASH" | "BLUR_OUT" | "DONE">("SPLASH");
   const [momentWelcomePhase, setMomentWelcomePhase] = useState<"SPLASH" | "FADE_OUT" | "DONE">("DONE");
   const momentTimersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
 
@@ -278,22 +277,6 @@ export function PraiseHubClient({
     const t2 = setTimeout(() => setMomentWelcomePhase("DONE"), 1280);
     momentTimersRef.current = [t1, t2];
   };
-
-  useEffect(() => {
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    ) {
-      setWelcomePhase("DONE");
-      return;
-    }
-    const t1 = setTimeout(() => setWelcomePhase("BLUR_OUT"), 960);
-    const t2 = setTimeout(() => setWelcomePhase("DONE"), 1280);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
-  }, []);
 
   const triggerHaptic = (ms = 12) => {
     try {
@@ -1004,41 +987,6 @@ export function PraiseHubClient({
 
   return (
     <div className="lotus-canvas min-h-dvh px-3 py-4 sm:px-6 sm:py-6">
-      {/* Lightweight 60fps Welcome Overlay (No blur, no heavy DOM contention) */}
-      {welcomePhase !== "DONE" && (
-        <div
-          onClick={() => setWelcomePhase("DONE")}
-          className={`fixed inset-0 z-[130] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#FFF8FB] px-6 text-center select-none ${
-            welcomePhase === "BLUR_OUT" ? "locket-splash-out pointer-events-none" : ""
-          }`}
-        >
-          {/* Staggered Tilted Word-Stack Splash (Pure GPU transform + opacity) */}
-          <div className="relative z-10 flex flex-col items-center gap-2.5 sm:gap-3">
-            <span
-              style={{ "--word-tilt": "-3deg", animationDelay: "30ms" } as React.CSSProperties}
-              className="locket-word-pop text-4xl font-black tracking-tight text-pink-500 sm:text-6xl"
-            >
-              VƯỜN HOA
-            </span>
-            <span
-              style={{ "--word-tilt": "2.5deg", animationDelay: "130ms" } as React.CSSProperties}
-              className="locket-word-pop text-4xl font-black tracking-tight text-rose-500 sm:text-6xl"
-            >
-              KHOẢNG KHẮC
-            </span>
-            <span
-              style={{ "--word-tilt": "-2deg", animationDelay: "230ms" } as React.CSSProperties}
-              className="locket-word-pop rounded-full bg-amber-100 px-6 py-1 text-3xl font-black tracking-wide text-amber-600 sm:text-5xl"
-            >
-              12A6
-            </span>
-          </div>
-          <p className="mt-8 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-            Chạm để vào ngay
-          </p>
-        </div>
-      )}
-
       {/* Diagonal Staggered Welcome Animation when entering Khoảng Khắc 12A6 */}
       {activeTab === "LOCKET" && momentWelcomePhase !== "DONE" && (
         <div
@@ -1073,8 +1021,7 @@ export function PraiseHubClient({
         </div>
       )}
 
-      {welcomePhase !== "SPLASH" && (
-      <div className="mx-auto max-w-5xl space-y-4">
+      <div className="locket-stage-unblur mx-auto max-w-5xl space-y-4">
         {/* Standalone Top Bar (Adapts cleanly when in dedicated Khoảng Khắc 12A6 mode) */}
         <div className="flex items-center justify-between gap-2">
           {activeTab === "LOCKET" ? (
@@ -2436,7 +2383,6 @@ export function PraiseHubClient({
         </div>
       )}
       </div>
-      )}
     </div>
   );
 }
