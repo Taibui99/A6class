@@ -113,19 +113,19 @@ export function AdminClient({
             if (!weekName.trim()) return;
             postAdmin({ action: "SET_WEEK", weekName: weekName.trim() });
           }}
-          className="flex flex-wrap items-center gap-2"
+          className="flex items-center gap-2"
         >
-          <span className="text-xs font-bold text-slate-600">Tuần học hiện tại:</span>
+          <span className="shrink-0 text-xs font-bold text-slate-600">Tuần hiện tại:</span>
           <input
             type="text"
             value={weekName}
             onChange={(e) => setWeekName(e.target.value)}
             placeholder="VD: Tuần 13"
-            className="w-36 rounded-xl border border-pink-200 px-3 py-1.5 text-xs font-bold outline-hidden focus:border-rose-400"
+            className="min-w-0 flex-1 rounded-xl border border-pink-200 px-3 py-1.5 text-xs font-bold outline-hidden focus:border-rose-400 sm:max-w-[160px]"
           />
           <button
             type="submit"
-            className="rounded-xl bg-gradient-to-r from-[#EC4899] to-[#F43F5E] px-3.5 py-1.5 text-xs font-extrabold text-white"
+            className="shrink-0 rounded-xl bg-gradient-to-r from-[#EC4899] to-[#F43F5E] px-3.5 py-1.5 text-xs font-extrabold text-white"
           >
             Lưu tuần
           </button>
@@ -151,31 +151,33 @@ export function AdminClient({
             <UserPlus className="size-4 text-rose-500" />
             Thêm học sinh mới vào lớp
           </h2>
-          <div className="mt-2.5 flex flex-wrap gap-2">
+          <div className="mt-2.5 flex flex-col gap-2 sm:flex-row">
             <input
               type="text"
               value={newStudentName}
               onChange={(e) => setNewStudentName(e.target.value)}
               placeholder="Họ và tên học sinh..."
-              className="min-w-[160px] flex-1 rounded-xl border border-pink-200 px-3 py-2 text-xs outline-hidden focus:border-rose-400"
+              className="min-w-0 flex-1 rounded-xl border border-pink-200 px-3 py-2 text-xs outline-hidden focus:border-rose-400"
             />
-            <select
-              value={newStudentTeamId}
-              onChange={(e) => setNewStudentTeamId(e.target.value)}
-              className="rounded-xl border border-pink-200 px-3 py-2 text-xs font-bold"
-            >
-              {teams.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-[#EC4899] to-[#F43F5E] px-3.5 py-2 text-xs font-extrabold text-white"
-            >
-              <Plus className="size-3.5" /> Thêm HS
-            </button>
+            <div className="flex gap-2">
+              <select
+                value={newStudentTeamId}
+                onChange={(e) => setNewStudentTeamId(e.target.value)}
+                className="flex-1 rounded-xl border border-pink-200 px-3 py-2 text-xs font-bold sm:flex-none"
+              >
+                {teams.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="submit"
+                className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-gradient-to-r from-[#EC4899] to-[#F43F5E] px-4 py-2 text-xs font-extrabold text-white"
+              >
+                <Plus className="size-3.5" /> Thêm HS
+              </button>
+            </div>
           </div>
         </form>
 

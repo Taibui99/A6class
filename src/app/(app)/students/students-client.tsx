@@ -311,7 +311,7 @@ export function StudentsClient({
           return (
             <div
               key={s.id}
-              className={`flex items-center justify-between gap-2 rounded-2xl border p-3 shadow-xs transition ${
+              className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border p-3 shadow-xs transition sm:flex-nowrap ${
                 isSelected
                   ? "border-rose-400 bg-rose-50/70"
                   : "border-pink-100 bg-white hover:border-pink-300"
@@ -332,7 +332,7 @@ export function StudentsClient({
                   </div>
                 )}
 
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-extrabold text-slate-800">{s.fullName}</p>
                   <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[10px]">
                     <span className="rounded-full bg-pink-50 px-2 py-0.5 font-bold text-rose-600">
@@ -351,7 +351,7 @@ export function StudentsClient({
                 </div>
               </button>
 
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-1.5 ml-auto">
                 <span
                   className={`rounded-xl px-2 py-1 text-xs font-black ${
                     s.points >= 0 ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-600"

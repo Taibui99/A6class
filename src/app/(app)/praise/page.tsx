@@ -53,7 +53,7 @@ export default async function PraisePage() {
           <div>
             <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-white/85 px-3 py-1 text-[11px] font-black text-rose-600">
               <Heart className="size-3.5 fill-rose-500" />
-              <span>BẢNG VINH DANH NHỮNG TẤM GƯƠNG TÍCH CỰC</span>
+              <span>BẢNG VINH DANH LỚP 12A6</span>
             </div>
             <h1 className="text-xl font-black text-[#173B82] sm:text-2xl">
               🌸 Vườn Hoa Việc Tốt &amp; Tuyên Dương

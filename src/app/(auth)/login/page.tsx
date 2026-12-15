@@ -114,7 +114,7 @@ export default function LoginPage() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Gõ tên hoặc tổ (ví dụ: Thảo, Tổ 1, GVCN)..."
+                placeholder="Tìm tên học sinh hoặc tổ..."
                 className="w-full rounded-2xl border border-pink-200 bg-[#FFFDF9] py-2.5 pl-10 pr-4 text-sm outline-hidden focus:border-rose-400"
               />
             </div>

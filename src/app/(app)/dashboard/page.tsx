@@ -217,7 +217,7 @@ export default async function DashboardPage() {
           </Link>
         </div>
 
-        <div className="flex items-center gap-3.5 overflow-x-auto pb-1">
+        <div className="flex items-center gap-3.5 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           {top6Weekly.map((st, idx) => (
             <Link
               key={st.id}
