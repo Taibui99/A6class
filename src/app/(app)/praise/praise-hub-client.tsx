@@ -10,6 +10,7 @@ import {
   RefreshCw,
   Send,
   Share2,
+  Smartphone,
   Sparkles,
   Trash2,
   X,
@@ -62,29 +63,69 @@ const REACTIONS: Array<{ type: ReactionKind; emoji: string; label: string }> = [
 
 const QUICK_ICONS = ["🌸", "🌟", "👏", "❤️", "🎉", "🏆", "💪", "📸"];
 
-async function compressImageFile(file: File, maxDim = 800): Promise<string> {
+function canvasToBlob(canvas: HTMLCanvasElement, mime: string, quality: number): Promise<Blob | null> {
+  return new Promise((resolve) => canvas.toBlob((b) => resolve(b), mime, quality));
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-        const w = Math.round(img.width * scale);
-        const h = Math.round(img.height * scale);
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return reject(new Error("Canvas error"));
-        ctx.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL("image/jpeg", 0.72));
-      };
-      img.onerror = reject;
-      img.src = String(reader.result);
-    };
+    reader.onload = () => resolve(String(reader.result));
     reader.onerror = reject;
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(blob);
   });
+}
+
+/**
+ * Encodes a canvas cleanly with WebP (fallback JPEG), preserving crisp 1440px detail
+ * while keeping payload lightweight and stripping all EXIF/GPS metadata.
+ */
+async function encodeCanvasSharp(canvas: HTMLCanvasElement): Promise<string> {
+  const tryMime = async (mime: string, qualities: number[]) => {
+    for (const q of qualities) {
+      const blob = await canvasToBlob(canvas, mime, q);
+      if (!blob) return null;
+      if (mime === "image/webp" && blob.type !== "image/webp") return null;
+      if (blob.size <= 380_000 || q === qualities[qualities.length - 1]) {
+        return blobToDataUrl(blob);
+      }
+    }
+    return null;
+  };
+
+  const webp = await tryMime("image/webp", [0.85, 0.78, 0.7]);
+  if (webp) return webp;
+
+  const jpeg = await tryMime("image/jpeg", [0.86, 0.78, 0.7]);
+  if (jpeg) return jpeg;
+
+  return canvas.toDataURL("image/jpeg", 0.82);
+}
+
+async function compressImageFile(file: File, maxDim = 1440): Promise<string> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = objectUrl;
+    });
+    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+    const w = Math.max(1, Math.round(img.width * scale));
+    const h = Math.max(1, Math.round(img.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas error");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, 0, 0, w, h);
+    return await encodeCanvasSharp(canvas);
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
 }
 
 function formatRelativeVi(iso: string): string {
@@ -143,6 +184,17 @@ export function PraiseHubClient({
   const [locketPhoto, setLocketPhoto] = useState<string | null>(null);
   const [locketCaption, setLocketCaption] = useState("");
   const [postingLocket, setPostingLocket] = useState(false);
+  const [isMobileDevice, setIsMobileDevice] = useState(false);
+
+  useEffect(() => {
+    const detectMobile = () => {
+      const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
+      const touch = navigator.maxTouchPoints > 0;
+      const mobileUa = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent);
+      setIsMobileDevice((coarse && touch) || mobileUa);
+    };
+    detectMobile();
+  }, []);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -160,27 +212,52 @@ export function PraiseHubClient({
   const startCamera = async (mode: "user" | "environment" = facingMode) => {
     stopCamera();
     setCameraError("");
+    if (!isMobileDevice) {
+      setCameraError("Chức năng chụp ảnh chỉ hỗ trợ trên thiết bị di động.");
+      return;
+    }
     if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
       setCameraError("Trình duyệt chưa hỗ trợ mở camera trực tiếp. Bạn có thể chọn ảnh từ máy.");
       return;
     }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: mode, width: { ideal: 1080 }, height: { ideal: 1080 } },
-        audio: false,
-      });
-      streamRef.current = stream;
-      setCameraActive(true);
-      setLocketPhoto(null);
-      setTimeout(() => {
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          void videoRef.current.play();
-        }
-      }, 60);
-    } catch {
-      setCameraError("Không truy cập được camera (hãy cấp quyền hoặc chọn ảnh từ máy).");
+
+    const tiers: MediaTrackConstraints[] = [
+      { facingMode: { ideal: mode }, width: { ideal: 2560 }, height: { ideal: 2560 } },
+      { facingMode: { ideal: mode }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+      { facingMode: mode },
+    ];
+
+    let stream: MediaStream | null = null;
+    for (const videoConstraint of tiers) {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: videoConstraint,
+          audio: false,
+        });
+        break;
+      } catch {
+        // try next fallback tier
+      }
     }
+
+    if (!stream) {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      } catch {
+        setCameraError("Không truy cập được camera (hãy cấp quyền hoặc chọn ảnh từ máy).");
+        return;
+      }
+    }
+
+    streamRef.current = stream;
+    setCameraActive(true);
+    setLocketPhoto(null);
+    setTimeout(() => {
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        void videoRef.current.play();
+      }
+    }, 60);
   };
 
   useEffect(() => {
@@ -198,26 +275,67 @@ export function PraiseHubClient({
     return () => window.removeEventListener("keydown", onKey);
   }, [lightboxUrl]);
 
-  const snapLocketPhoto = () => {
+  const snapLocketPhoto = async () => {
     const video = videoRef.current;
+    const stream = streamRef.current;
     if (!video) return;
+
     setShutterFlash(true);
     setTimeout(() => setShutterFlash(false), 160);
-    const size = Math.min(video.videoWidth || 720, video.videoHeight || 720);
-    const sx = ((video.videoWidth || size) - size) / 2;
-    const sy = ((video.videoHeight || size) - size) / 2;
-    const canvas = document.createElement("canvas");
-    canvas.width = 720;
-    canvas.height = 720;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    if (facingMode === "user") {
-      ctx.translate(720, 0);
-      ctx.scale(-1, 1);
+
+    // Prefer hardware sensor capture via ImageCapture API when available
+    let source: CanvasImageSource = video;
+    let srcW = video.videoWidth || 1080;
+    let srcH = video.videoHeight || 1080;
+    let bitmapToClose: ImageBitmap | null = null;
+
+    try {
+      const track = stream?.getVideoTracks()[0];
+      const ImageCaptureCtor = (
+        window as unknown as {
+          ImageCapture?: new (t: MediaStreamTrack) => {
+            takePhoto: () => Promise<Blob>;
+          };
+        }
+      ).ImageCapture;
+      if (track && ImageCaptureCtor && typeof createImageBitmap === "function") {
+        const ic = new ImageCaptureCtor(track);
+        const photoBlob = await ic.takePhoto();
+        bitmapToClose = await createImageBitmap(photoBlob);
+        source = bitmapToClose;
+        srcW = bitmapToClose.width;
+        srcH = bitmapToClose.height;
+      }
+    } catch {
+      // Fallback gracefully to high-res video frame
     }
-    ctx.drawImage(video, sx, sy, size, size, 0, 0, 720, 720);
-    setLocketPhoto(canvas.toDataURL("image/jpeg", 0.72));
-    stopCamera();
+
+    try {
+      const cropSize = Math.min(srcW, srcH);
+      const sx = (srcW - cropSize) / 2;
+      const sy = (srcH - cropSize) / 2;
+      const outSize = Math.min(1440, cropSize);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = outSize;
+      canvas.height = outSize;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      if (facingMode === "user") {
+        ctx.translate(outSize, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(source, sx, sy, cropSize, cropSize, 0, 0, outSize, outSize);
+
+      const encoded = await encodeCanvasSharp(canvas);
+      setLocketPhoto(encoded);
+      stopCamera();
+    } finally {
+      bitmapToClose?.close();
+    }
   };
 
   const loadMore = async (kind: "POST" | "LOCKET") => {
@@ -253,7 +371,7 @@ export function PraiseHubClient({
   const handleUploadLocketFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const img = await compressImageFile(file, 900);
+    const img = await compressImageFile(file, 1440);
     stopCamera();
     setLocketPhoto(img);
     e.target.value = "";
@@ -706,7 +824,7 @@ export function PraiseHubClient({
                 const authorIsTeacher = post.authorRole === "TEACHER" || post.authorRole === "ADMIN";
                 const canDelete = post.authorId === currentUserId || isTeacher;
                 return (
-                  <article key={post.id} className="soft-card p-5">
+                  <article key={post.id} className="soft-card cv-auto p-5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-3">
                         <div className="flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 to-rose-400 text-xs font-bold text-white">
@@ -766,6 +884,8 @@ export function PraiseHubClient({
                             key={idx}
                             src={url}
                             alt=""
+                            loading="lazy"
+                            decoding="async"
                             onClick={() => setLightboxUrl(url)}
                             className="max-h-80 w-full cursor-pointer rounded-2xl border border-pink-100 object-cover transition hover:brightness-95"
                           />
@@ -828,11 +948,29 @@ export function PraiseHubClient({
         </div>
       )}
 
-      {/* TAB 2: LOCKET 12A6 */}
+      {/* TAB 2: KHOẢNG KHẮC 12A6 */}
       {activeTab === "LOCKET" && (
         <div className="space-y-5">
-          {/* Locket Camera Studio */}
-          <div className="soft-card mx-auto max-w-md p-5">
+          {/* Desktop View-Only Notice vs Mobile Camera Studio */}
+          {!isMobileDevice ? (
+            <div className="soft-card mx-auto flex max-w-xl items-center gap-3.5 p-4 sm:p-5">
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-100 via-rose-100 to-sky-100 text-pink-600">
+                <Smartphone className="size-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-sm font-bold text-slate-900">Khoảng Khắc 12A6</h2>
+                  <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-700">
+                    Chụp ảnh chỉ hỗ trợ trên điện thoại
+                  </span>
+                </div>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Trên máy tính bạn có thể xem, thả cảm xúc, bình luận và chia sẻ ảnh cùng lớp. Hãy mở A6Class trên điện thoại để chụp ảnh chất lượng gốc!
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="soft-card mx-auto max-w-md p-5">
             <div className="mb-3 flex items-center justify-between">
               <div>
                 <h2 className="text-sm font-bold text-slate-900">Chụp Khoảng Khắc 12A6</h2>
@@ -947,6 +1085,7 @@ export function PraiseHubClient({
               </form>
             )}
           </div>
+          )}
 
           {/* Locket Filter */}
           <div className="flex items-center justify-between">
@@ -982,11 +1121,13 @@ export function PraiseHubClient({
               {locketPosts.map((post) => {
                 const canDelete = post.authorId === currentUserId || isTeacher;
                 return (
-                  <article key={post.id} className="soft-card overflow-hidden p-3.5">
+                  <article key={post.id} className="soft-card cv-auto overflow-hidden p-3.5">
                     <div className="relative aspect-square overflow-hidden rounded-[22px] bg-slate-100">
                       <img
                         src={post.imageUrls[0]}
                         alt={post.content || "Khoảng Khắc 12A6"}
+                        loading="lazy"
+                        decoding="async"
                         onClick={() => setLightboxUrl(post.imageUrls[0])}
                         className="size-full cursor-pointer object-cover transition duration-300 hover:scale-[1.02]"
                       />

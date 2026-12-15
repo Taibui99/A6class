@@ -1585,6 +1585,12 @@ select {
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
 }
 
+/* Skip layout & paint for off-screen cards on low-end phones */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .anim-tab,
   .anim-sheet,
