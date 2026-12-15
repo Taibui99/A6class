@@ -252,6 +252,24 @@ export function PraiseHubClient({
     detectHardware();
   }, []);
 
+  const [welcomePhase, setWelcomePhase] = useState<"SPLASH" | "BLUR_OUT" | "DONE">("SPLASH");
+
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setWelcomePhase("DONE");
+      return;
+    }
+    const t1 = setTimeout(() => setWelcomePhase("BLUR_OUT"), 860);
+    const t2 = setTimeout(() => setWelcomePhase("DONE"), 1200);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, []);
+
   const triggerHaptic = (ms = 12) => {
     try {
       if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
@@ -949,7 +967,75 @@ export function PraiseHubClient({
 
   return (
     <div className="lotus-canvas min-h-dvh px-3 py-4 sm:px-6 sm:py-6">
-      <div className="anim-tab mx-auto max-w-5xl space-y-4">
+      {/* Locket.com-inspired Multi-Phase Welcome Handoff */}
+      {welcomePhase !== "DONE" && (
+        <div
+          onClick={() => setWelcomePhase("DONE")}
+          className={`fixed inset-0 z-[130] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-pink-100/90 via-[#FFFDF9] to-sky-50/95 px-6 text-center select-none ${
+            welcomePhase === "BLUR_OUT" ? "locket-splash-out pointer-events-none" : ""
+          }`}
+        >
+          {/* Top Atmospheric Glow (Locket.com style) */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[52svh] bg-gradient-to-b from-pink-300/30 via-amber-200/15 to-transparent" />
+
+          {/* Floating Die-Cut Stickers */}
+          <span
+            style={{ "--sticker-tilt": "-12deg", animationDelay: "160ms" } as React.CSSProperties}
+            className="locket-sticker-pop pointer-events-none absolute left-[12%] top-[22%] text-4xl sm:left-[24%] sm:text-5xl"
+          >
+            🌸
+          </span>
+          <span
+            style={{ "--sticker-tilt": "14deg", animationDelay: "250ms" } as React.CSSProperties}
+            className="locket-sticker-pop pointer-events-none absolute right-[12%] top-[25%] text-4xl sm:right-[24%] sm:text-5xl"
+          >
+            📸
+          </span>
+          <span
+            style={{ "--sticker-tilt": "10deg", animationDelay: "330ms" } as React.CSSProperties}
+            className="locket-sticker-pop pointer-events-none absolute bottom-[24%] left-[16%] text-3xl sm:left-[26%] sm:text-4xl"
+          >
+            💖
+          </span>
+          <span
+            style={{ "--sticker-tilt": "-8deg", animationDelay: "390ms" } as React.CSSProperties}
+            className="locket-sticker-pop pointer-events-none absolute bottom-[22%] right-[16%] text-3xl sm:right-[26%] sm:text-4xl"
+          >
+            ✨
+          </span>
+
+          {/* Staggered Tilted Word-Stack Splash */}
+          <div className="relative z-10 flex flex-col items-center gap-2 sm:gap-3">
+            <span
+              style={{ "--word-tilt": "-3deg", animationDelay: "40ms" } as React.CSSProperties}
+              className="locket-word-pop text-4xl font-black tracking-tight text-pink-500 drop-shadow-xs sm:text-6xl"
+            >
+              VƯỜN HOA
+            </span>
+            <span
+              style={{ "--word-tilt": "2.5deg", animationDelay: "140ms" } as React.CSSProperties}
+              className="locket-word-pop bg-gradient-to-r from-rose-500 via-pink-500 to-sky-500 bg-clip-text text-4xl font-black tracking-tight text-transparent drop-shadow-xs sm:text-6xl"
+            >
+              KHOẢNG KHẮC
+            </span>
+            <span
+              style={{ "--word-tilt": "-2deg", animationDelay: "240ms" } as React.CSSProperties}
+              className="locket-word-pop rounded-full bg-amber-400/20 px-6 py-1 text-3xl font-black tracking-wide text-amber-600 ring-2 ring-amber-300/60 sm:text-5xl"
+            >
+              12A6
+            </span>
+          </div>
+          <p className="mt-8 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+            Chạm để vào ngay
+          </p>
+        </div>
+      )}
+
+      <div
+        className={`mx-auto max-w-5xl space-y-4 ${
+          welcomePhase === "BLUR_OUT" || welcomePhase === "DONE" ? "locket-stage-unblur" : "opacity-0"
+        }`}
+      >
         {/* Standalone Top Bar (Adapts cleanly when in dedicated Khoảng Khắc 12A6 mode) */}
         <div className="flex items-center justify-between gap-2">
           {activeTab === "LOCKET" ? (

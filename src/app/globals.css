@@ -1619,6 +1619,22 @@ select {
   0% { transform: translate(-50%, -18px) scale(0.95); opacity: 0; }
   100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
 }
+@keyframes locketWordPop {
+  0% { opacity: 0; transform: translateX(-6%) scale(0.42) rotate(-10deg); }
+  100% { opacity: 1; transform: translateX(0) scale(1) rotate(var(--word-tilt, -2.5deg)); }
+}
+@keyframes locketStickerPop {
+  0% { opacity: 0; transform: scale(0.2) rotate(-14deg); }
+  100% { opacity: 1; transform: scale(1) rotate(var(--sticker-tilt, 8deg)); }
+}
+@keyframes locketSplashBlurOut {
+  0% { opacity: 1; transform: scale(1); filter: blur(0px); }
+  100% { opacity: 0; transform: scale(1.045); filter: blur(8px); }
+}
+@keyframes locketStageUnblur {
+  0% { opacity: 0.35; transform: scale(0.985); filter: blur(5px); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0px); }
+}
 
 .locket-press {
   transition: transform 120ms cubic-bezier(.2, .8, .2, 1), opacity 120ms ease;
@@ -1642,6 +1658,19 @@ select {
 .locket-toast-down {
   animation: locketToastDown 240ms cubic-bezier(.16, 1, .3, 1) both;
 }
+.locket-word-pop {
+  animation: locketWordPop 420ms cubic-bezier(.22, 1.28, .36, 1) both;
+}
+.locket-sticker-pop {
+  animation: locketStickerPop 440ms cubic-bezier(.22, 1.28, .36, 1) both;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.06)) drop-shadow(0 24px 20px rgba(236, 72, 153, 0.08));
+}
+.locket-splash-out {
+  animation: locketSplashBlurOut 340ms cubic-bezier(.4, 0, .2, 1) forwards;
+}
+.locket-stage-unblur {
+  animation: locketStageUnblur 380ms cubic-bezier(.16, 1, .3, 1) both;
+}
 .locket-shimmer {
   background: linear-gradient(90deg, #fce7f3 25%, #fff1f2 50%, #fce7f3 75%);
   background-size: 200% 100%;
@@ -1658,6 +1687,10 @@ select {
   .locket-emoji-burst,
   .locket-send-fly,
   .locket-toast-down,
+  .locket-word-pop,
+  .locket-sticker-pop,
+  .locket-splash-out,
+  .locket-stage-unblur,
   .locket-shimmer {
     animation: none !important;
   }
