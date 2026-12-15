@@ -185,17 +185,17 @@ export function GameDutiesClient({
 
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-black text-[#173B82]">
-            <Gamepad2 className="size-6 text-rose-500" />
-            <span>Phân Công Tổ Chức Trò Chơi Hàng Tuần</span>
-          </h1>
-          <p className="text-xs text-slate-500">Lịch phân công các tổ/nhóm chuẩn bị trò chơi sinh hoạt lớp</p>
+          <h2 className="flex items-center gap-2 text-lg font-bold text-zinc-900">
+            <Gamepad2 className="size-5 text-rose-500" />
+            <span>Phân công tổ chức trò chơi hàng tuần</span>
+          </h2>
+          <p className="text-xs text-zinc-500">Lịch phân công các tổ/nhóm chuẩn bị trò chơi sinh hoạt lớp</p>
         </div>
 
         {isTeacher && (
           <button
             onClick={() => setModalOpen(true)}
-            className="inline-flex items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#EC4899] to-[#F43F5E] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-rose-500 px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-rose-600"
           >
             <Plus className="size-4" />
             <span>Phân công tuần mới</span>
@@ -204,10 +204,10 @@ export function GameDutiesClient({
       </div>
 
       {duties.length === 0 ? (
-        <div className="rounded-3xl border border-pink-100 bg-white p-10 text-center shadow-xs">
-          <Gamepad2 className="mx-auto mb-2 size-10 text-pink-300" />
-          <div className="text-sm font-extrabold text-slate-700">Chưa có lịch phân công trò chơi nào</div>
-          <p className="mt-1 text-xs text-slate-400">
+        <div className="rounded-2xl border border-zinc-200/75 bg-white p-10 text-center shadow-[0_2px_10px_rgba(24,24,27,0.03)]">
+          <Gamepad2 className="mx-auto mb-2 size-9 text-rose-300" />
+          <div className="text-sm font-semibold text-zinc-700">Chưa có lịch phân công trò chơi nào</div>
+          <p className="mt-1 text-xs text-zinc-400">
             {isTeacher ? 'Bấm "Phân công tuần mới" để giao nhiệm vụ cho Tổ hoặc nhóm học sinh.' : "GVCN chưa tạo lịch phân công."}
           </p>
         </div>

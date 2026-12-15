@@ -5,42 +5,37 @@
    teal→xanh, nút teal chữ trắng, nền sáng xanh xám. Giữ nguyên TÊN biến để
    100+ chỗ dùng token tự đổi theo — không sửa từng file. */
 :root {
-  --primary: #ec4899;
-  --primary-hover: #db2777;
-  --primary-light: rgba(236, 72, 153, 0.12);
-  --primary-muted: rgba(14, 116, 144, 0.25);
-  /* Trắng viết trên nút teal — dùng cho text-primary-foreground. */
+  --primary: #e11d48;
+  --primary-hover: #be123c;
+  --primary-light: rgba(225, 29, 72, 0.08);
+  --primary-muted: rgba(225, 29, 72, 0.18);
   --primary-ink: #FFFFFF;
-  /* Xanh nhạt cho badge thứ cấp. */
-  --secondary: #e0f0fd;
-  --secondary-light: rgba(37, 99, 235, 0.12);
-  /* Xanh dương: nền nhấn (link, icon section, chip điểm). */
-  --accent: #2563eb;
-  --accent-light: rgba(37, 99, 235, 0.12);
-  --accent-ink: #1d4ed8;
-  --neon-pink: #DB2777;
-  --neon-pink-light: rgba(219, 39, 119, 0.12);
-  /* Bản neon gốc, chỉ dùng cho quầng sáng / panel nền tối (đồng hồ LED). */
+  --secondary: #fff1f2;
+  --secondary-light: rgba(244, 63, 94, 0.08);
+  --accent: #f43f5e;
+  --accent-light: rgba(244, 63, 94, 0.1);
+  --accent-ink: #be123c;
+  --neon-pink: #e11d48;
+  --neon-pink-light: rgba(225, 29, 72, 0.1);
   --neon: #00F2FE;
-  --gold: #FFC531;
-  --gold-deep: #F5A800;
-  --success: #157A42;
-  --success-light: rgba(21, 122, 66, 0.12);
-  --warning: #B54708;
-  --warning-light: rgba(181, 71, 8, 0.1);
-  --danger: #D92D20;
-  --danger-light: rgba(217, 45, 32, 0.08);
-  --bg: #F8F9FB;
+  --gold: #f59e0b;
+  --gold-deep: #d97706;
+  --success: #059669;
+  --success-light: rgba(5, 150, 105, 0.1);
+  --warning: #d97706;
+  --warning-light: rgba(217, 119, 6, 0.1);
+  --danger: #dc2626;
+  --danger-light: rgba(220, 38, 38, 0.08);
+  --bg: #FBF9FA;
   --surface: #FFFFFF;
-  --surface-hover: #F1F5F9;
-  --surface-elevated: #F8FAFC;
-  --border: #E2E8F0;
-  --border-strong: #1E293B;
-  /* Tương phản trên nền sáng: navy ≈ 14:1, phụ ≈ 7:1, mờ ≈ 4.6:1. */
-  --text: #0f2440;
-  --text-secondary: #3d5470;
-  --text-muted: #64748b;
-  --focus-ring: rgba(14, 116, 144, 0.4);
+  --surface-hover: #F5F2F4;
+  --surface-elevated: #FFF8FA;
+  --border: #ECE7EA;
+  --border-strong: #18181B;
+  --text: #18181B;
+  --text-secondary: #52525B;
+  --text-muted: #71717A;
+  --focus-ring: rgba(225, 29, 72, 0.25);
   /* Bóng pop: mềm trung tính cho card thường. Card sticker dùng bóng lệch cứng
      (class .pop-card), không dùng shadow token. */
   --shadow-sm: 0 1px 2px rgba(20, 30, 50, 0.08);

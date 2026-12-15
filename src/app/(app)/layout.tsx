@@ -21,35 +21,41 @@ export default async function AppLayout({
   const isTeacher = isStaff(user.role);
 
   return (
-    <div className="min-h-dvh bg-[#F8F9FB] text-slate-900 antialiased md:grid md:grid-cols-[248px_minmax(0,1fr)]">
-      {/* Sidebar sạch hiện đại với điểm nhấn hồng */}
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-5 overflow-y-auto border-r border-slate-200/75 bg-white p-4 md:flex">
-        <div className="flex items-center gap-2.5 px-1.5 pt-1">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-rose-500 text-base text-white shadow-xs">
+    <div className="min-h-dvh bg-[#FBF9FA] text-zinc-900 antialiased md:grid md:grid-cols-[248px_minmax(0,1fr)]">
+      {/* Desktop Sidebar — Clean Silk White with Soft Rose Accent */}
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-zinc-200/70 bg-white px-4 py-5 md:flex">
+        <Link href="/dashboard" className="flex items-center gap-3 px-2 group">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-lg ring-1 ring-rose-200/70 transition-transform group-hover:scale-105">
             🌸
           </span>
-          <Link href="/dashboard" className="text-lg font-extrabold tracking-tight text-slate-900">
-            A6<span className="text-rose-500">CLASS</span>
-          </Link>
-        </div>
+          <div className="min-w-0">
+            <span className="block text-[17px] font-extrabold tracking-tight text-zinc-900">
+              A6<span className="text-rose-500">Class</span>
+            </span>
+            <span className="block text-[11px] font-medium text-zinc-400">Lớp 12A6 · Hạnh phúc</span>
+          </div>
+        </Link>
 
         <SidebarNav isTeacher={isTeacher} />
 
-        <div className="mt-auto overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-50/70">
+        <div className="mt-auto overflow-hidden rounded-2xl border border-zinc-200/70 bg-[#FBF9FA]">
           <UserMenu user={user} variant="desktop" />
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        {/* Top bar tối giản kiểu iOS */}
-        <header className="sticky top-0 z-40 flex h-12 items-center justify-between gap-3 border-b border-slate-200/75 bg-white/90 px-4 backdrop-blur-xl md:hidden">
-          <Link href="/dashboard" className="flex items-center gap-2 active:opacity-70">
-            <span className="flex size-6 items-center justify-center rounded-lg bg-rose-500 text-[11px] text-white">
+        {/* Mobile App Header — Floating Native Feel */}
+        <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-zinc-200/60 bg-[#FBF9FA]/85 px-4 backdrop-blur-xl md:hidden">
+          <Link href="/dashboard" className="flex items-center gap-2.5 active:opacity-70">
+            <span className="flex size-8 items-center justify-center rounded-xl bg-rose-50 text-sm ring-1 ring-rose-200/70">
               🌸
             </span>
-            <span className="text-[15px] font-bold tracking-tight text-slate-900">
-              12A6
-            </span>
+            <div className="leading-tight">
+              <span className="block text-[15px] font-bold tracking-tight text-zinc-900">
+                A6<span className="text-rose-500">Class</span>
+              </span>
+              <span className="block text-[10px] font-medium text-zinc-400">Lớp 12A6</span>
+            </div>
           </Link>
           <div className="flex shrink-0 items-center gap-2">
             <UserMenu user={user} variant="mobile" />
@@ -57,14 +63,14 @@ export default async function AppLayout({
         </header>
 
         {/* Main content */}
-        <main className="flex-1 pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-8">
-          <div className="mx-auto w-full max-w-6xl px-3.5 py-3.5 sm:px-6 sm:py-5 lg:px-8">
+        <main className="flex-1 pb-[calc(88px+env(safe-area-inset-bottom))] md:pb-10">
+          <div className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6 sm:py-7 lg:px-8">
             {user.mustChangePassword && <FirstLoginBanner isTeacher={isTeacher} />}
             <AnimatedPage>{children}</AnimatedPage>
           </div>
         </main>
 
-        {/* Bottom navigation bar dạng viên thuốc kính nổi cho điện thoại */}
+        {/* Mobile Floating Dock */}
         <BottomNav />
       </div>
     </div>

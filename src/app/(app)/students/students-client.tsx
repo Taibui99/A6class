@@ -285,15 +285,15 @@ export function StudentsClient({
           )}
         </div>
 
-        {/* Apple-style Segmented Control */}
-        <div className="grid grid-cols-5 gap-1 rounded-xl bg-slate-200/70 p-1">
+        {/* Soft Segmented Control (Desktop) & Scrollable Pills (Mobile) */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 md:grid md:grid-cols-5 md:rounded-xl md:bg-zinc-100/90 md:p-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           <button
             type="button"
             onClick={() => setSelectedTeam("ALL")}
-            className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+            className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition md:rounded-lg md:px-2 ${
               selectedTeam === "ALL"
-                ? "bg-white text-slate-900 shadow-2xs"
-                : "text-slate-500 hover:text-slate-800"
+                ? "bg-rose-500 text-white shadow-2xs md:bg-white md:text-zinc-900"
+                : "border border-zinc-200/80 bg-white text-zinc-600 hover:text-zinc-900 md:border-0 md:bg-transparent md:text-zinc-500"
             }`}
           >
             Tất cả
@@ -303,10 +303,10 @@ export function StudentsClient({
               key={t.id}
               type="button"
               onClick={() => setSelectedTeam(t.id)}
-              className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition md:rounded-lg md:px-2 ${
                 selectedTeam === t.id
-                  ? "bg-white text-slate-900 shadow-2xs"
-                  : "text-slate-500 hover:text-slate-800"
+                  ? "bg-rose-500 text-white shadow-2xs md:bg-white md:text-zinc-900"
+                  : "border border-zinc-200/80 bg-white text-zinc-600 hover:text-zinc-900 md:border-0 md:bg-transparent md:text-zinc-500"
               }`}
             >
               {t.name}
@@ -315,13 +315,13 @@ export function StudentsClient({
         </div>
       </div>
 
-      {/* Student List — clean 2-row cards so full names are always readable */}
+      {/* Student Directory — Clean Inset Grouped List (Mobile App) & Sleek Directory Rows (Desktop) */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200/75 bg-white px-4 py-10 text-center text-sm text-slate-400">
+        <div className="rounded-2xl border border-zinc-200/75 bg-white px-4 py-12 text-center text-sm text-zinc-400">
           Không tìm thấy học sinh phù hợp.
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="divide-y divide-zinc-100 overflow-hidden rounded-2xl border border-zinc-200/75 bg-white shadow-[0_2px_10px_rgba(24,24,27,0.03)]">
           {filtered.map((s) => {
             const allowRecord = canRecordTarget(s);
             const isSelected = selectedIds.includes(s.id);
@@ -330,81 +330,79 @@ export function StudentsClient({
             return (
               <div
                 key={s.id}
-                className={`flex flex-col justify-between gap-2.5 rounded-2xl border p-3.5 transition ${
-                  isSelected
-                    ? "border-rose-400 bg-rose-50/60 shadow-xs"
-                    : "border-slate-200/75 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-slate-300"
+                className={`flex items-center justify-between gap-3 px-4 py-3 transition ${
+                  isSelected ? "bg-rose-50/70" : "hover:bg-zinc-50/70"
                 }`}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => (batchMode && allowRecord ? toggleSelect(s.id) : setDetailStudent(s))}
-                    className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
-                  >
-                    {batchMode && allowRecord ? (
-                      <span className="shrink-0 text-rose-500">
-                        {isSelected ? <CheckSquare className="size-5" /> : <Square className="size-5 text-slate-300" />}
-                      </span>
-                    ) : (
-                      <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-rose-50 text-xs font-bold text-rose-600">
-                        {s.fullName.trim().split(" ").pop()?.charAt(0) ?? "A"}
-                      </div>
-                    )}
-
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14px] font-semibold text-slate-900">{s.fullName}</p>
-                      <p className="mt-0.5 truncate text-[11px] text-slate-500">
-                        <span className="font-medium text-slate-600">{s.teamName}</span>
-                        {" · "}
-                        <span className={isOfficer ? "font-semibold text-amber-700" : ""}>
-                          {POSITION_LABEL[s.position] ?? s.position}
-                        </span>
-                      </p>
+                <button
+                  type="button"
+                  onClick={() => (batchMode && allowRecord ? toggleSelect(s.id) : setDetailStudent(s))}
+                  className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                >
+                  {batchMode && allowRecord ? (
+                    <span className="shrink-0 text-rose-500">
+                      {isSelected ? <CheckSquare className="size-5" /> : <Square className="size-5 text-zinc-300" />}
+                    </span>
+                  ) : (
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-rose-50 text-xs font-bold text-rose-600 ring-1 ring-rose-100">
+                      {s.fullName.trim().split(" ").pop()?.charAt(0) ?? "A"}
                     </div>
-                  </button>
+                  )}
 
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[14px] font-semibold text-zinc-900">{s.fullName}</p>
+                    <p className="mt-0.5 truncate text-[11px] text-zinc-500">
+                      <span className="font-medium text-zinc-600">{s.teamName}</span>
+                      {" · "}
+                      <span className={isOfficer ? "font-semibold text-amber-700" : ""}>
+                        {POSITION_LABEL[s.position] ?? s.position}
+                      </span>
+                    </p>
+                  </div>
+                </button>
+
+                <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                   <span
-                    className={`shrink-0 rounded-lg px-2 py-0.5 text-xs font-bold tabular-nums ${
+                    className={`rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
                       s.points > 0
                         ? "bg-emerald-50 text-emerald-700"
                         : s.points < 0
                           ? "bg-rose-50 text-rose-600"
-                          : "bg-slate-100 text-slate-600"
+                          : "bg-zinc-100 text-zinc-600"
                     }`}
                   >
                     {s.points > 0 ? `+${s.points}` : s.points}đ
                   </span>
-                </div>
 
-                {allowRecord && !batchMode && (
-                  <div className="flex items-center justify-end gap-1.5 border-t border-slate-100 pt-2">
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => quickOneTap(s, 1, "Tích cực phát biểu / Tác phong tốt")}
-                      title="Cộng nhanh +1đ"
-                      className="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50/80 px-2.5 py-1 text-[11px] font-bold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-40"
-                    >
-                      <Zap className="mr-0.5 size-3" />
-                      +1đ
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setRecordTargets([s]);
-                        setKind("POSITIVE");
-                        setReason("");
-                        setAmount("2");
-                      }}
-                      title="Ghi nhận điểm chi tiết"
-                      className="inline-flex items-center gap-1 rounded-lg bg-rose-500 px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-rose-600"
-                    >
-                      <PlusCircle className="size-3.5" />
-                      Chấm điểm
-                    </button>
-                  </div>
-                )}
+                  {allowRecord && !batchMode && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => quickOneTap(s, 1, "Tích cực phát biểu / Tác phong tốt")}
+                        title="Cộng nhanh +1đ"
+                        className="inline-flex items-center rounded-xl border border-emerald-200/80 bg-emerald-50/80 px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 transition hover:bg-emerald-100 active:scale-95 disabled:opacity-40"
+                      >
+                        <Zap className="mr-0.5 size-3" />
+                        +1
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRecordTargets([s]);
+                          setKind("POSITIVE");
+                          setReason("");
+                          setAmount("2");
+                        }}
+                        title="Ghi nhận điểm chi tiết"
+                        className="hidden items-center gap-1 rounded-xl bg-rose-500 px-3 py-1.5 text-[11px] font-semibold text-white shadow-2xs transition hover:bg-rose-600 active:scale-95 sm:inline-flex"
+                      >
+                        <PlusCircle className="size-3.5" />
+                        Chấm điểm
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
             );
           })}
@@ -416,16 +414,17 @@ export function StudentsClient({
         typeof document !== "undefined" &&
         createPortal(
           <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/55 p-4"
+            className="fixed inset-0 z-[100] flex items-end justify-center bg-zinc-950/45 backdrop-blur-[2px] sm:items-center sm:p-4"
             onClick={() => setDetailStudent(null)}
           >
             <div
               role="dialog"
               aria-modal="true"
               aria-label={`Chi tiết học sinh ${detailStudent.fullName}`}
-              className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl"
+              className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-zinc-200/80 bg-white p-5 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl sm:pb-5"
               onClick={(e) => e.stopPropagation()}
             >
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-zinc-200 sm:hidden" />
               <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
                 <div>
                   <h2 className="text-base font-bold text-slate-900">{detailStudent.fullName}</h2>
@@ -513,7 +512,7 @@ export function StudentsClient({
         typeof document !== "undefined" &&
         createPortal(
           <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/55 p-4"
+            className="fixed inset-0 z-[100] flex items-end justify-center bg-zinc-950/45 backdrop-blur-[2px] sm:items-center sm:p-4"
             onClick={() => setRecordTargets([])}
           >
             <form
@@ -522,8 +521,9 @@ export function StudentsClient({
               aria-label="Ghi nhận điểm"
               onSubmit={submitRecord}
               onClick={(e) => e.stopPropagation()}
-              className="max-h-[88dvh] w-full max-w-md space-y-3 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl"
+              className="max-h-[88dvh] w-full max-w-md space-y-3 overflow-y-auto rounded-t-3xl border border-zinc-200/80 bg-white p-5 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl sm:pb-5"
             >
+              <div className="mx-auto mb-1 h-1 w-10 rounded-full bg-zinc-200 sm:hidden" />
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
                   <h2 className="flex items-center gap-1.5 text-base font-bold text-slate-900">

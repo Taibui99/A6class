@@ -90,9 +90,9 @@ export function BottomNav() {
         </div>
       )}
 
-      {/* Docked iOS-style Tab Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/80 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
-        <nav className="grid h-14 grid-cols-5 items-center">
+      {/* Floating Native Mobile Dock */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(10px+env(safe-area-inset-bottom))] md:hidden">
+        <nav className="pointer-events-auto mx-auto grid h-[60px] max-w-md grid-cols-5 items-center rounded-2xl border border-zinc-200/80 bg-white/95 px-1.5 shadow-[0_8px_30px_rgba(24,24,27,0.08)] backdrop-blur-xl">
           {primaryItems.map((item) => {
             const Icon = item.icon;
             const isActive = isActivePath(pathname, item.href);
@@ -103,12 +103,12 @@ export function BottomNav() {
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors",
-                  isActive ? "text-rose-600" : "text-slate-400"
+                  "flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[10px] font-semibold transition-all active:scale-95",
+                  isActive ? "bg-rose-50 text-rose-600" : "text-zinc-400 hover:text-zinc-700"
                 )}
               >
                 <Icon
-                  className={cn("size-[19px] shrink-0", isActive ? "stroke-[2.3]" : "stroke-[1.8]")}
+                  className={cn("size-[18px] shrink-0", isActive ? "stroke-[2.3]" : "stroke-[1.8]")}
                   aria-hidden
                 />
                 <span className="truncate">{item.label}</span>
@@ -120,11 +120,11 @@ export function BottomNav() {
             type="button"
             onClick={() => setMenuOpen(true)}
             className={cn(
-              "flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors",
-              menuOpen ? "text-rose-600" : "text-slate-400"
+              "flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[10px] font-semibold transition-all active:scale-95",
+              menuOpen ? "bg-rose-50 text-rose-600" : "text-zinc-400 hover:text-zinc-700"
             )}
           >
-            <LayoutGrid className="size-[19px] shrink-0 stroke-[1.8]" aria-hidden />
+            <LayoutGrid className="size-[18px] shrink-0 stroke-[1.8]" aria-hidden />
             <span className="truncate">Thêm</span>
           </button>
         </nav>
