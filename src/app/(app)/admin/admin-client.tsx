@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { RotateCcw, Plus, ShieldCheck, UserPlus, Trash2, Search } from "lucide-react";
+import { RotateCcw, Plus, ShieldCheck, UserPlus, Trash2, Search, Gamepad2 } from "lucide-react";
 import { PageHero } from "@/components/layout/page-hero";
+import { GameDutiesClient } from "@/app/(app)/game-duties/game-duties-client";
 
 type AdminStudent = {
   membershipId: string;
@@ -33,18 +34,32 @@ const POSITIONS = [
   { value: "CLASS_MONITOR", label: "Lớp trưởng" },
 ];
 
+type LegacyDuty = {
+  id: string;
+  weekNumber: number;
+  weekLabel: string;
+  assignedNames: string;
+  gameName: string;
+  materials: string;
+  description: string;
+  status: string;
+};
+
 export function AdminClient({
   currentWeekName,
   teams,
   students,
   criteria,
+  legacyDuties,
 }: {
   currentWeekName: string;
   teams: AdminTeam[];
   students: AdminStudent[];
   criteria: AdminCriterion[];
+  legacyDuties: LegacyDuty[];
 }) {
   const router = useRouter();
+  const [adminTab, setAdminTab] = useState<"CLASS" | "LEGACY_GAMES">("CLASS");
   const [msg, setMsg] = useState("");
   const [weekName, setWeekName] = useState(currentWeekName);
   const [label, setLabel] = useState("");
@@ -107,6 +122,42 @@ export function AdminClient({
         }
       />
 
+      {/* Admin Tab Switcher */}
+      <div className="inline-flex rounded-2xl bg-pink-50/90 p-1 ring-1 ring-pink-100">
+        <button
+          type="button"
+          onClick={() => setAdminTab("CLASS")}
+          className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
+            adminTab === "CLASS"
+              ? "bg-white text-pink-600 shadow-xs"
+              : "text-slate-600 hover:text-slate-900"
+          }`}
+        >
+          <ShieldCheck className="size-3.5" />
+          Quản trị lớp
+        </button>
+        <button
+          type="button"
+          onClick={() => setAdminTab("LEGACY_GAMES")}
+          className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
+            adminTab === "LEGACY_GAMES"
+              ? "bg-white text-pink-600 shadow-xs"
+              : "text-slate-600 hover:text-slate-900"
+          }`}
+        >
+          <Gamepad2 className="size-3.5" />
+          Minigame cũ ({legacyDuties.length})
+        </button>
+      </div>
+
+      {adminTab === "LEGACY_GAMES" ? (
+        <GameDutiesClient
+          initialDuties={legacyDuties}
+          teamNames={teams.map((t) => t.name)}
+          isTeacher={true}
+        />
+      ) : (
+      <>
       <div className="rounded-3xl border border-rose-100 bg-white p-4 shadow-xs">
         {msg && (
           <p className="mb-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700">
@@ -331,6 +382,8 @@ export function AdminClient({
           ))}
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 }

@@ -13,7 +13,7 @@ export default async function AdminPage() {
   if (user.role !== "TEACHER" && user.role !== "ADMIN") redirect("/dashboard");
 
   const cls = await prisma.class.findFirst();
-  const [teams, memberships, criteria, activePeriod] = cls
+  const [teams, memberships, criteria, activePeriod, legacyDuties] = cls
     ? await Promise.all([
         prisma.team.findMany({
           where: { classId: cls.id },
@@ -37,8 +37,12 @@ export default async function AdminPage() {
           select: { id: true, label: true, kind: true, points: true, isActive: true },
         }),
         ensureActivePeriod(cls.id),
+        prisma.weeklyGameDuty.findMany({
+          where: { classId: cls.id },
+          orderBy: [{ weekNumber: "asc" }, { createdAt: "desc" }],
+        }),
       ])
-    : [[], [], [], null];
+    : [[], [], [], null, []];
 
   return (
     <AdminClient
@@ -54,6 +58,16 @@ export default async function AdminPage() {
         hasLoggedIn: Boolean(m.user.lastLoginAt),
       }))}
       criteria={criteria}
+      legacyDuties={legacyDuties.map((d) => ({
+        id: d.id,
+        weekNumber: d.weekNumber,
+        weekLabel: d.weekLabel,
+        assignedNames: d.assignedNames,
+        gameName: d.gameName,
+        materials: d.materials ?? "",
+        description: d.description ?? "",
+        status: d.status,
+      }))}
     />
   );
 }
