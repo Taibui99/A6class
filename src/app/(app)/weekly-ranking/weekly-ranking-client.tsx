@@ -37,6 +37,7 @@ export function WeeklyRankingClient({
         const reminders = list.filter((t) => t.amount < 0).length;
         return { ...s, points, praises, reminders };
       })
+      .filter((s) => s.points !== 0)
       .sort((a, b) => b.points - a.points || b.praises - a.praises || a.fullName.localeCompare(b.fullName, "vi"));
 
     const rankedTeams = teams
@@ -47,6 +48,7 @@ export function WeeklyRankingClient({
         const reminders = members.reduce((sum, m) => sum + m.reminders, 0);
         return { id: t.id, name: t.name, count: members.length, points, praises, reminders };
       })
+      .filter((t) => t.points !== 0)
       .sort((a, b) => b.points - a.points);
 
     return { rankedStudents, rankedTeams };

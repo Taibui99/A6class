@@ -260,7 +260,7 @@ export function StudentsClient({
       <PageHero
         badge="🌸 THÀNH VIÊN & CHẤM ĐIỂM"
         title={`Danh sách Lớp 12A6 (${students.length} HS)`}
-        subtitle={`Bấm vào tên học sinh để xem lịch sử điểm${canRecord ? " • Cộng nhanh +1đ, Chấm chi tiết hoặc Chấm hàng loạt" : ""}.`}
+        subtitle={`Bấm vào tên học sinh để xem lịch sử điểm${canRecord ? " • Bấm + / − để chọn lý do cộng trừ điểm, hoặc Chấm hàng loạt" : ""}.`}
         right={
           canRecord ? (
             <button
@@ -520,21 +520,31 @@ export function StudentsClient({
                       <button
                         type="button"
                         disabled={saving}
-                        onClick={() => quickOneTap(s, 1, "Tích cực phát biểu / Tác phong tốt")}
-                        title="Cộng nhanh +1đ"
+                        onClick={() => {
+                          setRecordTargets([s]);
+                          setKind("POSITIVE");
+                          setReason("");
+                          setAmount("1");
+                        }}
+                        title="Cộng điểm (chọn lý do)"
                         className="inline-flex items-center rounded-xl bg-gradient-to-r from-sky-400 to-sky-500 px-2.5 py-1.5 text-[11px] font-bold text-white shadow-2xs transition hover:brightness-105 active:scale-90 disabled:opacity-40"
                       >
                         <Zap className="mr-0.5 size-3" />
-                        +1
+                        + Cộng
                       </button>
                       <button
                         type="button"
                         disabled={saving}
-                        onClick={() => quickOneTap(s, -1, "Nhắc nhở nề nếp / Tác phong")}
-                        title="Nhắc nhở -1đ"
-                        className="inline-flex items-center rounded-xl border border-rose-200 bg-rose-50 px-2 py-1.5 text-[11px] font-bold text-rose-600 transition hover:bg-rose-100 active:scale-90 disabled:opacity-40"
+                        onClick={() => {
+                          setRecordTargets([s]);
+                          setKind("NEGATIVE");
+                          setReason("");
+                          setAmount("1");
+                        }}
+                        title="Trừ điểm (chọn lý do)"
+                        className="inline-flex items-center rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-bold text-rose-600 transition hover:bg-rose-100 active:scale-90 disabled:opacity-40"
                       >
-                        -1
+                        − Trừ
                       </button>
                       <button
                         type="button"
@@ -659,11 +669,14 @@ export function StudentsClient({
                     onClick={() => {
                       const target = detailStudent;
                       setDetailStudent(null);
-                      quickOneTap(target, 1, "Tích cực phát biểu / Tác phong tốt");
+                      setRecordTargets([target]);
+                      setKind("POSITIVE");
+                      setReason("");
+                      setAmount("1");
                     }}
                     className="flex-1 rounded-xl bg-sky-500 py-2.5 text-xs font-bold text-white transition hover:bg-sky-600 disabled:opacity-40"
                   >
-                    +1đ nhanh
+                    + Cộng điểm
                   </button>
                   <button
                     type="button"
@@ -671,11 +684,14 @@ export function StudentsClient({
                     onClick={() => {
                       const target = detailStudent;
                       setDetailStudent(null);
-                      quickOneTap(target, -1, "Nhắc nhở nề nếp / Tác phong");
+                      setRecordTargets([target]);
+                      setKind("NEGATIVE");
+                      setReason("");
+                      setAmount("1");
                     }}
                     className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-600 transition hover:bg-rose-100 disabled:opacity-40"
                   >
-                    -1đ
+                    − Trừ điểm
                   </button>
                   <button
                     type="button"

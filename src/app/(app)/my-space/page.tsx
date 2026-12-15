@@ -56,7 +56,7 @@ export default async function MySpacePage() {
     .reduce((acc, l) => acc + l.amount, 0);
 
   const sorted = [...allStudentPoints]
-    .filter((p) => p.targetUserId)
+    .filter((p) => p.targetUserId && (p._sum.amount ?? 0) !== 0)
     .sort((a, b) => (b._sum.amount ?? 0) - (a._sum.amount ?? 0));
   const rankIndex = sorted.findIndex((p) => p.targetUserId === user.id);
 
