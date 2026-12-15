@@ -1620,20 +1620,21 @@ select {
   100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
 }
 @keyframes locketWordPop {
-  0% { opacity: 0; transform: translateX(-6%) scale(0.42) rotate(-10deg); }
-  100% { opacity: 1; transform: translateX(0) scale(1) rotate(var(--word-tilt, -2.5deg)); }
+  0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.72) rotate(-6deg); }
+  70% { opacity: 1; transform: translate3d(0, -2px, 0) scale(1.03) rotate(var(--word-tilt, -2.5deg)); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(var(--word-tilt, -2.5deg)); }
 }
 @keyframes locketStickerPop {
-  0% { opacity: 0; transform: scale(0.2) rotate(-14deg); }
-  100% { opacity: 1; transform: scale(1) rotate(var(--sticker-tilt, 8deg)); }
+  0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.55) rotate(-10deg); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(var(--sticker-tilt, 8deg)); }
 }
 @keyframes locketSplashBlurOut {
-  0% { opacity: 1; transform: scale(1); filter: blur(0px); }
-  100% { opacity: 0; transform: scale(1.045); filter: blur(8px); }
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.025); }
 }
 @keyframes locketStageUnblur {
-  0% { opacity: 0.35; transform: scale(0.985); filter: blur(5px); }
-  100% { opacity: 1; transform: scale(1); filter: blur(0px); }
+  0% { opacity: 0; transform: translate3d(0, 8px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 .locket-press {
@@ -1659,17 +1660,19 @@ select {
   animation: locketToastDown 240ms cubic-bezier(.16, 1, .3, 1) both;
 }
 .locket-word-pop {
-  animation: locketWordPop 420ms cubic-bezier(.22, 1.28, .36, 1) both;
+  animation: locketWordPop 540ms cubic-bezier(.22, 1.15, .36, 1) both;
+  will-change: transform, opacity;
 }
 .locket-sticker-pop {
-  animation: locketStickerPop 440ms cubic-bezier(.22, 1.28, .36, 1) both;
-  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.06)) drop-shadow(0 24px 20px rgba(236, 72, 153, 0.08));
+  animation: locketStickerPop 520ms cubic-bezier(.22, 1.15, .36, 1) both;
+  will-change: transform, opacity;
 }
 .locket-splash-out {
-  animation: locketSplashBlurOut 340ms cubic-bezier(.4, 0, .2, 1) forwards;
+  animation: locketSplashBlurOut 320ms ease-out forwards;
+  will-change: transform, opacity;
 }
 .locket-stage-unblur {
-  animation: locketStageUnblur 380ms cubic-bezier(.16, 1, .3, 1) both;
+  animation: locketStageUnblur 280ms ease-out both;
 }
 .locket-shimmer {
   background: linear-gradient(90deg, #fce7f3 25%, #fff1f2 50%, #fce7f3 75%);

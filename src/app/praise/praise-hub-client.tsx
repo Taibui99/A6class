@@ -262,8 +262,8 @@ export function PraiseHubClient({
       setWelcomePhase("DONE");
       return;
     }
-    const t1 = setTimeout(() => setWelcomePhase("BLUR_OUT"), 860);
-    const t2 = setTimeout(() => setWelcomePhase("DONE"), 1200);
+    const t1 = setTimeout(() => setWelcomePhase("BLUR_OUT"), 960);
+    const t2 = setTimeout(() => setWelcomePhase("DONE"), 1280);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
