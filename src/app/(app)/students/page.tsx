@@ -81,6 +81,9 @@ export default async function StudentsPage() {
   const isOfficer = Boolean(myMembership?.role && myMembership.role !== "STUDENT");
   const canRecord = isTeacher || isOfficer;
 
+  const roleOrder = (pos: string) =>
+    pos === "TEAM_LEADER" ? 0 : pos === "TEAM_VICE_LEADER" ? 1 : 2;
+
   const students = memberships
     .map((m) => ({
       id: m.user.id,
@@ -91,7 +94,12 @@ export default async function StudentsPage() {
       points: pointsByUser.get(m.user.id) ?? 0,
       logs: logsByUser.get(m.user.id) ?? [],
     }))
-    .sort((a, b) => a.fullName.localeCompare(b.fullName, "vi"));
+    .sort(
+      (a, b) =>
+        a.teamName.localeCompare(b.teamName, "vi") ||
+        roleOrder(a.position) - roleOrder(b.position) ||
+        a.fullName.localeCompare(b.fullName, "vi")
+    );
 
   return (
     <StudentsClient

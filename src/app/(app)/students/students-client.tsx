@@ -116,7 +116,12 @@ export function StudentsClient({
       .sort((a, b) => {
         if (sortBy === "HIGHEST") return b.points - a.points || a.fullName.localeCompare(b.fullName, "vi");
         if (sortBy === "LOWEST") return a.points - b.points || a.fullName.localeCompare(b.fullName, "vi");
-        return a.fullName.localeCompare(b.fullName, "vi");
+        const rank = (pos: string) => (pos === "TEAM_LEADER" ? 0 : pos === "TEAM_VICE_LEADER" ? 1 : 2);
+        return (
+          a.teamName.localeCompare(b.teamName, "vi") ||
+          rank(a.position) - rank(b.position) ||
+          a.fullName.localeCompare(b.fullName, "vi")
+        );
       });
   }, [localStudents, selectedTeam, query, scoreFilter, sortBy]);
 
