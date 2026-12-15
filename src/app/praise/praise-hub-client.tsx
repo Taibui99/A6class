@@ -252,8 +252,32 @@ export function PraiseHubClient({
     detectHardware();
   }, []);
 
+  const [entryWelcome, setEntryWelcome] = useState<"WAIT" | "PLAY" | "FADE_OUT" | "DONE">("WAIT");
   const [momentWelcomePhase, setMomentWelcomePhase] = useState<"SPLASH" | "FADE_OUT" | "DONE">("DONE");
   const momentTimersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
+
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setEntryWelcome("DONE");
+      return;
+    }
+    let t1: ReturnType<typeof setTimeout>;
+    let t2: ReturnType<typeof setTimeout>;
+    // Wait until page is loaded & settled on a frame before starting welcome animation
+    const raf = requestAnimationFrame(() => {
+      setEntryWelcome("PLAY");
+      t1 = setTimeout(() => setEntryWelcome("FADE_OUT"), 960);
+      t2 = setTimeout(() => setEntryWelcome("DONE"), 1280);
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      if (t1) clearTimeout(t1);
+      if (t2) clearTimeout(t2);
+    };
+  }, []);
 
   const enterKhoangKhac = () => {
     momentTimersRef.current.forEach(clearTimeout);
@@ -987,6 +1011,44 @@ export function PraiseHubClient({
 
   return (
     <div className="lotus-canvas min-h-dvh px-3 py-4 sm:px-6 sm:py-6">
+      {/* Post-load Welcome Animation (starts only after route settles) */}
+      {entryWelcome !== "DONE" && (
+        <div
+          onClick={() => setEntryWelcome("DONE")}
+          className={`fixed inset-0 z-[130] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#FFF8FB] px-6 text-center select-none ${
+            entryWelcome === "FADE_OUT" ? "locket-splash-out pointer-events-none" : ""
+          }`}
+        >
+          {entryWelcome !== "WAIT" && (
+            <>
+              <div className="flex flex-col items-center gap-2.5 sm:gap-3">
+                <span
+                  style={{ "--word-tilt": "-3deg", animationDelay: "30ms" } as React.CSSProperties}
+                  className="locket-word-pop text-4xl font-black tracking-tight text-pink-500 sm:text-6xl"
+                >
+                  VƯỜN HOA
+                </span>
+                <span
+                  style={{ "--word-tilt": "2.5deg", animationDelay: "130ms" } as React.CSSProperties}
+                  className="locket-word-pop text-4xl font-black tracking-tight text-rose-500 sm:text-6xl"
+                >
+                  KHOẢNG KHẮC
+                </span>
+                <span
+                  style={{ "--word-tilt": "-2deg", animationDelay: "230ms" } as React.CSSProperties}
+                  className="locket-word-pop rounded-full bg-amber-100 px-6 py-1 text-3xl font-black tracking-wide text-amber-600 sm:text-5xl"
+                >
+                  12A6
+                </span>
+              </div>
+              <p className="mt-8 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+                Chạm để vào ngay
+              </p>
+            </>
+          )}
+        </div>
+      )}
+
       {/* Diagonal Staggered Welcome Animation when entering Khoảng Khắc 12A6 */}
       {activeTab === "LOCKET" && momentWelcomePhase !== "DONE" && (
         <div
