@@ -20,7 +20,7 @@ export function SidebarNav({ isTeacher }: { isTeacher?: boolean }) {
 
   return (
     <nav className="flex flex-col gap-1" aria-label="Điều hướng chính">
-      <p className="px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.12em] text-rose-400">
+      <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
         Menu lớp học
       </p>
       {tabs.map((tab) => {
@@ -33,13 +33,16 @@ export function SidebarNav({ isTeacher }: { isTeacher?: boolean }) {
             href={tab.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition-all",
+              "flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] transition-colors",
               active
-                ? "bg-gradient-to-r from-[#EC4899] to-[#F43F5E] text-white shadow-[0_4px_14px_rgba(236,72,153,0.3)]"
-                : "text-slate-600 hover:bg-pink-50 hover:text-rose-600"
+                ? "bg-rose-50 font-semibold text-rose-600"
+                : "font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
             )}
           >
-            <Icon className="size-[18px] shrink-0" aria-hidden />
+            <Icon
+              className={cn("size-[18px] shrink-0", active ? "text-rose-500" : "text-slate-400")}
+              aria-hidden
+            />
             <span className="truncate">{tab.label}</span>
           </Link>
         );

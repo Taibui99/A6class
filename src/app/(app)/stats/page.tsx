@@ -63,43 +63,46 @@ export default async function StatsPage() {
       />
 
       <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-3xl border border-emerald-100 bg-white p-4 shadow-xs">
-          <p className="flex items-center gap-1 text-[11px] font-bold text-emerald-700">
+        <div className="rounded-2xl border border-slate-200/75 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <p className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
             <TrendingUp className="size-3.5" /> Điểm cộng
           </p>
-          <p className="mt-1 text-2xl font-black text-emerald-700">+{totalPlus}</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-emerald-600">+{totalPlus}</p>
         </div>
-        <div className="rounded-3xl border border-rose-100 bg-white p-4 shadow-xs">
-          <p className="flex items-center gap-1 text-[11px] font-bold text-rose-600">
+        <div className="rounded-2xl border border-slate-200/75 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <p className="flex items-center gap-1 text-[11px] font-semibold text-rose-600">
             <TrendingDown className="size-3.5" /> Điểm trừ
           </p>
-          <p className="mt-1 text-2xl font-black text-rose-600">-{totalMinus}</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-rose-600">-{totalMinus}</p>
         </div>
-        <div className="rounded-3xl border border-pink-100 bg-white p-4 shadow-xs">
-          <p className="flex items-center gap-1 text-[11px] font-bold text-slate-700">
+        <div className="rounded-2xl border border-slate-200/75 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <p className="flex items-center gap-1 text-[11px] font-semibold text-slate-600">
             <Users className="size-3.5 text-rose-500" /> Lượt ghi
           </p>
-          <p className="mt-1 text-2xl font-black text-slate-900">{transactions.length}</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{transactions.length}</p>
         </div>
       </div>
 
       {/* Team comparison */}
-      <div className="rounded-3xl border border-rose-100 bg-white p-5 shadow-xs">
-        <h2 className="text-sm font-extrabold text-slate-900">So sánh điểm theo Tổ</h2>
+      <div className="rounded-2xl border border-slate-200/75 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">So sánh điểm theo Tổ</h2>
         <div className="mt-3 space-y-3">
           {teamStats.map((t) => {
-            const pct = Math.max(6, Math.round((Math.max(0, t.net) / maxNet) * 100));
+            const pct = t.net > 0 ? Math.max(4, Math.round((t.net / maxNet) * 100)) : 0;
+            const netColor =
+              t.net > 0 ? "text-emerald-600" : t.net < 0 ? "text-rose-600" : "text-slate-700";
             return (
               <div key={t.id} className="space-y-1">
-                <div className="flex items-center justify-between text-xs font-bold">
+                <div className="flex items-center justify-between text-xs font-semibold">
                   <span className="text-slate-700">{t.name}</span>
-                  <span className="text-rose-600">
-                    {t.net}đ <span className="text-[11px] font-normal text-slate-400">(+{t.plus} / -{t.minus})</span>
+                  <span className={`tabular-nums ${netColor}`}>
+                    {t.net > 0 ? `+${t.net}` : t.net}đ{" "}
+                    <span className="text-[11px] font-normal text-slate-400">(+{t.plus} / -{t.minus})</span>
                   </span>
                 </div>
-                <div className="h-2.5 overflow-hidden rounded-full bg-pink-100">
+                <div className="h-2 overflow-hidden rounded-full bg-slate-100">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#EC4899] to-[#F43F5E]"
+                    className="h-full rounded-full bg-rose-500 transition-all"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -110,8 +113,8 @@ export default async function StatsPage() {
       </div>
 
       {/* Top reasons */}
-      <div className="rounded-3xl border border-rose-100 bg-white p-5 shadow-xs">
-        <h2 className="text-sm font-extrabold text-slate-900">Tiêu chí xuất hiện nhiều nhất</h2>
+      <div className="rounded-2xl border border-slate-200/75 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">Tiêu chí xuất hiện nhiều nhất</h2>
         <div className="mt-3 space-y-2">
           {topReasons.length === 0 ? (
             <p className="py-4 text-center text-xs text-slate-400">Chưa có dữ liệu.</p>
@@ -119,9 +122,9 @@ export default async function StatsPage() {
             topReasons.map(([label, stat]) => (
               <div
                 key={label}
-                className="flex items-center justify-between rounded-2xl border border-pink-100 bg-pink-50/40 px-3 py-2 text-xs"
+                className="flex items-center justify-between rounded-xl border border-slate-200/70 bg-slate-50/60 px-3 py-2 text-xs"
               >
-                <span className="font-bold text-slate-800">{label}</span>
+                <span className="font-semibold text-slate-800">{label}</span>
                 <span className="text-slate-500">
                   {stat.count} lượt •{" "}
                   <strong className={stat.sum >= 0 ? "text-emerald-600" : "text-rose-600"}>

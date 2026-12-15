@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { RotateCcw, Plus, ShieldCheck, UserPlus, Trash2 } from "lucide-react";
+import { RotateCcw, Plus, ShieldCheck, UserPlus, Trash2, Search } from "lucide-react";
 import { PageHero } from "@/components/layout/page-hero";
 
 type AdminStudent = {
@@ -52,6 +52,13 @@ export function AdminClient({
   const [points, setPoints] = useState("2");
   const [newStudentName, setNewStudentName] = useState("");
   const [newStudentTeamId, setNewStudentTeamId] = useState(teams[0]?.id ?? "");
+  const [studentQuery, setStudentQuery] = useState("");
+
+  const filteredStudents = students.filter((s) => {
+    const q = studentQuery.trim().toLowerCase();
+    if (!q) return true;
+    return s.fullName.toLowerCase().includes(q) || s.teamName.toLowerCase().includes(q);
+  });
 
   async function postAdmin(payload: Record<string, unknown>) {
     const res = await fetch("/api/admin", {
@@ -246,20 +253,32 @@ export function AdminClient({
       </div>
 
       {/* Student Role, Team & Password Management */}
-      <div className="rounded-3xl border border-rose-100 bg-white p-4 shadow-xs">
-        <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
-          <ShieldCheck className="size-4 text-rose-500" />
-          Phân tổ, Chức vụ &amp; Reset mật khẩu ({students.length} HS)
-        </h2>
+      <div className="rounded-2xl border border-slate-200/75 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:p-5">
+        <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center">
+          <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
+            <ShieldCheck className="size-4 text-rose-500" />
+            Phân tổ, Chức vụ &amp; Reset mật khẩu ({filteredStudents.length}/{students.length} HS)
+          </h2>
+          <div className="relative w-full sm:w-64">
+            <Search className="absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={studentQuery}
+              onChange={(e) => setStudentQuery(e.target.value)}
+              placeholder="Tìm học sinh hoặc tổ..."
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-1.5 pl-8 pr-3 text-xs outline-hidden focus:border-rose-400 focus:bg-white"
+            />
+          </div>
+        </div>
 
-        <div className="mt-3 space-y-2">
-          {students.map((s) => (
+        <div className="mt-3 max-h-[520px] space-y-2 overflow-y-auto pr-1">
+          {filteredStudents.map((s) => (
             <div
               key={s.userId}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-pink-100 bg-pink-50/30 px-3 py-2 text-xs"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-slate-50/50 px-3 py-2 text-xs"
             >
               <div className="min-w-0">
-                <p className="font-extrabold text-slate-800">{s.fullName}</p>
+                <p className="font-semibold text-slate-800">{s.fullName}</p>
                 <p className="text-[11px] text-slate-500">
                   {s.teamName} • {s.hasLoggedIn ? "Đã kích hoạt" : "Lần đầu"}
                 </p>
@@ -275,7 +294,7 @@ export function AdminClient({
                       teamId: e.target.value,
                     })
                   }
-                  className="rounded-xl border border-pink-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700"
+                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700"
                 >
                   {teams.map((t) => (
                     <option key={t.id} value={t.id}>
@@ -292,7 +311,7 @@ export function AdminClient({
                       position: e.target.value,
                     })
                   }
-                  className="rounded-xl border border-pink-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700"
+                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700"
                 >
                   {POSITIONS.map((p) => (
                     <option key={p.value} value={p.value}>
@@ -303,7 +322,7 @@ export function AdminClient({
                 <button
                   type="button"
                   onClick={() => postAdmin({ action: "RESET_PASSWORD", targetUserId: s.userId })}
-                  className="rounded-xl border border-pink-200 bg-white px-2.5 py-1 text-[11px] font-bold text-rose-600 hover:bg-pink-50"
+                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50"
                 >
                   Reset MK
                 </button>

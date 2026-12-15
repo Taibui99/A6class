@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -17,6 +17,15 @@ import { navItems, isActivePath } from "./nav-items";
 export function BottomNav() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   const primaryItems = [
     { href: "/dashboard", label: "Trang chủ", icon: LayoutDashboard },
@@ -37,6 +46,9 @@ export function BottomNav() {
           onClick={() => setMenuOpen(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Tiện ích lớp 12A6"
             className="w-full rounded-t-3xl bg-white p-4 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
@@ -45,8 +57,9 @@ export function BottomNav() {
               <span className="text-sm font-bold text-slate-900">Tiện ích lớp 12A6</span>
               <button
                 type="button"
+                aria-label="Đóng"
                 onClick={() => setMenuOpen(false)}
-                className="rounded-full p-1 text-slate-400 hover:bg-slate-100"
+                className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100"
               >
                 <X className="size-4" />
               </button>

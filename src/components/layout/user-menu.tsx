@@ -59,8 +59,8 @@ export function UserMenu({
   }
 
   return (
-    <div className="border-t border-border p-3">
-      <div className="flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-surface-hover">
+    <div className="p-2.5">
+      <div className="flex items-center gap-2.5 rounded-xl p-1.5 transition-colors hover:bg-white">
         <Avatar>
           {user.avatarUrl ? (
             <AvatarImage src={user.avatarUrl} alt={user.fullName} />
@@ -68,15 +68,17 @@ export function UserMenu({
           <AvatarFallback>{getInitials(user.fullName)}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-text">{user.fullName}</p>
-          <p className="flex items-center gap-1 text-xs font-medium text-text-secondary">
-            <GraduationCap aria-hidden="true" className="size-3.5" />
-            {user.role === "ADMIN"
-              ? "Quản trị viên"
-              : isTeacher
-                ? "Giáo viên"
-                : "Học sinh"}
-            {user.className ? ` · ${user.className}` : ""}
+          <p className="truncate text-[13px] font-semibold text-slate-900">{user.fullName}</p>
+          <p className="flex items-center gap-1 truncate text-[11px] font-medium text-slate-500">
+            <GraduationCap aria-hidden="true" className="size-3 shrink-0" />
+            <span className="truncate">
+              {user.role === "ADMIN"
+                ? "Quản trị viên"
+                : isTeacher
+                  ? "Giáo viên"
+                  : "Học sinh"}
+              {user.className ? ` · ${user.className}` : ""}
+            </span>
           </p>
         </div>
         <Button

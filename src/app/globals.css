@@ -30,12 +30,12 @@
   --warning-light: rgba(181, 71, 8, 0.1);
   --danger: #D92D20;
   --danger-light: rgba(217, 45, 32, 0.08);
-  --bg: #fff7fa;
+  --bg: #F8F9FB;
   --surface: #FFFFFF;
-  --surface-hover: #fff1f6;
-  --surface-elevated: #fdf2f8;
-  --border: #fbcfe8;
-  --border-strong: #1E1B16;
+  --surface-hover: #F1F5F9;
+  --surface-elevated: #F8FAFC;
+  --border: #E2E8F0;
+  --border-strong: #1E293B;
   /* Tương phản trên nền sáng: navy ≈ 14:1, phụ ≈ 7:1, mờ ≈ 4.6:1. */
   --text: #0f2440;
   --text-secondary: #3d5470;

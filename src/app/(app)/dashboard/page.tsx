@@ -108,6 +108,7 @@ export default async function DashboardPage() {
     .sort((a, b) => b.points - a.points);
 
   const topGroup = groupRanking[0];
+  const hasAnyGroupPoints = groupRanking.some((g) => g.points > 0);
   const maxGroupPts = Math.max(10, ...groupRanking.map((g) => Math.max(0, g.points)));
   const totalWeeklyPts = students.reduce((sum, s) => sum + s.points, 0);
   const recentActs = transactions.filter((t) => t.targetUserId).slice(0, 5);
@@ -150,7 +151,7 @@ export default async function DashboardPage() {
           <div>
             <p className="text-[11px] font-medium text-rose-100">Dẫn đầu</p>
             <p className="mt-1 truncate text-2xl font-bold tracking-tight sm:text-3xl">
-              {topGroup?.groupName ?? "Tổ 1"}
+              {hasAnyGroupPoints ? (topGroup?.groupName ?? "Tổ 1") : "Chưa có"}
             </p>
           </div>
           <div>
@@ -201,10 +202,10 @@ export default async function DashboardPage() {
           </div>
           <div className="space-y-3">
             {groupRanking.map((g, idx) => {
-              const pct = Math.max(
-                4,
-                Math.round((Math.max(0, g.points) / maxGroupPts) * 100)
-              );
+              const pct =
+                g.points > 0
+                  ? Math.max(4, Math.round((g.points / maxGroupPts) * 100))
+                  : 0;
               return (
                 <div key={g.id} className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
@@ -276,32 +277,45 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      {/* 5. GƯƠNG MẶT TUẦN (MINIMAL AVATARS) */}
-      <div className="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-        <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
-          Gương mặt nổi bật
-        </p>
-        <div className="flex items-center gap-4 overflow-x-auto pb-0.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-          {top6Weekly.map((st, idx) => (
-            <Link
-              key={st.id}
-              href="/students"
-              className="flex w-14 shrink-0 flex-col items-center gap-1.5 active:scale-95"
-            >
-              <div
-                className={`relative flex size-11 items-center justify-center rounded-full text-sm font-bold ${
-                  idx === 0
-                    ? "bg-rose-500 text-white ring-2 ring-rose-200"
-                    : "bg-rose-50 text-rose-600"
-                }`}
+      {/* 5. GƯƠNG MẶT TUẦN (RESPONSIVE GRID, NO OVERFLOW) */}
+      <div className="rounded-2xl border border-slate-200/75 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+        <div className="mb-3 flex items-center justify-between">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            Gương mặt nổi bật
+          </p>
+          <Link href="/students" className="text-[11px] font-semibold text-rose-500 hover:underline">
+            Xem tất cả →
+          </Link>
+        </div>
+        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-6">
+          {top6Weekly.map((st, idx) => {
+            const parts = st.fullName.trim().split(/\s+/);
+            const shortName = parts.slice(-2).join(" ");
+            const initial = parts[parts.length - 1]?.charAt(0) ?? "A";
+            return (
+              <Link
+                key={st.id}
+                href="/students"
+                className="flex min-w-0 flex-col items-center gap-1.5 rounded-xl p-2 transition hover:bg-slate-50 active:scale-95"
               >
-                {st.fullName.trim().split(" ").pop()?.charAt(0) ?? "A"}
-              </div>
-              <span className="w-full truncate text-center text-[11px] font-medium text-slate-600">
-                {st.fullName.trim().split(" ").slice(-1)[0]}
-              </span>
-            </Link>
-          ))}
+                <div
+                  className={`relative flex size-11 items-center justify-center rounded-full text-sm font-bold ${
+                    idx === 0 && st.points > 0
+                      ? "bg-rose-500 text-white ring-2 ring-rose-200"
+                      : "bg-rose-50 text-rose-600"
+                  }`}
+                >
+                  {initial}
+                </div>
+                <span className="w-full truncate text-center text-[11px] font-semibold text-slate-700">
+                  {shortName}
+                </span>
+                <span className="text-[10px] font-medium tabular-nums text-slate-400">
+                  {st.points > 0 ? `+${st.points}` : st.points}đ
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </div>
     </div>

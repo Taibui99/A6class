@@ -77,15 +77,9 @@ export default function LoginPage() {
   };
 
   return (
-    <div
-      className="flex min-h-dvh items-center justify-center bg-[#FFF7FA] p-4"
-      style={{
-        backgroundImage: "radial-gradient(rgba(236, 72, 153, 0.1) 1.5px, transparent 1.5px)",
-        backgroundSize: "24px 24px",
-      }}
-    >
-      <div className="w-full max-w-md overflow-hidden rounded-[28px] border border-pink-200 bg-white shadow-[0_16px_44px_rgba(236,72,153,0.14)]">
-        <div className="bg-gradient-to-r from-[#EC4899] via-[#F43F5E] to-[#FB7185] p-6 text-white">
+    <div className="flex min-h-dvh items-center justify-center bg-[#F8F9FB] p-4">
+      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_12px_36px_rgba(15,23,42,0.08)]">
+        <div className="bg-gradient-to-r from-rose-500 to-pink-500 p-6 text-white">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold">
             <Sparkles className="size-3.5" />
             <span>Lớp {className} • Hệ thống quản lý lớp học</span>
@@ -105,8 +99,8 @@ export default function LoginPage() {
 
           {/* Tìm & Chọn tên */}
           <div className="space-y-2">
-            <label className="block text-xs font-extrabold text-[#173B82]">
-              1. Chọn tên của bạn ({roster.length} thành viên)
+            <label className="block text-xs font-bold text-slate-800">
+              1. Chọn tên của bạn ({filtered.length} thành viên)
             </label>
             <div className="relative">
               <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
@@ -115,11 +109,11 @@ export default function LoginPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Tìm tên học sinh hoặc tổ..."
-                className="w-full rounded-2xl border border-pink-200 bg-[#FFFDF9] py-2.5 pl-10 pr-4 text-sm outline-hidden focus:border-rose-400"
+                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm outline-hidden focus:border-rose-400"
               />
             </div>
 
-            <div className="max-h-52 space-y-1 overflow-y-auto rounded-2xl border border-pink-100 bg-pink-50/30 p-2">
+            <div className="max-h-56 space-y-1 overflow-y-auto rounded-xl border border-slate-200/80 bg-slate-50/70 p-2">
               {loadingRoster ? (
                 <div className="py-6 text-center text-xs text-slate-400">Đang tải danh sách lớp...</div>
               ) : filtered.length === 0 ? (
@@ -137,34 +131,21 @@ export default function LoginPage() {
                       }}
                       className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs transition ${
                         active
-                          ? "bg-gradient-to-r from-[#EC4899] to-[#F43F5E] font-extrabold text-white shadow-xs"
-                          : "bg-white text-slate-700 hover:bg-pink-50"
+                          ? "bg-rose-500 font-bold text-white shadow-xs"
+                          : "bg-white text-slate-700 hover:bg-rose-50/60"
                       }`}
                     >
-                      <span className="flex items-center gap-2 truncate">
+                      <span className="flex min-w-0 items-center gap-2">
                         <UserCheck className={`size-4 shrink-0 ${active ? "text-white" : "text-rose-400"}`} />
-                        <span className="truncate font-bold">{item.fullName}</span>
-                        {!item.isTeacher && (
-                          <span
-                            className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
-                              active
-                                ? "bg-white/20 text-white"
-                                : item.hasLoggedIn
-                                  ? "bg-emerald-50 text-emerald-700"
-                                  : "bg-slate-100 text-slate-400"
-                            }`}
-                          >
-                            {item.hasLoggedIn ? "Đã kích hoạt" : "Lần đầu"}
-                          </span>
-                        )}
+                        <span className="truncate font-semibold">{item.fullName}</span>
                       </span>
                       <span
-                        className={`ml-2 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        className={`ml-2 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                           active
                             ? "bg-white/25 text-white"
                             : item.isTeacher
                               ? "bg-amber-100 text-amber-800"
-                              : "bg-pink-100 text-rose-700"
+                              : "bg-slate-100 text-slate-600"
                         }`}
                       >
                         {item.isTeacher ? "GVCN" : `${item.teamName} • ${item.roleLabel}`}
@@ -178,7 +159,7 @@ export default function LoginPage() {
 
           {/* Mật khẩu */}
           <div>
-            <label className="mb-1.5 block text-xs font-extrabold text-[#173B82]">
+            <label className="mb-1.5 block text-xs font-bold text-slate-800">
               2. Mật khẩu {selectedPerson ? `cho ${selectedPerson.fullName}` : ""}
             </label>
             <div className="relative">
@@ -188,10 +169,11 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Nhập mật khẩu của bạn"
-                className="w-full rounded-2xl border border-pink-200 bg-[#FFFDF9] py-3 pl-10 pr-11 text-sm font-medium outline-hidden focus:border-rose-400"
+                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-11 text-sm font-medium outline-hidden focus:border-rose-400"
               />
               <button
                 type="button"
+                aria-label={showPwd ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                 onClick={() => setShowPwd(!showPwd)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600"
               >
