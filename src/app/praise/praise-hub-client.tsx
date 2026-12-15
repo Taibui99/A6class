@@ -1736,6 +1736,41 @@ export function PraiseHubClient({
             </div>
           )}
 
+          {/* Compact Recent Moments Strip below Mobile Camera */}
+          {isMobileDevice && locketPanel === "CAMERA" && allLocketPosts.length > 0 && (
+            <div className="soft-card mx-auto flex max-w-md items-center justify-between gap-2 px-3.5 py-2.5">
+              <div className="flex items-center gap-1.5 overflow-x-auto">
+                {allLocketPosts.slice(0, 5).map((m, i) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => {
+                      stopCamera();
+                      setLocketFilter("ALL");
+                      setSnapIndex(i);
+                      setLocketViewMode("SNAP");
+                      setLocketPanel("HISTORY");
+                    }}
+                    className="locket-press relative size-11 shrink-0 overflow-hidden rounded-2xl ring-2 ring-pink-200"
+                    title={m.authorName}
+                  >
+                    <img src={m.imageUrls[0]} alt="" loading="lazy" className="size-full object-cover" />
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  stopCamera();
+                  setLocketPanel("HISTORY");
+                }}
+                className="locket-press shrink-0 rounded-full bg-pink-50 px-3 py-1.5 text-[11px] font-bold text-pink-600"
+              >
+                Tất cả
+              </button>
+            </div>
+          )}
+
           {/* HISTORY VIEW (Shown on Desktop, OR on Mobile ONLY when locketPanel === "HISTORY") */}
           {(!isMobileDevice || locketPanel === "HISTORY") && (
           <>
@@ -1794,6 +1829,48 @@ export function PraiseHubClient({
             </div>
           </div>
 
+          {/* Friend Circle Story Strip */}
+          {allLocketPosts.length > 0 && (() => {
+            const seen = new Map<string, { id: string; name: string; firstIdx: number; count: number }>();
+            allLocketPosts.forEach((p, idx) => {
+              const cur = seen.get(p.authorId);
+              if (cur) cur.count += 1;
+              else seen.set(p.authorId, { id: p.authorId, name: p.authorName, firstIdx: idx, count: 1 });
+            });
+            const authors = Array.from(seen.values());
+            return (
+              <div className="mx-auto flex max-w-3xl items-center gap-2.5 overflow-x-auto px-1 py-1">
+                {authors.map((a) => {
+                  const shortName = a.name.trim().split(" ").pop() ?? a.name;
+                  return (
+                    <button
+                      key={a.id}
+                      type="button"
+                      onClick={() => {
+                        setLocketFilter("ALL");
+                        setSnapIndex(a.firstIdx);
+                        setLocketViewMode("SNAP");
+                      }}
+                      className="locket-press flex shrink-0 flex-col items-center gap-1"
+                    >
+                      <span className="relative flex size-11 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-sky-400 p-[2px] shadow-2xs">
+                        <span className="flex size-full items-center justify-center rounded-full bg-white text-xs font-black text-pink-600">
+                          {shortName.charAt(0)}
+                        </span>
+                        <span className="absolute -right-0.5 -bottom-0.5 rounded-full bg-amber-400 px-1 text-[9px] font-black text-slate-950 ring-2 ring-white">
+                          {a.count}
+                        </span>
+                      </span>
+                      <span className="max-w-[54px] truncate text-[10px] font-bold text-slate-600">
+                        {shortName}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })()}
+
           {/* KHOẢNG KHẮC 12A6 HISTORY: SNAP VIEW OR GRID VIEW */}
           {locketPosts.length === 0 ? (
             <div className="soft-card mx-auto max-w-md space-y-3 p-10 text-center text-xs text-slate-400">
@@ -1821,8 +1898,22 @@ export function PraiseHubClient({
               const next2Post = total > 2 ? locketPosts[(safeIdx + 2) % total] : null;
               const dragProgress = Math.min(1, Math.abs(dragOffset.x) / 90);
               const canDelete = post.authorId === currentUserId || isTeacher;
+              const totalReactions = locketPosts.reduce(
+                (acc, p) => acc + Object.values(p.counts).reduce((a, b) => a + b, 0),
+                0
+              );
+              const contributorCounts = new Map<string, { name: string; count: number }>();
+              for (const p of locketPosts) {
+                const cur = contributorCounts.get(p.authorId);
+                if (cur) cur.count += 1;
+                else contributorCounts.set(p.authorId, { name: p.authorName, count: 1 });
+              }
+              const topContributors = Array.from(contributorCounts.values())
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 3);
               return (
-                <div className="soft-card mx-auto max-w-md rounded-[36px] bg-white/95 p-4 text-slate-900 shadow-lg ring-1 ring-pink-200/70">
+                <div className="mx-auto grid max-w-3xl grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,440px)_minmax(0,300px)] lg:justify-center">
+                <div className="soft-card w-full rounded-[36px] bg-white/95 p-4 text-slate-900 shadow-lg ring-1 ring-pink-200/70">
                   {/* Top Bar */}
                   <div className="mb-3 flex items-center justify-between px-1">
                     <span className="text-[11px] font-bold text-slate-400">
@@ -2097,6 +2188,61 @@ export function PraiseHubClient({
                       <Share2 className="size-4" />
                     </button>
                   </div>
+                </div>
+
+                {/* Desktop Companion Panel: Class Pulse, Mini Album & Top Sharers */}
+                <aside className="hidden space-y-4 lg:block">
+                  <div className="soft-card space-y-3 p-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-extrabold text-slate-900">Nhịp sống 12A6</span>
+                      <span className="rounded-full bg-pink-50 px-2.5 py-0.5 text-[10px] font-bold text-pink-600">
+                        {total} khoảnh khắc
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-center">
+                      <div className="rounded-2xl bg-pink-50/70 p-2.5">
+                        <p className="text-lg font-black text-pink-600 tabular-nums">{totalReactions}</p>
+                        <p className="text-[10px] font-semibold text-slate-500">Lượt cảm xúc</p>
+                      </div>
+                      <div className="rounded-2xl bg-sky-50/80 p-2.5">
+                        <p className="text-lg font-black text-sky-600 tabular-nums">{contributorCounts.size}</p>
+                        <p className="text-[10px] font-semibold text-slate-500">Bạn tham gia</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="soft-card space-y-2.5 p-4">
+                    <p className="text-xs font-extrabold text-slate-900">Album vừa chụp</p>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {locketPosts.slice(0, 6).map((m, idx) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => setSnapIndex(idx)}
+                          className={`locket-press aspect-square overflow-hidden rounded-xl ring-2 transition ${
+                            idx === safeIdx ? "ring-pink-500" : "ring-transparent opacity-80 hover:opacity-100"
+                          }`}
+                        >
+                          <img src={m.imageUrls[0]} alt="" loading="lazy" className="size-full object-cover" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="soft-card space-y-2.5 p-4">
+                    <p className="text-xs font-extrabold text-slate-900">Gương mặt năng nổ</p>
+                    <div className="space-y-1.5">
+                      {topContributors.map((c, i) => (
+                        <div key={c.name} className="flex items-center justify-between rounded-xl bg-amber-50/50 px-3 py-2 text-xs">
+                          <span className="truncate font-bold text-slate-800">
+                            #{i + 1} {c.name}
+                          </span>
+                          <span className="shrink-0 font-extrabold text-amber-600">{c.count} ảnh</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </aside>
                 </div>
               );
             })()
