@@ -1087,14 +1087,29 @@ export function PraiseHubClient({
         {/* Standalone Top Bar (Adapts cleanly when in dedicated Khoảng Khắc 12A6 mode) */}
         <div className="flex items-center justify-between gap-2">
           {activeTab === "LOCKET" ? (
-            <button
-              type="button"
-              onClick={() => setActiveTab("POSTS")}
-              className="locket-press inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-bold text-pink-600 shadow-xs ring-1 ring-pink-200 hover:bg-pink-50"
-            >
-              <ArrowLeft className="size-3.5" />
-              <span>Vườn hoa</span>
-            </button>
+            isMobileDevice && locketPanel === "HISTORY" ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setLocketPanel("CAMERA");
+                  void startCamera(facingMode);
+                }}
+                className="locket-press inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-pink-400 to-rose-400 px-3.5 py-2 text-xs font-bold text-white shadow-xs"
+              >
+                <ArrowLeft className="size-3.5" />
+                <Camera className="size-3.5" />
+                <span>Chụp ảnh</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setActiveTab("POSTS")}
+                className="locket-press inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-bold text-pink-600 shadow-xs ring-1 ring-pink-200 hover:bg-pink-50"
+              >
+                <ArrowLeft className="size-3.5" />
+                <span>Vườn hoa</span>
+              </button>
+            )
           ) : (
             <Link
               href="/dashboard"
@@ -1769,8 +1784,21 @@ export function PraiseHubClient({
 
           {/* KHOẢNG KHẮC 12A6 HISTORY: SNAP VIEW OR GRID VIEW */}
           {locketPosts.length === 0 ? (
-            <div className="soft-card mx-auto max-w-md p-10 text-center text-xs text-slate-400">
-              Chưa có khoảnh khắc nào. Hãy chụp bức ảnh đầu tiên của 12A6!
+            <div className="soft-card mx-auto max-w-md space-y-3 p-10 text-center text-xs text-slate-400">
+              <p>Chưa có khoảnh khắc nào. Hãy chụp bức ảnh đầu tiên của 12A6!</p>
+              {isMobileDevice && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLocketPanel("CAMERA");
+                    void startCamera(facingMode);
+                  }}
+                  className="locket-press inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-pink-400 to-rose-400 px-4 py-2 text-xs font-bold text-white shadow-sm"
+                >
+                  <Camera className="size-3.5" />
+                  <span>Mở Camera chụp ngay</span>
+                </button>
+              )}
             </div>
           ) : locketViewMode === "SNAP" ? (
             (() => {
