@@ -1802,15 +1802,19 @@ export function PraiseHubClient({
             </div>
           ) : locketViewMode === "SNAP" ? (
             (() => {
-              const safeIdx = Math.min(snapIndex, locketPosts.length - 1);
+              const total = locketPosts.length;
+              const safeIdx = Math.min(snapIndex, total - 1);
               const post = locketPosts[safeIdx];
+              const next1Post = total > 1 ? locketPosts[(safeIdx + 1) % total] : null;
+              const next2Post = total > 2 ? locketPosts[(safeIdx + 2) % total] : null;
+              const dragProgress = Math.min(1, Math.abs(dragOffset.x) / 90);
               const canDelete = post.authorId === currentUserId || isTeacher;
               return (
-                <div className="soft-card mx-auto max-w-md touch-manipulation rounded-[36px] bg-white/95 p-4 text-slate-900 shadow-lg ring-1 ring-pink-200/70">
+                <div className="soft-card mx-auto max-w-md rounded-[36px] bg-white/95 p-4 text-slate-900 shadow-lg ring-1 ring-pink-200/70">
                   {/* Top Bar */}
                   <div className="mb-3 flex items-center justify-between px-1">
                     <span className="text-[11px] font-bold text-slate-400">
-                      {safeIdx + 1} / {locketPosts.length}
+                      {safeIdx + 1} / {total}
                     </span>
                     <button
                       type="button"
@@ -1822,125 +1826,172 @@ export function PraiseHubClient({
                     </button>
                   </div>
 
-                  {/* Squircle Photo (Drag-to-Swipe/Pull + Long Press + Crossfade + Floating Emoji Burst) */}
-                  <div
-                    onTouchStart={(e) => {
-                      const t = e.touches[0];
-                      if (!t) return;
-                      touchStartRef.current = { x: t.clientX, y: t.clientY };
-                      setIsDraggingSnap(true);
-                      if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
-                      longPressTimerRef.current = setTimeout(() => {
-                        triggerHaptic(20);
-                        setContextPost(post);
-                        setIsDraggingSnap(false);
-                        setDragOffset({ x: 0, y: 0 });
-                      }, 440);
-                    }}
-                    onTouchMove={(e) => {
-                      if (!touchStartRef.current) return;
-                      const t = e.touches[0];
-                      if (!t) return;
-                      const dx = t.clientX - touchStartRef.current.x;
-                      const dy = t.clientY - touchStartRef.current.y;
-                      if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+                  {/* Layered Stacked Squircle Deck (touch-none locks page scroll while dragging) */}
+                  <div className="relative aspect-square w-full pb-3">
+                    {/* Back Card 2 */}
+                    {next2Post && (
+                      <div
+                        style={{
+                          transform: `translate3d(0, ${14 - dragProgress * 5}px, 0) scale(${0.9 + dragProgress * 0.04}) rotate(2.5deg)`,
+                        }}
+                        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[30px] bg-pink-50 opacity-55 ring-1 ring-pink-200/60 transition-transform duration-150"
+                      >
+                        <img
+                          src={next2Post.imageUrls[0]}
+                          alt=""
+                          decoding="async"
+                          className="size-full object-cover"
+                        />
+                      </div>
+                    )}
+
+                    {/* Back Card 1 (Peeking behind & rising smoothly as top card is dragged) */}
+                    {next1Post && (
+                      <div
+                        style={{
+                          transform: `translate3d(0, ${7 * (1 - dragProgress)}px, 0) scale(${0.95 + dragProgress * 0.05}) rotate(${-2 * (1 - dragProgress)}deg)`,
+                        }}
+                        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[30px] bg-pink-50 opacity-90 shadow-md ring-1 ring-pink-200/80 transition-transform duration-150"
+                      >
+                        <img
+                          src={next1Post.imageUrls[0]}
+                          alt=""
+                          decoding="async"
+                          className="size-full object-cover"
+                        />
+                      </div>
+                    )}
+
+                    {/* Active Top Card */}
+                    <div
+                      onTouchStart={(e) => {
+                        e.stopPropagation();
+                        const t = e.touches[0];
+                        if (!t) return;
+                        touchStartRef.current = { x: t.clientX, y: t.clientY };
+                        setIsDraggingSnap(true);
+                        if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
+                        longPressTimerRef.current = setTimeout(() => {
+                          triggerHaptic(20);
+                          setContextPost(post);
+                          setIsDraggingSnap(false);
+                          setDragOffset({ x: 0, y: 0 });
+                        }, 440);
+                      }}
+                      onTouchMove={(e) => {
+                        e.stopPropagation();
+                        if (!touchStartRef.current) return;
+                        const t = e.touches[0];
+                        if (!t) return;
+                        const dx = t.clientX - touchStartRef.current.x;
+                        const dy = t.clientY - touchStartRef.current.y;
+                        if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+                          if (longPressTimerRef.current) {
+                            clearTimeout(longPressTimerRef.current);
+                            longPressTimerRef.current = null;
+                          }
+                        }
+                        setDragOffset({
+                          x: Math.max(-125, Math.min(125, dx)),
+                          y: Math.max(-35, Math.min(95, dy)),
+                        });
+                      }}
+                      onTouchEnd={(e) => {
+                        e.stopPropagation();
                         if (longPressTimerRef.current) {
                           clearTimeout(longPressTimerRef.current);
                           longPressTimerRef.current = null;
                         }
-                      }
-                      setDragOffset({
-                        x: Math.max(-110, Math.min(110, dx)),
-                        y: Math.max(-40, Math.min(100, dy)),
-                      });
-                    }}
-                    onTouchEnd={() => {
-                      if (longPressTimerRef.current) {
-                        clearTimeout(longPressTimerRef.current);
-                        longPressTimerRef.current = null;
-                      }
-                      const { x, y } = dragOffset;
-                      touchStartRef.current = null;
-                      setIsDraggingSnap(false);
-                      setDragOffset({ x: 0, y: 0 });
+                        const { x, y } = dragOffset;
+                        touchStartRef.current = null;
+                        setIsDraggingSnap(false);
+                        setDragOffset({ x: 0, y: 0 });
 
-                      if (y > 78 && isMobileDevice) {
-                        triggerHaptic(12);
-                        setLocketPanel("CAMERA");
-                        return;
-                      }
-                      if (x < -55 && safeIdx < locketPosts.length - 1) {
-                        triggerHaptic(10);
-                        setSnapIndex(safeIdx + 1);
-                      } else if (x > 55 && safeIdx > 0) {
-                        triggerHaptic(10);
-                        setSnapIndex(safeIdx - 1);
-                      }
-                    }}
-                    style={{
-                      transform:
-                        dragOffset.x !== 0 || dragOffset.y !== 0
-                          ? `translate3d(${dragOffset.x}px, ${dragOffset.y}px, 0) rotate(${dragOffset.x * 0.035}deg) scale(${isDraggingSnap ? 0.97 : 1})`
-                          : undefined,
-                    }}
-                    className={`relative aspect-square overflow-hidden rounded-[30px] bg-slate-100 ring-1 ring-pink-100 ${
-                      isDraggingSnap ? "" : "transition-transform duration-200 ease-out"
-                    }`}
-                  >
-                    <img
-                      key={post.id}
-                      src={post.imageUrls[0]}
-                      alt={post.content || "Khoảng Khắc 12A6"}
-                      decoding="async"
-                      onClick={() => setLightboxUrl(post.imageUrls[0])}
-                      className="locket-crossfade size-full cursor-pointer object-cover"
-                    />
-                    {floatingEmojis.map((item) => (
-                      <span
-                        key={item.id}
-                        style={{ left: `${item.x}%` }}
-                        className="locket-emoji-burst pointer-events-none absolute bottom-8 z-20 text-3xl drop-shadow-md"
-                      >
-                        {item.emoji}
-                      </span>
-                    ))}
-                    {safeIdx > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setSnapIndex(safeIdx - 1)}
-                        aria-label="Ảnh trước"
-                        className="absolute left-2.5 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-1.5 text-white hover:bg-black/75"
-                      >
-                        <ChevronLeft className="size-5" />
-                      </button>
-                    )}
-                    {safeIdx < locketPosts.length - 1 && (
-                      <button
-                        type="button"
-                        onClick={() => setSnapIndex(safeIdx + 1)}
-                        aria-label="Ảnh tiếp theo"
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-1.5 text-white hover:bg-black/75"
-                      >
-                        <ChevronRight className="size-5" />
-                      </button>
-                    )}
-                    {canDelete && (
-                      <button
-                        type="button"
-                        onClick={() => handleDeletePost(post.id)}
-                        aria-label="Xóa Khoảng Khắc"
-                        className="absolute right-3 top-3 rounded-full bg-black/55 p-2 text-white/90 hover:bg-rose-600"
-                      >
-                        <Trash2 className="size-3.5" />
-                      </button>
-                    )}
-                    {post.content && (
-                      <div className="pointer-events-none absolute inset-x-4 bottom-3 flex justify-center">
-                        <span className="max-w-full rounded-full bg-black/65 px-4 py-1.5 text-center text-xs font-medium text-white backdrop-blur-xs">
-                          {post.content}
+                        if (y > 78 && isMobileDevice) {
+                          triggerHaptic(12);
+                          setLocketPanel("CAMERA");
+                          return;
+                        }
+                        if (total > 1 && x < -50) {
+                          triggerHaptic(10);
+                          setSnapIndex((safeIdx + 1) % total);
+                        } else if (total > 1 && x > 50) {
+                          triggerHaptic(10);
+                          setSnapIndex((safeIdx - 1 + total) % total);
+                        }
+                      }}
+                      style={{
+                        transform:
+                          dragOffset.x !== 0 || dragOffset.y !== 0
+                            ? `translate3d(${dragOffset.x}px, ${dragOffset.y}px, 0) rotate(${dragOffset.x * 0.04}deg) scale(${isDraggingSnap ? 0.97 : 1})`
+                            : undefined,
+                      }}
+                      className={`relative z-10 size-full touch-none overscroll-none overflow-hidden rounded-[30px] bg-slate-100 shadow-lg ring-1 ring-pink-200 select-none ${
+                        isDraggingSnap ? "" : "transition-transform duration-200 ease-out"
+                      }`}
+                    >
+                      <img
+                        key={post.id}
+                        src={post.imageUrls[0]}
+                        alt={post.content || "Khoảng Khắc 12A6"}
+                        decoding="async"
+                        draggable={false}
+                        onClick={() => setLightboxUrl(post.imageUrls[0])}
+                        className="locket-crossfade size-full cursor-pointer object-cover"
+                      />
+                      {floatingEmojis.map((item) => (
+                        <span
+                          key={item.id}
+                          style={{ left: `${item.x}%` }}
+                          className="locket-emoji-burst pointer-events-none absolute bottom-8 z-20 text-3xl drop-shadow-md"
+                        >
+                          {item.emoji}
                         </span>
-                      </div>
-                    )}
+                      ))}
+                      {total > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              triggerHaptic(10);
+                              setSnapIndex((safeIdx - 1 + total) % total);
+                            }}
+                            aria-label="Ảnh trước"
+                            className="locket-press absolute left-2.5 top-1/2 -translate-y-1/2 rounded-full bg-black/45 p-1.5 text-white hover:bg-black/70"
+                          >
+                            <ChevronLeft className="size-5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              triggerHaptic(10);
+                              setSnapIndex((safeIdx + 1) % total);
+                            }}
+                            aria-label="Ảnh tiếp theo"
+                            className="locket-press absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full bg-black/45 p-1.5 text-white hover:bg-black/70"
+                          >
+                            <ChevronRight className="size-5" />
+                          </button>
+                        </>
+                      )}
+                      {canDelete && (
+                        <button
+                          type="button"
+                          onClick={() => handleDeletePost(post.id)}
+                          aria-label="Xóa Khoảng Khắc"
+                          className="locket-press absolute right-3 top-3 rounded-full bg-black/55 p-2 text-white/90 hover:bg-rose-600"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      )}
+                      {post.content && (
+                        <div className="pointer-events-none absolute inset-x-4 bottom-3 flex justify-center">
+                          <span className="max-w-full rounded-full bg-black/65 px-4 py-1.5 text-center text-xs font-medium text-white backdrop-blur-xs">
+                            {post.content}
+                          </span>
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   {/* Author + Relative Time (Tap to view member profile) */}
