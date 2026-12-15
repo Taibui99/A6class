@@ -19,6 +19,8 @@ model User {
   passwordHash       String?
   mustChangePassword Boolean    @default(true)
   avatarUrl          String?
+  nickname           String?
+  bio                String?
   phone       String?
   dateOfBirth DateTime?
   role        UserRole   @default(STUDENT)

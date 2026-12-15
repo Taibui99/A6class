@@ -3,28 +3,52 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { HOME_PATH } from "@/lib/home";
 import { cn } from "@/lib/utils";
 import { isActivePath, navItems } from "@/components/layout/nav-items";
 
-/**
- * Sidebar navy cho desktop — theo cấu trúc demo: Tổng quan, Học sinh,
- * Điểm danh, Thi đua, Việc lớp, Thời khóa biểu, Thông báo, Công cụ
- * (+ Dữ liệu lớp cho giáo viên). Lọc teacher như NavTabs cũ.
- * Mục đang xem = viên thuốc gradient teal→xanh phát sáng nhẹ.
- */
 export function SidebarNav({ isTeacher }: { isTeacher?: boolean }) {
   const pathname = usePathname();
 
   const tabs = navItems.filter((item) => !item.teacherOnly || isTeacher);
 
-  const primaryHrefs = ["/dashboard", "/students", "/weekly-ranking", "/my-space"];
+  const primaryHrefs = ["/dashboard", "/students", "/praise", "/weekly-ranking", "/my-space"];
   const primaryTabs = tabs.filter((t) => primaryHrefs.includes(t.href));
   const utilityTabs = tabs.filter((t) => !primaryHrefs.includes(t.href));
 
   const renderLink = (tab: (typeof tabs)[number]) => {
     const Icon = tab.icon;
     const active = isActivePath(pathname, tab.href);
+    const isPraise = tab.href === "/praise";
+
+    if (isPraise) {
+      return (
+        <Link
+          key={tab.href}
+          href={tab.href}
+          aria-current={active ? "page" : undefined}
+          className={cn(
+            "flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-[13px] transition-all",
+            active
+              ? "bg-gradient-to-r from-pink-500 to-rose-500 font-bold text-white shadow-sm"
+              : "bg-gradient-to-r from-pink-100/80 via-rose-50 to-sky-50 font-bold text-pink-600 ring-1 ring-pink-200/80 hover:brightness-98"
+          )}
+        >
+          <span className="flex items-center gap-2.5 truncate">
+            <Icon className={cn("size-[17px] shrink-0", active ? "text-white" : "text-pink-500")} aria-hidden />
+            <span className="truncate">{tab.shortLabel}</span>
+          </span>
+          <span
+            className={cn(
+              "rounded-full px-2 py-0.5 text-[10px] font-extrabold",
+              active ? "bg-white/25 text-white" : "bg-pink-500 text-white"
+            )}
+          >
+            Hot
+          </span>
+        </Link>
+      );
+    }
+
     return (
       <Link
         key={tab.href}

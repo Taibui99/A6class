@@ -1,25 +1,55 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { LogOut, Loader2, GraduationCap } from "lucide-react";
+import { usePathname } from "next/navigation";
+import {
+  LogOut,
+  Loader2,
+  GraduationCap,
+  X,
+  UserCircle2,
+  PlusCircle,
+  ChevronRight,
+} from "lucide-react";
 
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { isStaff } from "@/lib/auth/roles";
 import { Button } from "@/components/ui/button";
 import { signOut } from "@/lib/auth/actions";
-import { getInitials } from "@/lib/utils";
+import { cn, getInitials } from "@/lib/utils";
 import type { CurrentUser } from "@/lib/auth/current";
+import { isActivePath, navItems } from "./nav-items";
+import {
+  ApproveArtIcon,
+  FlowerArtIcon,
+  StatsArtIcon,
+  GameArtIcon,
+  AdminArtIcon,
+} from "@/components/ui/lotus-icons";
 
 export function UserMenu({
   user,
   variant = "desktop",
+  isTeacher: isTeacherProp,
 }: {
   user: CurrentUser;
   variant?: "desktop" | "mobile";
+  isTeacher?: boolean;
 }) {
+  const pathname = usePathname();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDrawerOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [drawerOpen]);
 
   function handleSignOut() {
     startTransition(async () => {
@@ -31,29 +61,21 @@ export function UserMenu({
     });
   }
 
-  const isTeacher = isStaff(user.role);
+  const isTeacher = isTeacherProp ?? isStaff(user.role);
+  const utilityHrefs = ["/praise", "/game-duties", "/approvals", "/stats", "/admin"];
+  const utilityItems = navItems.filter(
+    (item) => utilityHrefs.includes(item.href) && (!item.teacherOnly || isTeacher)
+  );
 
   if (variant === "mobile") {
     return (
-      <div className="flex items-center gap-2">
+      <>
         <button
           type="button"
-          onClick={handleSignOut}
-          disabled={pending}
-          aria-label="Đăng xuất"
-          className="inline-flex size-9 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-hover hover:text-text disabled:opacity-50"
-        >
-          {pending ? (
-            <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-          ) : (
-            <LogOut aria-hidden="true" className="size-4" />
-          )}
-        </button>
-        <Link
-          href="/my-space"
-          aria-label="Quản lý tài khoản"
-          title="Quản lý tài khoản"
-          className="rounded-full transition active:scale-95"
+          onClick={() => setDrawerOpen(true)}
+          aria-label="Mở tiện ích & tài khoản"
+          title="Tiện ích & Tài khoản"
+          className="flex items-center gap-1.5 rounded-full bg-white/80 p-0.5 pr-2 ring-1 ring-pink-200/80 transition active:scale-95"
         >
           <Avatar data-size="sm">
             {user.avatarUrl ? (
@@ -61,8 +83,133 @@ export function UserMenu({
             ) : null}
             <AvatarFallback>{getInitials(user.fullName)}</AvatarFallback>
           </Avatar>
-        </Link>
-      </div>
+          <span className="text-[11px] font-bold text-pink-600">Tiện ích</span>
+        </button>
+
+        {/* Side Utility Drawer (slides in from right when tapping Avatar) */}
+        {drawerOpen && (
+          <div
+            className="anim-backdrop fixed inset-0 z-50 flex justify-end bg-slate-950/45 md:hidden"
+            onClick={() => setDrawerOpen(false)}
+          >
+            <aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="Tiện ích & Tài khoản 12A6"
+              className="flex h-full w-[82vw] max-w-xs flex-col justify-between overflow-y-auto border-l border-pink-100 bg-gradient-to-b from-pink-50/90 via-white to-sky-50/70 p-4 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-pink-500">
+                    Tiện ích 12A6
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Đóng"
+                    onClick={() => setDrawerOpen(false)}
+                    className="rounded-full bg-white p-1.5 text-slate-500 ring-1 ring-pink-100 hover:text-pink-600"
+                  >
+                    <X className="size-4" />
+                  </button>
+                </div>
+
+                {/* User Profile Card */}
+                <Link
+                  href="/my-space"
+                  onClick={() => setDrawerOpen(false)}
+                  className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-xs ring-1 ring-pink-100 transition active:scale-[0.98]"
+                >
+                  <Avatar>
+                    {user.avatarUrl ? (
+                      <AvatarImage src={user.avatarUrl} alt={user.fullName} />
+                    ) : null}
+                    <AvatarFallback>{getInitials(user.fullName)}</AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-extrabold text-slate-900">{user.fullName}</p>
+                    <p className="text-[11px] font-medium text-pink-600">
+                      Xem &amp; chỉnh sửa hồ sơ
+                    </p>
+                  </div>
+                  <ChevronRight className="size-4 shrink-0 text-slate-400" />
+                </Link>
+
+                {/* Utility List */}
+                <div className="space-y-1.5">
+                  <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    Tính năng mở rộng
+                  </p>
+                  {utilityItems.map((item) => {
+                    const active = isActivePath(pathname, item.href);
+                    const ArtIcon =
+                      item.href === "/praise"
+                        ? FlowerArtIcon
+                        : item.href === "/game-duties"
+                          ? GameArtIcon
+                          : item.href === "/approvals"
+                            ? ApproveArtIcon
+                            : item.href === "/stats"
+                              ? StatsArtIcon
+                              : AdminArtIcon;
+
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setDrawerOpen(false)}
+                        className={cn(
+                          "flex items-center gap-3 rounded-2xl px-3 py-2.5 text-xs font-bold transition active:scale-[0.98]",
+                          active
+                            ? "bg-pink-100/80 text-pink-700 ring-1 ring-pink-200"
+                            : "bg-white/90 text-slate-700 ring-1 ring-pink-100/70 hover:bg-pink-50/50"
+                        )}
+                      >
+                        <ArtIcon className="size-6 shrink-0" />
+                        <span className="flex-1 truncate">{item.label}</span>
+                        <ChevronRight className="size-3.5 text-slate-300" />
+                      </Link>
+                    );
+                  })}
+
+                  <Link
+                    href="/my-space"
+                    onClick={() => setDrawerOpen(false)}
+                    className="flex items-center gap-3 rounded-2xl bg-white/90 px-3 py-2.5 text-xs font-bold text-slate-700 ring-1 ring-pink-100/70 transition active:scale-[0.98]"
+                  >
+                    <UserCircle2 className="size-6 shrink-0 text-sky-500" />
+                    <span className="flex-1 truncate">Tùy chỉnh Avatar &amp; Biệt danh</span>
+                    <ChevronRight className="size-3.5 text-slate-300" />
+                  </Link>
+                </div>
+
+                <Link
+                  href="/students"
+                  onClick={() => setDrawerOpen(false)}
+                  className="flex w-full items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-pink-400 via-rose-400 to-sky-400 py-3 text-xs font-bold text-white shadow-sm transition active:scale-[0.98]"
+                >
+                  <PlusCircle className="size-4" />
+                  <span>Mở Sổ điểm &amp; Chấm ngay</span>
+                </Link>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={pending}
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-rose-50/70 py-2.5 text-xs font-bold text-rose-600 transition hover:bg-rose-100 disabled:opacity-50"
+              >
+                {pending ? (
+                  <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+                ) : (
+                  <LogOut aria-hidden="true" className="size-4" />
+                )}
+                <span>Đăng xuất</span>
+              </button>
+            </aside>
+          </div>
+        )}
+      </>
     );
   }
 

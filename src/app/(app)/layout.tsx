@@ -97,7 +97,7 @@ export default async function AppLayout({
             </div>
           </Link>
           <div className="flex shrink-0 items-center gap-2">
-            <UserMenu user={user} variant="mobile" />
+            <UserMenu user={user} variant="mobile" isTeacher={isTeacher} />
           </div>
         </header>
 

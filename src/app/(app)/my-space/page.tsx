@@ -9,7 +9,14 @@ export default async function MySpacePage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const cls = await prisma.class.findFirst();
+  const [cls, profileRow] = await Promise.all([
+    prisma.class.findFirst(),
+    prisma.user.findUnique({
+      where: { id: user.id },
+      select: { avatarUrl: true, nickname: true, bio: true },
+    }),
+  ]);
+
   const membership = cls
     ? await prisma.classMembership.findFirst({
         where: { classId: cls.id, userId: user.id },
@@ -17,7 +24,7 @@ export default async function MySpacePage() {
       })
     : null;
 
-  const [myLogs, allStudentPoints] = await Promise.all([
+  const [myLogs, allStudentPoints, myMomentsCount] = await Promise.all([
     cls
       ? prisma.pointTransaction.findMany({
           where: { classId: cls.id, targetUserId: user.id },
@@ -37,6 +44,11 @@ export default async function MySpacePage() {
           _sum: { amount: true },
         })
       : Promise.resolve([]),
+    cls
+      ? prisma.post.count({
+          where: { classId: cls.id, authorId: user.id },
+        })
+      : Promise.resolve(0),
   ]);
 
   const approvedPoints = myLogs
@@ -51,10 +63,15 @@ export default async function MySpacePage() {
   return (
     <MySpaceClient
       fullName={user.fullName}
+      email={user.email}
       role={user.role}
       teamName={membership?.team?.name ?? (user.role === "STUDENT" ? "Chưa phân tổ" : "GVCN")}
+      initialAvatarUrl={profileRow?.avatarUrl ?? null}
+      initialNickname={profileRow?.nickname ?? ""}
+      initialBio={profileRow?.bio ?? ""}
       totalPoints={approvedPoints}
       rank={rankIndex >= 0 ? rankIndex + 1 : null}
+      momentsCount={myMomentsCount}
       logs={myLogs.map((l) => ({
         id: l.id,
         amount: l.amount,
