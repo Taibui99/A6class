@@ -130,9 +130,9 @@ export default async function DashboardPage() {
   const weekLabel = activePeriod?.name ?? `Tuần ${latestDuty?.weekNumber ?? 1}`;
 
   return (
-    <div className="space-y-5">
-      {/* 1. PINK FLORAL HERO CARD */}
-      <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#EC4899] via-[#F43F5E] to-[#FB7185] p-5 text-white shadow-[0_12px_32px_rgba(236,72,153,0.28)] sm:p-7">
+    <div className="space-y-4">
+      {/* 1. CLEAN HERO CARD */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-rose-500 via-pink-500 to-rose-400 p-4 text-white shadow-sm sm:p-6">
         <div className="pointer-events-none absolute -right-10 -top-10 size-48 rounded-full bg-amber-200/25 blur-2xl" />
         <svg
           className="pointer-events-none absolute right-3 top-2 size-36 opacity-20 sm:size-44"
@@ -202,7 +202,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* 2. HORIZONTAL STORY AVATAR STRIP — GƯƠNG MẶT TUẦN */}
-      <div className="rounded-3xl border border-pink-100 bg-white p-4 shadow-xs">
+      <div className="rounded-2xl border border-slate-200/70 bg-white p-3.5 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
         <div className="mb-3 flex items-center justify-between">
           <span className="flex items-center gap-1.5 text-xs font-extrabold text-slate-800">
             <Sparkles className="size-4 text-rose-500" />
@@ -338,9 +338,9 @@ export default async function DashboardPage() {
       </div>
 
       {/* 4. GROUP RANKING & RECENT FEED */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="overflow-hidden rounded-3xl border border-pink-100 bg-white shadow-xs">
-          <div className="flex items-center justify-between border-b border-rose-50 px-5 py-4">
+      <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+        <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5">
             <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900">
               <Crown className="size-4 text-amber-500" />
               <span>Đua Top Tổ {weekLabel}</span>
@@ -387,8 +387,8 @@ export default async function DashboardPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-3xl border border-pink-100 bg-white shadow-xs">
-          <div className="flex items-center justify-between border-b border-rose-50 px-5 py-4">
+        <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5">
             <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900">
               <Trophy className="size-4 text-rose-500" />
               <span>Hoạt động gần đây</span>

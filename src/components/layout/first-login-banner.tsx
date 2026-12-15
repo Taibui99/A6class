@@ -7,7 +7,14 @@ import { Key, ShieldAlert, X } from "lucide-react";
 
 export function FirstLoginBanner({ isTeacher }: { isTeacher: boolean }) {
   const router = useRouter();
-  const [dismissed, setDismissed] = useState(false);
+  const [dismissed, setDismissed] = useState(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return sessionStorage.getItem("a6_first_login_dismissed") === "1";
+    } catch {
+      return false;
+    }
+  });
   const [openModal, setOpenModal] = useState(false);
   const [currentPassword, setCurrentPassword] = useState(isTeacher ? "admin123" : "123456");
   const [newPassword, setNewPassword] = useState("");
@@ -43,28 +50,37 @@ export function FirstLoginBanner({ isTeacher }: { isTeacher: boolean }) {
     }
   };
 
+  const dismiss = () => {
+    setDismissed(true);
+    try {
+      sessionStorage.setItem("a6_first_login_dismissed", "1");
+    } catch {
+      // ignore
+    }
+  };
+
   return (
     <>
-      <div className="mb-4 flex flex-col justify-between gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 shadow-2xs sm:flex-row sm:items-center">
-        <div className="flex items-center gap-2">
+      <div className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-amber-200/90 bg-amber-50/90 px-3 py-2 text-xs text-amber-950">
+        <div className="flex min-w-0 items-center gap-2">
           <ShieldAlert className="size-4 shrink-0 text-amber-600" />
-          <span>
-            <strong>Đăng nhập lần đầu:</strong> Bạn đang dùng mật khẩu mặc định. Hãy đổi mật khẩu riêng để bảo vệ tài khoản!
+          <span className="truncate font-medium">
+            Đang dùng mật khẩu mặc định — hãy đổi mật khẩu riêng
           </span>
         </div>
-        <div className="flex items-center gap-2 self-end sm:self-auto">
+        <div className="flex shrink-0 items-center gap-1.5">
           <button
             onClick={() => setOpenModal(true)}
-            className="rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-amber-600"
+            className="rounded-lg bg-amber-500 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-amber-600"
           >
-            Đổi mật khẩu ngay
+            Đổi MK
           </button>
           <button
-            onClick={() => setDismissed(true)}
+            onClick={dismiss}
             className="rounded-lg p-1 text-amber-700 hover:bg-amber-200/50"
             title="Để sau"
           >
-            <X className="size-4" />
+            <X className="size-3.5" />
           </button>
         </div>
       </div>

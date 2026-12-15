@@ -21,9 +21,9 @@ export default async function AppLayout({
   const isTeacher = isStaff(user.role);
 
   return (
-    <div className="min-h-dvh bg-[#FFF7FA] md:grid md:grid-cols-[248px_minmax(0,1fr)]" style={{ backgroundImage: "radial-gradient(rgba(236, 72, 153, 0.08) 1.5px, transparent 1.5px)", backgroundSize: "24px 24px" }}>
-      {/* Sidebar trắng-hồng hoa đào cho desktop */}
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-5 overflow-y-auto border-r border-pink-100 bg-white/95 p-4 backdrop-blur-md md:flex">
+    <div className="min-h-dvh bg-[#F8F9FB] md:grid md:grid-cols-[248px_minmax(0,1fr)]">
+      {/* Sidebar sạch gọn cho desktop */}
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-5 overflow-y-auto border-r border-slate-200/70 bg-white p-4 md:flex">
         <div className="flex items-center gap-2.5 px-1 pt-1">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-rose-500 via-pink-500 to-amber-400 text-base text-white shadow-sm">
             🌸
@@ -41,14 +41,14 @@ export default async function AppLayout({
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        {/* Top bar gọn cho điện thoại */}
-        <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-pink-100 bg-white/95 px-4 backdrop-blur-xl md:hidden">
+        {/* Top bar gọn kiểu iOS / Zalo cho điện thoại */}
+        <header className="sticky top-0 z-40 flex h-12 items-center justify-between gap-3 border-b border-slate-200/70 bg-white/95 px-4 backdrop-blur-md md:hidden">
           <Link href="/dashboard" className="flex items-center gap-2">
-            <span className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-tr from-rose-500 to-pink-500 text-sm text-white shadow-2xs">
+            <span className="flex size-7 items-center justify-center rounded-lg bg-gradient-to-tr from-rose-500 to-pink-500 text-xs text-white">
               🌸
             </span>
-            <span className="text-base font-black tracking-tight text-slate-900">
-              A6<span className="text-rose-500">CLASS</span>
+            <span className="text-[15px] font-extrabold tracking-tight text-slate-900">
+              Lớp 12A6
             </span>
           </Link>
           <div className="flex shrink-0 items-center gap-2">
@@ -56,9 +56,9 @@ export default async function AppLayout({
           </div>
         </header>
 
-        {/* Main content: padding đáy = chiều cao floating pill + safe-area */}
-        <main className="flex-1 pb-[calc(100px+env(safe-area-inset-bottom))] md:pb-8">
-          <div className="mx-auto w-full max-w-6xl px-3 py-5 sm:px-6 lg:px-8">
+        {/* Main content */}
+        <main className="flex-1 pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-8">
+          <div className="mx-auto w-full max-w-6xl px-3.5 py-3.5 sm:px-6 sm:py-5 lg:px-8">
             {user.mustChangePassword && <FirstLoginBanner isTeacher={isTeacher} />}
             <AnimatedPage>{children}</AnimatedPage>
           </div>

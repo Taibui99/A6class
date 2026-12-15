@@ -1,12 +1,3 @@
-"use client";
-
-import { usePathname } from "next/navigation";
-
 export function AnimatedPage({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  return (
-    <div key={pathname} className="animate-page-enter">
-      {children}
-    </div>
-  );
+  return <>{children}</>;
 }

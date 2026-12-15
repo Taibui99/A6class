@@ -33,21 +33,20 @@ export function BottomNav() {
     <>
       {menuOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end bg-slate-900/45 p-3 md:hidden"
+          className="fixed inset-0 z-50 flex items-end bg-slate-900/40 md:hidden"
           onClick={() => setMenuOpen(false)}
         >
           <div
-            className="w-full rounded-3xl border border-pink-200 bg-white p-4 shadow-2xl"
+            className="w-full rounded-t-3xl bg-white p-4 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mb-3 flex items-center justify-between border-b border-pink-100 pb-2.5">
-              <span className="text-sm font-extrabold text-[#173B82]">
-                🌸 Chức năng Lớp 12A6
-              </span>
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-200" />
+            <div className="mb-3 flex items-center justify-between px-1">
+              <span className="text-sm font-bold text-slate-900">Tiện ích lớp 12A6</span>
               <button
                 type="button"
                 onClick={() => setMenuOpen(false)}
-                className="rounded-xl p-1 text-slate-400 hover:bg-pink-50"
+                className="rounded-full p-1 text-slate-400 hover:bg-slate-100"
               >
                 <X className="size-4" />
               </button>
@@ -62,10 +61,10 @@ export function BottomNav() {
                     href={item.href}
                     onClick={() => setMenuOpen(false)}
                     className={cn(
-                      "flex items-center gap-2 rounded-2xl border px-3 py-2.5 text-xs font-bold transition",
+                      "flex items-center gap-2.5 rounded-2xl border px-3.5 py-3 text-xs font-semibold transition",
                       active
-                        ? "border-rose-300 bg-gradient-to-r from-[#EC4899] to-[#F43F5E] text-white"
-                        : "border-pink-100 bg-pink-50/50 text-slate-700 hover:bg-pink-100/70"
+                        ? "border-rose-200 bg-rose-50 text-rose-600"
+                        : "border-slate-100 bg-slate-50/70 text-slate-700 hover:bg-slate-100"
                     )}
                   >
                     <Icon className="size-4 shrink-0" />
@@ -78,7 +77,8 @@ export function BottomNav() {
         </div>
       )}
 
-      <div className="fixed inset-x-3 bottom-2.5 z-40 rounded-full border border-rose-200/80 bg-white/90 px-2 shadow-[0_8px_28px_rgba(236,72,153,0.18)] backdrop-blur-xl md:hidden">
+      {/* Docked iOS-style Tab Bar */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/80 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
         <nav className="grid h-14 grid-cols-5 items-center">
           {primaryItems.map((item) => {
             const Icon = item.icon;
@@ -90,12 +90,12 @@ export function BottomNav() {
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition-all",
-                  isActive ? "scale-105 text-rose-600" : "text-slate-400"
+                  "flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors",
+                  isActive ? "text-rose-600" : "text-slate-400"
                 )}
               >
                 <Icon
-                  className={cn("size-4 shrink-0", isActive ? "stroke-[2.5]" : "stroke-[1.9]")}
+                  className={cn("size-[19px] shrink-0", isActive ? "stroke-[2.3]" : "stroke-[1.8]")}
                   aria-hidden
                 />
                 <span className="truncate">{item.label}</span>
@@ -107,12 +107,12 @@ export function BottomNav() {
             type="button"
             onClick={() => setMenuOpen(true)}
             className={cn(
-              "flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition-all",
-              menuOpen ? "scale-105 text-rose-600" : "text-slate-400"
+              "flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors",
+              menuOpen ? "text-rose-600" : "text-slate-400"
             )}
           >
-            <LayoutGrid className="size-4 shrink-0 stroke-[1.9]" aria-hidden />
-            <span className="truncate">Menu</span>
+            <LayoutGrid className="size-[19px] shrink-0 stroke-[1.8]" aria-hidden />
+            <span className="truncate">Thêm</span>
           </button>
         </nav>
       </div>
