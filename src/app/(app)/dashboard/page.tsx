@@ -96,7 +96,8 @@ export default async function DashboardPage() {
     points: pointsByUser.get(m.user.id) ?? 0,
   }));
 
-  const top6Weekly = [...students]
+  const top6Weekly = students
+    .filter((s) => s.points > 0)
     .sort((a, b) => b.points - a.points || a.fullName.localeCompare(b.fullName, "vi"))
     .slice(0, 6);
 
@@ -339,38 +340,44 @@ export default async function DashboardPage() {
                 Cả lớp →
               </Link>
             </div>
-            <div className="grid grid-cols-3 gap-2">
-              {top6Weekly.map((st, idx) => {
-                const parts = st.fullName.trim().split(/\s+/);
-                const shortName = parts.slice(-2).join(" ");
-                const initial = parts[parts.length - 1]?.charAt(0) ?? "A";
-                return (
-                  <Link
-                    key={st.id}
-                    href="/students"
-                    className="flex min-w-0 flex-col items-center gap-1 rounded-2xl p-2 transition hover:bg-pink-50/50 active:scale-95"
-                  >
-                    <div
-                      className={`flex size-10 items-center justify-center rounded-full text-xs font-bold ${
-                        idx === 0 && st.points > 0
-                          ? "bg-gradient-to-br from-pink-400 to-rose-400 text-white ring-4 ring-pink-100"
-                          : idx % 2 === 0
-                            ? "bg-pink-100/80 text-pink-700"
-                            : "bg-sky-100/80 text-sky-700"
-                      }`}
+            {top6Weekly.length === 0 ? (
+              <p className="py-6 text-center text-xs text-slate-400">
+                Chưa có học sinh nào có điểm dương trong {weekLabel}.
+              </p>
+            ) : (
+              <div className="grid grid-cols-3 gap-2">
+                {top6Weekly.map((st, idx) => {
+                  const parts = st.fullName.trim().split(/\s+/);
+                  const shortName = parts.slice(-2).join(" ");
+                  const initial = parts[parts.length - 1]?.charAt(0) ?? "A";
+                  return (
+                    <Link
+                      key={st.id}
+                      href="/students"
+                      className="flex min-w-0 flex-col items-center gap-1 rounded-2xl p-2 transition hover:bg-pink-50/50 active:scale-95"
                     >
-                      {initial}
-                    </div>
-                    <span className="w-full truncate text-center text-[11px] font-semibold text-slate-700">
-                      {shortName}
-                    </span>
-                    <span className="text-[10px] font-semibold tabular-nums text-amber-700">
-                      {st.points > 0 ? `+${st.points}` : st.points}đ
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
+                      <div
+                        className={`flex size-10 items-center justify-center rounded-full text-xs font-bold ${
+                          idx === 0
+                            ? "bg-gradient-to-br from-pink-400 to-rose-400 text-white ring-4 ring-pink-100"
+                            : idx % 2 === 0
+                              ? "bg-pink-100/80 text-pink-700"
+                              : "bg-sky-100/80 text-sky-700"
+                        }`}
+                      >
+                        {initial}
+                      </div>
+                      <span className="w-full truncate text-center text-[11px] font-semibold text-slate-700">
+                        {shortName}
+                      </span>
+                      <span className="text-[10px] font-semibold tabular-nums text-amber-700">
+                        +{st.points}đ
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* TRÒ CHƠI TUẦN */}
@@ -403,23 +410,29 @@ export default async function DashboardPage() {
               </Link>
             </div>
             <div className="divide-y divide-pink-100/40">
-              {top6Weekly.slice(0, 5).map((st, i) => (
-                <Link
-                  key={st.id}
-                  href="/students"
-                  className="flex items-center justify-between px-4 py-2.5 text-xs transition hover:bg-pink-50/35"
-                >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span className={`w-5 font-bold tabular-nums ${i === 0 && st.points > 0 ? "text-pink-600" : "text-slate-400"}`}>
-                      #{i + 1}
+              {top6Weekly.length === 0 ? (
+                <p className="px-4 py-6 text-center text-xs text-slate-400">
+                  Chưa có học sinh nào ghi điểm trong {weekLabel}.
+                </p>
+              ) : (
+                top6Weekly.slice(0, 5).map((st, i) => (
+                  <Link
+                    key={st.id}
+                    href="/students"
+                    className="flex items-center justify-between px-4 py-2.5 text-xs transition hover:bg-pink-50/35"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span className={`w-5 font-bold tabular-nums ${i === 0 ? "text-pink-600" : "text-slate-400"}`}>
+                        #{i + 1}
+                      </span>
+                      <span className="truncate font-semibold text-slate-800">{st.fullName}</span>
+                    </div>
+                    <span className="shrink-0 font-bold tabular-nums text-amber-700">
+                      +{st.points}đ
                     </span>
-                    <span className="truncate font-semibold text-slate-800">{st.fullName}</span>
-                  </div>
-                  <span className="shrink-0 font-bold tabular-nums text-amber-700">
-                    {st.points > 0 ? `+${st.points}` : st.points}đ
-                  </span>
-                </Link>
-              ))}
+                  </Link>
+                ))
+              )}
             </div>
           </div>
         </div>
