@@ -8,13 +8,16 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Film,
   Grid3X3,
   Heart,
   ImagePlus,
   Images,
   LayoutGrid,
   MessageCircle,
+  Pause,
   Pin,
+  Play,
   RefreshCw,
   Send,
   Share2,
@@ -22,6 +25,7 @@ import {
   Sparkles,
   Timer,
   Trash2,
+  User,
   X,
   Zap,
   ZapOff,
@@ -206,6 +210,12 @@ export function PraiseHubClient({
   const [countdown, setCountdown] = useState<number | null>(null);
   const [focusPoint, setFocusPoint] = useState<{ x: number; y: number } | null>(null);
   const [chatPostId, setChatPostId] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [floatingEmojis, setFloatingEmojis] = useState<Array<{ id: number; emoji: string; x: number }>>([]);
+  const [profileAuthor, setProfileAuthor] = useState<{ id: string; name: string; role: string } | null>(null);
+  const [recapOpen, setRecapOpen] = useState(false);
+  const [recapIdx, setRecapIdx] = useState(0);
+  const [recapPlaying, setRecapPlaying] = useState(true);
   const cameraBoxRef = useRef<HTMLDivElement | null>(null);
   const historyBoxRef = useRef<HTMLDivElement | null>(null);
   const touchStartXRef = useRef<number | null>(null);
@@ -219,6 +229,16 @@ export function PraiseHubClient({
     };
     detectMobile();
   }, []);
+
+  const triggerHaptic = (ms = 12) => {
+    try {
+      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+        navigator.vibrate(ms);
+      }
+    } catch {
+      // ignore unsupported devices
+    }
+  };
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -357,6 +377,7 @@ export function PraiseHubClient({
     if (!video) return;
 
     setShutterFlash(true);
+    triggerHaptic(14);
     setTimeout(() => setShutterFlash(false), flashOn ? 280 : 160);
 
     // Prefer hardware sensor capture via ImageCapture API when available
@@ -577,6 +598,10 @@ export function PraiseHubClient({
     e.preventDefault();
     if (!locketPhoto) return;
     setPostingLocket(true);
+    setUploadProgress(28);
+    const progTimer = setInterval(() => {
+      setUploadProgress((p) => (p !== null && p < 86 ? p + 12 : p));
+    }, 180);
     try {
       const res = await fetch("/api/posts", {
         method: "POST",
@@ -589,6 +614,8 @@ export function PraiseHubClient({
       });
       const json = await res.json();
       if (res.ok && json.post) {
+        setUploadProgress(100);
+        triggerHaptic(18);
         const newLocket: SocialPost = {
           id: json.post.id,
           shareCode: json.post.shareCode ?? null,
@@ -612,11 +639,30 @@ export function PraiseHubClient({
         showToast(json.error || "Không thể đăng Khoảng Khắc.");
       }
     } finally {
+      clearInterval(progTimer);
+      setUploadProgress(null);
       setPostingLocket(false);
     }
   };
 
+  const spawnEmojiBurst = (emoji: string) => {
+    const base = Date.now();
+    const burst = [
+      { id: base + 1, emoji, x: 25 + Math.random() * 15 },
+      { id: base + 2, emoji, x: 45 + Math.random() * 12 },
+      { id: base + 3, emoji, x: 60 + Math.random() * 15 },
+    ];
+    setFloatingEmojis((prev) => [...prev, ...burst]);
+    setTimeout(() => {
+      const ids = new Set(burst.map((b) => b.id));
+      setFloatingEmojis((prev) => prev.filter((item) => !ids.has(item.id)));
+    }, 700);
+  };
+
   const handleReact = async (postId: string, type: ReactionKind) => {
+    triggerHaptic(10);
+    const meta = REACTIONS.find((r) => r.type === type);
+    if (meta) spawnEmojiBurst(meta.emoji);
     // Optimistic update
     setPosts((prev) =>
       prev.map((p) => {
@@ -747,6 +793,14 @@ export function PraiseHubClient({
       ? allLocketPosts.filter((p) => p.authorId === currentUserId)
       : allLocketPosts;
 
+  useEffect(() => {
+    if (!recapOpen || !recapPlaying || locketPosts.length <= 1) return;
+    const iv = setInterval(() => {
+      setRecapIdx((i) => (i + 1) % locketPosts.length);
+    }, 2400);
+    return () => clearInterval(iv);
+  }, [recapOpen, recapPlaying, locketPosts.length]);
+
   const renderReactionsAndComments = (post: SocialPost) => (
     <>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-pink-100/70 pt-3">
@@ -830,18 +884,55 @@ export function PraiseHubClient({
   return (
     <div className="lotus-canvas min-h-dvh px-3 py-4 sm:px-6 sm:py-6">
       <div className="anim-tab mx-auto max-w-5xl space-y-4">
-        {/* Standalone Top Bar */}
+        {/* Standalone Top Bar (Adapts cleanly when in dedicated Khoảng Khắc 12A6 mode) */}
         <div className="flex items-center justify-between gap-2">
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-xs ring-1 ring-pink-100 transition hover:bg-pink-50"
-          >
-            <ArrowLeft className="size-3.5" />
-            <span>Về A6Class</span>
-          </Link>
-          <span className="rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-bold text-pink-600 ring-1 ring-pink-100">
-            Ứng dụng Vườn hoa &amp; Khoảng Khắc 12A6
-          </span>
+          {activeTab === "LOCKET" ? (
+            <button
+              type="button"
+              onClick={() => setActiveTab("POSTS")}
+              className="locket-press inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-bold text-pink-600 shadow-xs ring-1 ring-pink-200 hover:bg-pink-50"
+            >
+              <ArrowLeft className="size-3.5" />
+              <span>Vườn hoa</span>
+            </button>
+          ) : (
+            <Link
+              href="/dashboard"
+              className="locket-press inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-xs ring-1 ring-pink-100 transition hover:bg-pink-50"
+            >
+              <ArrowLeft className="size-3.5" />
+              <span>Về A6Class</span>
+            </Link>
+          )}
+
+          {activeTab === "LOCKET" ? (
+            <div className="flex items-center gap-2">
+              {locketPosts.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRecapIdx(0);
+                    setRecapPlaying(true);
+                    setRecapOpen(true);
+                  }}
+                  className="locket-press inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-pink-400 to-rose-400 px-3.5 py-2 text-xs font-bold text-white shadow-xs"
+                >
+                  <Film className="size-3.5" />
+                  <span>Recap 12A6</span>
+                </button>
+              )}
+              <Link
+                href="/dashboard"
+                className="locket-press rounded-full bg-white/90 px-3 py-2 text-[11px] font-bold text-slate-600 ring-1 ring-pink-100 hover:bg-pink-50"
+              >
+                Trang chủ
+              </Link>
+            </div>
+          ) : (
+            <span className="rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-bold text-pink-600 ring-1 ring-pink-100">
+              Ứng dụng Vườn hoa &amp; Khoảng Khắc 12A6
+            </span>
+          )}
         </div>
 
         {toast && (
@@ -850,7 +941,8 @@ export function PraiseHubClient({
           </div>
         )}
 
-      {/* Header + 2-Tab Switcher */}
+      {/* Header + 2-Tab Switcher (Hidden in dedicated Khoảng Khắc 12A6 mode) */}
+      {activeTab === "POSTS" && (
       <div className="lotus-banner rounded-3xl p-5 text-white shadow-sm sm:p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
@@ -859,12 +951,10 @@ export function PraiseHubClient({
               Vườn hoa &amp; Khoảnh khắc 12A6
             </span>
             <h1 className="mt-2 text-2xl font-extrabold tracking-tight">
-              {activeTab === "POSTS" ? "Bảng tin & Lời khen GVCN" : "Khoảng Khắc 12A6"}
+              Bảng tin &amp; Lời khen GVCN
             </h1>
             <p className="mt-0.5 text-xs text-white/90">
-              {activeTab === "POSTS"
-                ? "Đăng bài, thả cảm xúc, bình luận và chia sẻ link bài đăng cho các lớp khác."
-                : "Chụp ảnh trực tiếp trên web để lưu giữ khoảnh khắc cùng cả lớp."}
+              Đăng bài, thả cảm xúc, bình luận và chia sẻ link bài đăng cho các lớp khác.
             </p>
           </div>
 
@@ -872,9 +962,7 @@ export function PraiseHubClient({
             <button
               type="button"
               onClick={() => setActiveTab("POSTS")}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
-                activeTab === "POSTS" ? "bg-white text-pink-600 shadow-xs" : "text-white hover:bg-white/10"
-              }`}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-bold text-pink-600 shadow-xs transition"
             >
               <Sparkles className="size-3.5" />
               Bài đăng ({feedPosts.length})
@@ -882,9 +970,7 @@ export function PraiseHubClient({
             <button
               type="button"
               onClick={() => setActiveTab("LOCKET")}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
-                activeTab === "LOCKET" ? "bg-white text-pink-600 shadow-xs" : "text-white hover:bg-white/10"
-              }`}
+              className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white transition hover:bg-white/10"
             >
               <Camera className="size-3.5" />
               Khoảng Khắc 12A6 ({locketPosts.length})
@@ -892,6 +978,7 @@ export function PraiseHubClient({
           </div>
         </div>
       </div>
+      )}
 
       {/* TAB 1: BÀI ĐĂNG & LỜI KHEN GVCN */}
       {activeTab === "POSTS" && (
@@ -1345,35 +1432,45 @@ export function PraiseHubClient({
 
               {/* Locket Bottom Shutter Controls */}
               {locketPhoto ? (
-                <form onSubmit={handlePublishLocket} className="mt-4 flex items-center justify-between gap-3 px-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLocketPhoto(null);
-                      void startCamera(facingMode);
-                    }}
-                    className="rounded-full bg-pink-50 px-4 py-2.5 text-xs font-bold text-slate-700 ring-1 ring-pink-100"
-                  >
-                    Chụp lại
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={postingLocket}
-                    className="flex size-16 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-sky-400 text-white shadow-lg ring-4 ring-pink-200 transition active:scale-90 disabled:opacity-50"
-                    aria-label="Gửi Khoảng Khắc"
-                  >
-                    <Send className="size-6" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLocketPhoto(null);
-                      setLocketCaption("");
-                    }}
-                    className="rounded-full bg-slate-100 px-4 py-2.5 text-xs font-bold text-slate-600"
-                  >
-                    Hủy
-                  </button>
+                <form onSubmit={handlePublishLocket} className="mt-4 space-y-2.5 px-2">
+                  {uploadProgress !== null && (
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-pink-100">
+                      <div
+                        style={{ width: `${uploadProgress}%` }}
+                        className="h-full rounded-full bg-gradient-to-r from-pink-400 via-rose-400 to-sky-400 transition-all duration-200"
+                      />
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLocketPhoto(null);
+                        void startCamera(facingMode);
+                      }}
+                      className="locket-press rounded-full bg-pink-50 px-4 py-2.5 text-xs font-bold text-slate-700 ring-1 ring-pink-100"
+                    >
+                      Chụp lại
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={postingLocket}
+                      className="locket-press flex size-16 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-sky-400 text-white shadow-lg ring-4 ring-pink-200 disabled:opacity-50"
+                      aria-label="Gửi Khoảng Khắc"
+                    >
+                      <Send className="size-6" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLocketPhoto(null);
+                        setLocketCaption("");
+                      }}
+                      className="locket-press rounded-full bg-slate-100 px-4 py-2.5 text-xs font-bold text-slate-600"
+                    >
+                      Hủy
+                    </button>
+                  </div>
                 </form>
               ) : (
                 <div className="mt-4 flex items-center justify-around px-2">
@@ -1518,15 +1615,25 @@ export function PraiseHubClient({
                     </button>
                   </div>
 
-                  {/* Squircle Photo */}
+                  {/* Squircle Photo (Crossfade + Floating Emoji Burst) */}
                   <div className="relative aspect-square overflow-hidden rounded-[30px] bg-slate-100 ring-1 ring-pink-100">
                     <img
+                      key={post.id}
                       src={post.imageUrls[0]}
                       alt={post.content || "Khoảng Khắc 12A6"}
                       decoding="async"
                       onClick={() => setLightboxUrl(post.imageUrls[0])}
-                      className="size-full cursor-pointer object-cover"
+                      className="locket-crossfade size-full cursor-pointer object-cover"
                     />
+                    {floatingEmojis.map((item) => (
+                      <span
+                        key={item.id}
+                        style={{ left: `${item.x}%` }}
+                        className="locket-emoji-burst pointer-events-none absolute bottom-8 z-20 text-3xl drop-shadow-md"
+                      >
+                        {item.emoji}
+                      </span>
+                    ))}
                     {safeIdx > 0 && (
                       <button
                         type="button"
@@ -1566,13 +1673,25 @@ export function PraiseHubClient({
                     )}
                   </div>
 
-                  {/* Author + Relative Time */}
-                  <div className="mt-3 flex items-center justify-center gap-2">
-                    <span className="flex size-6 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-amber-300 text-[10px] font-black text-white">
-                      {post.authorName.trim().split(" ").pop()?.charAt(0) ?? "A"}
-                    </span>
-                    <span className="text-xs font-bold text-slate-900">{post.authorName}</span>
-                    <span className="text-xs text-slate-400">{formatRelativeVi(post.createdAt)}</span>
+                  {/* Author + Relative Time (Tap to view member profile) */}
+                  <div className="mt-3 flex items-center justify-center">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setProfileAuthor({
+                          id: post.authorId,
+                          name: post.authorName,
+                          role: post.authorRole,
+                        })
+                      }
+                      className="locket-press inline-flex items-center gap-2 rounded-full px-2.5 py-1 hover:bg-pink-50"
+                    >
+                      <span className="flex size-6 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-amber-300 text-[10px] font-black text-white">
+                        {post.authorName.trim().split(" ").pop()?.charAt(0) ?? "A"}
+                      </span>
+                      <span className="text-xs font-bold text-slate-900">{post.authorName}</span>
+                      <span className="text-xs text-slate-400">{formatRelativeVi(post.createdAt)}</span>
+                    </button>
                   </div>
 
                   {/* Inline Reply + Quick Emoji Reactions */}
@@ -1810,16 +1929,184 @@ export function PraiseHubClient({
         );
       })()}
 
-      {/* Lightbox */}
+      {/* Member Profile Sheet */}
+      {profileAuthor && (() => {
+        const memberMoments = allLocketPosts.filter((p) => p.authorId === profileAuthor.id);
+        const isMemberTeacher = profileAuthor.role === "TEACHER" || profileAuthor.role === "ADMIN";
+        return (
+          <div
+            className="anim-backdrop fixed inset-0 z-[105] flex items-end justify-center bg-slate-950/45 p-3 sm:items-center"
+            onClick={() => setProfileAuthor(null)}
+          >
+            <div
+              className="anim-sheet soft-card w-full max-w-sm rounded-[28px] bg-white p-5 text-slate-900 shadow-2xl ring-1 ring-pink-200/70"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="flex size-12 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-amber-300 text-base font-black text-white">
+                    {profileAuthor.name.trim().split(" ").pop()?.charAt(0) ?? "A"}
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-slate-900">{profileAuthor.name}</p>
+                    <p className="text-[11px] font-semibold text-pink-600">
+                      {isMemberTeacher ? "Giáo viên chủ nhiệm" : "Thành viên Lớp 12A6"}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setProfileAuthor(null)}
+                  className="rounded-full bg-pink-50 p-1.5 text-slate-600"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+              <div className="mt-4 flex items-center justify-between rounded-2xl bg-pink-50/70 px-4 py-3 text-xs">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+                  <User className="size-4 text-pink-500" />
+                  Khoảng Khắc đã chia sẻ
+                </span>
+                <span className="text-sm font-extrabold text-pink-600">{memberMoments.length}</span>
+              </div>
+              {memberMoments.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idx = locketPosts.findIndex((p) => p.authorId === profileAuthor.id);
+                    if (idx >= 0) {
+                      setSnapIndex(idx);
+                      setLocketViewMode("SNAP");
+                    }
+                    setProfileAuthor(null);
+                  }}
+                  className="locket-press mt-3 w-full rounded-full bg-gradient-to-r from-pink-400 to-rose-400 py-2.5 text-xs font-bold text-white shadow-sm"
+                >
+                  Xem khoảnh khắc mới nhất
+                </button>
+              )}
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Recap 12A6 Slideshow Modal */}
+      {recapOpen && locketPosts.length > 0 && (() => {
+        const safeRecapIdx = Math.min(recapIdx, locketPosts.length - 1);
+        const item = locketPosts[safeRecapIdx];
+        return (
+          <div
+            className="anim-backdrop fixed inset-0 z-[108] flex items-center justify-center bg-slate-950/85 p-3"
+            onClick={() => setRecapOpen(false)}
+          >
+            <div
+              className="locket-viewer-in soft-card w-full max-w-md rounded-[32px] bg-white p-4 text-slate-900 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Story Progress Bars */}
+              <div className="mb-3 flex gap-1">
+                {locketPosts.slice(0, 12).map((p, idx) => (
+                  <div key={p.id} className="h-1 flex-1 overflow-hidden rounded-full bg-pink-100">
+                    <div
+                      className={`h-full rounded-full bg-gradient-to-r from-pink-400 to-rose-400 transition-all duration-300 ${
+                        idx < safeRecapIdx ? "w-full" : idx === safeRecapIdx ? "w-full opacity-90" : "w-0"
+                      }`}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <div className="mb-2.5 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Film className="size-4 text-pink-500" />
+                  <span className="text-xs font-extrabold text-slate-900">
+                    Recap Khoảng Khắc 12A6 ({safeRecapIdx + 1}/{locketPosts.length})
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setRecapPlaying((p) => !p)}
+                    className="locket-press rounded-full bg-pink-50 p-1.5 text-pink-600"
+                    aria-label={recapPlaying ? "Tạm dừng" : "Phát"}
+                  >
+                    {recapPlaying ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRecapOpen(false)}
+                    className="locket-press rounded-full bg-slate-100 p-1.5 text-slate-600"
+                    aria-label="Đóng Recap"
+                  >
+                    <X className="size-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="relative aspect-square overflow-hidden rounded-[28px] bg-slate-100">
+                <img
+                  key={item.id}
+                  src={item.imageUrls[0]}
+                  alt={item.content || "Recap 12A6"}
+                  className="locket-crossfade size-full object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => setRecapIdx((i) => (i - 1 + locketPosts.length) % locketPosts.length)}
+                  className="absolute inset-y-0 left-0 w-1/3"
+                  aria-label="Ảnh trước"
+                />
+                <button
+                  type="button"
+                  onClick={() => setRecapIdx((i) => (i + 1) % locketPosts.length)}
+                  className="absolute inset-y-0 right-0 w-1/3"
+                  aria-label="Ảnh tiếp theo"
+                />
+                {item.content && (
+                  <div className="pointer-events-none absolute inset-x-4 bottom-3 flex justify-center">
+                    <span className="rounded-full bg-black/65 px-4 py-1.5 text-center text-xs font-medium text-white">
+                      {item.content}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-3 flex items-center justify-between px-1">
+                <span className="text-xs font-bold text-slate-800">
+                  {item.authorName} · <span className="font-normal text-slate-400">{formatRelativeVi(item.createdAt)}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleShare(item)}
+                  className="locket-press inline-flex items-center gap-1 rounded-full bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-600"
+                >
+                  <Share2 className="size-3.5" />
+                  <span>Chia sẻ</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Lightbox (Fullscreen Photo Viewer) */}
       {lightboxUrl && (
         <div
-          className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/80 p-4"
+          className="anim-backdrop fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/85 p-4"
           onClick={() => setLightboxUrl(null)}
         >
+          <button
+            type="button"
+            onClick={() => setLightboxUrl(null)}
+            aria-label="Đóng ảnh"
+            className="locket-press absolute right-4 top-4 rounded-full bg-white/15 p-2 text-white hover:bg-white/25"
+          >
+            <X className="size-5" />
+          </button>
           <img
             src={lightboxUrl}
             alt="Xem ảnh lớn"
-            className="max-h-[90dvh] max-w-full rounded-2xl object-contain"
+            className="locket-viewer-in max-h-[90dvh] max-w-full rounded-2xl object-contain"
           />
         </div>
       )}

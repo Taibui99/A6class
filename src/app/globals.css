@@ -1591,11 +1591,57 @@ select {
   contain-intrinsic-size: auto 340px;
 }
 
+/* Locket 2.77.x Shared Motion System */
+@keyframes locketCrossfade {
+  from { opacity: 0.25; transform: scale(0.985); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes locketViewerIn {
+  from { opacity: 0; transform: scale(0.93); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes locketEmojiBurst {
+  0% { opacity: 0; transform: translateY(10px) scale(0.5); }
+  22% { opacity: 1; transform: translateY(-14px) scale(1.25); }
+  45% { opacity: 1; transform: translateY(-28px) scale(1.05); }
+  100% { opacity: 0; transform: translateY(-110px) scale(0.9); }
+}
+@keyframes locketShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.locket-press {
+  transition: transform 120ms cubic-bezier(.2, .8, .2, 1), opacity 120ms ease;
+}
+.locket-press:active {
+  transform: scale(0.94);
+  opacity: 0.88;
+}
+.locket-crossfade {
+  animation: locketCrossfade 300ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.locket-viewer-in {
+  animation: locketViewerIn 250ms cubic-bezier(.16, 1, .3, 1) both;
+}
+.locket-emoji-burst {
+  animation: locketEmojiBurst 650ms cubic-bezier(.22, 1, .36, 1) forwards;
+}
+.locket-shimmer {
+  background: linear-gradient(90deg, #fce7f3 25%, #fff1f2 50%, #fce7f3 75%);
+  background-size: 200% 100%;
+  animation: locketShimmer 1.3s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .anim-tab,
   .anim-sheet,
   .anim-float,
-  .anim-pop {
+  .anim-pop,
+  .locket-crossfade,
+  .locket-viewer-in,
+  .locket-emoji-burst,
+  .locket-shimmer {
     animation: none !important;
   }
 }
