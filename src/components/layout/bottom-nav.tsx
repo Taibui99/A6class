@@ -10,7 +10,15 @@ import {
   UserCircle2,
   LayoutGrid,
   X,
+  PlusCircle,
 } from "lucide-react";
+import {
+  ApproveArtIcon,
+  FlowerArtIcon,
+  StatsArtIcon,
+  GameArtIcon,
+  AdminArtIcon,
+} from "@/components/ui/lotus-icons";
 import { cn } from "@/lib/utils";
 import { navItems, isActivePath } from "./nav-items";
 
@@ -51,43 +59,74 @@ export function BottomNav() {
             role="dialog"
             aria-modal="true"
             aria-label="Tiện ích lớp 12A6"
-            className="anim-sheet w-full rounded-t-3xl bg-white p-4 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-2xl"
+            className="anim-sheet w-full rounded-t-3xl border-t border-pink-100 bg-gradient-to-b from-pink-50/70 via-white to-white p-5 pb-[calc(22px+env(safe-area-inset-bottom))] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-200" />
-            <div className="mb-3 flex items-center justify-between px-1">
-              <span className="text-sm font-bold text-slate-900">Tiện ích lớp 12A6</span>
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-pink-200" />
+            <div className="mb-4 flex items-center justify-between px-1">
+              <div>
+                <span className="text-sm font-bold text-slate-900">Tiện ích lớp 12A6</span>
+                <p className="text-[11px] text-slate-500">Chọn nhanh tính năng</p>
+              </div>
               <button
                 type="button"
                 aria-label="Đóng"
                 onClick={() => setMenuOpen(false)}
-                className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100"
+                className="rounded-full bg-white p-1.5 text-slate-400 ring-1 ring-pink-100 hover:text-pink-600"
               >
                 <X className="size-4" />
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-4 gap-x-2 gap-y-4 text-center">
               {extraItems.map((item) => {
-                const Icon = item.icon;
                 const active = isActivePath(pathname, item.href);
+                const ArtIcon =
+                  item.href === "/praise"
+                    ? FlowerArtIcon
+                    : item.href === "/game-duties"
+                      ? GameArtIcon
+                      : item.href === "/approvals"
+                        ? ApproveArtIcon
+                        : item.href === "/stats"
+                          ? StatsArtIcon
+                          : AdminArtIcon;
+
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={() => setMenuOpen(false)}
-                    className={cn(
-                      "flex items-center gap-2.5 rounded-2xl border px-3.5 py-3 text-xs font-semibold transition",
-                      active
-                        ? "border-rose-200 bg-rose-50 text-rose-600"
-                        : "border-slate-100 bg-slate-50/70 text-slate-700 hover:bg-slate-100"
-                    )}
+                    className="group flex flex-col items-center gap-1.5 transition active:scale-95"
                   >
-                    <Icon className="size-4 shrink-0" />
-                    <span className="truncate">{item.shortLabel}</span>
+                    <span
+                      className={cn(
+                        "flex size-12 items-center justify-center rounded-2xl bg-white shadow-[0_2px_10px_rgba(244,114,182,0.14)] ring-1 transition-transform duration-150 group-hover:-translate-y-0.5",
+                        active ? "ring-2 ring-pink-400" : "ring-pink-100/80"
+                      )}
+                    >
+                      <ArtIcon className="size-7" />
+                    </span>
+                    <span
+                      className={cn(
+                        "w-full truncate text-[11px]",
+                        active ? "font-bold text-pink-600" : "font-semibold text-slate-700"
+                      )}
+                    >
+                      {item.shortLabel}
+                    </span>
                   </Link>
                 );
               })}
             </div>
+
+            <Link
+              href="/students"
+              onClick={() => setMenuOpen(false)}
+              className="mt-5 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-pink-400 via-rose-400 to-sky-400 py-3 text-xs font-bold text-white shadow-sm transition active:scale-[0.98]"
+            >
+              <PlusCircle className="size-4" />
+              <span>Mở Sổ điểm &amp; Chấm ngay</span>
+            </Link>
           </div>
         </div>
       )}
