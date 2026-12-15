@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { MessageCircle, ArrowRight, ShieldCheck } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { decryptShareToken } from "@/lib/security/share-crypto";
+import { LotusReactionIcon, type LotusReactionType } from "@/components/lotus-icons";
 
 export const dynamic = "force-dynamic";
 
@@ -72,12 +73,12 @@ export async function generateMetadata({
   };
 }
 
-const REACTION_META = [
-  { key: "LIKE", emoji: "👍", label: "Thích" },
-  { key: "LOVE", emoji: "❤️", label: "Tim" },
-  { key: "CELEBRATE", emoji: "😂", label: "Haha" },
-  { key: "INSIGHTFUL", emoji: "😢", label: "Cảm động" },
-] as const;
+const REACTION_META: ReadonlyArray<{ key: LotusReactionType; label: string }> = [
+  { key: "LIKE", label: "Thích" },
+  { key: "LOVE", label: "Tim" },
+  { key: "CELEBRATE", label: "Haha" },
+  { key: "INSIGHTFUL", label: "Cảm động" },
+];
 
 export default async function CompactEncryptedSharePage({
   params,
@@ -197,7 +198,7 @@ export default async function CompactEncryptedSharePage({
                   key={r.key}
                   className="inline-flex items-center gap-1 rounded-full bg-pink-50/70 px-2.5 py-1 text-xs font-semibold text-slate-700"
                 >
-                  <span>{r.emoji}</span>
+                  <LotusReactionIcon type={r.key} className="size-4" />
                   <span className="tabular-nums">{counts[r.key] ?? 0}</span>
                 </span>
               ))}

@@ -34,6 +34,7 @@ import {
   ZapOff,
 } from "lucide-react";
 import { PraiseSendForm } from "./praise-send-form";
+import { LotusReactionIcon } from "@/components/lotus-icons";
 
 export type ReactionKind = "LIKE" | "LOVE" | "CELEBRATE" | "INSIGHTFUL";
 
@@ -72,11 +73,11 @@ export type PraiseLogItem = {
   giverName: string;
 };
 
-const REACTIONS: Array<{ type: ReactionKind; emoji: string; label: string }> = [
-  { type: "LIKE", emoji: "👍", label: "Thích" },
-  { type: "LOVE", emoji: "❤️", label: "Tim" },
-  { type: "CELEBRATE", emoji: "😂", label: "Haha" },
-  { type: "INSIGHTFUL", emoji: "😢", label: "Khóc" },
+const REACTIONS: Array<{ type: ReactionKind; label: string }> = [
+  { type: "LIKE", label: "Thích" },
+  { type: "LOVE", label: "Tim" },
+  { type: "CELEBRATE", label: "Haha" },
+  { type: "INSIGHTFUL", label: "Cảm động" },
 ];
 
 const QUICK_ICONS = ["🌸", "🌟", "👏", "❤️", "🎉", "🏆", "💪", "📸"];
@@ -221,7 +222,7 @@ export function PraiseHubClient({
   const [contextPost, setContextPost] = useState<SocialPost | null>(null);
   const [dragOffset, setDragOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isDraggingSnap, setIsDraggingSnap] = useState(false);
-  const [floatingEmojis, setFloatingEmojis] = useState<Array<{ id: number; emoji: string; x: number }>>([]);
+  const [floatingEmojis, setFloatingEmojis] = useState<Array<{ id: number; type: ReactionKind; x: number }>>([]);
   const [profileAuthor, setProfileAuthor] = useState<{ id: string; name: string; role: string } | null>(null);
   const [recapOpen, setRecapOpen] = useState(false);
   const [recapIdx, setRecapIdx] = useState(0);
@@ -778,12 +779,12 @@ export function PraiseHubClient({
     }
   };
 
-  const spawnEmojiBurst = (emoji: string) => {
+  const spawnEmojiBurst = (type: ReactionKind) => {
     const base = Date.now();
     const burst = [
-      { id: base + 1, emoji, x: 25 + Math.random() * 15 },
-      { id: base + 2, emoji, x: 45 + Math.random() * 12 },
-      { id: base + 3, emoji, x: 60 + Math.random() * 15 },
+      { id: base + 1, type, x: 25 + Math.random() * 15 },
+      { id: base + 2, type, x: 45 + Math.random() * 12 },
+      { id: base + 3, type, x: 60 + Math.random() * 15 },
     ];
     setFloatingEmojis((prev) => [...prev, ...burst]);
     setTimeout(() => {
@@ -794,8 +795,7 @@ export function PraiseHubClient({
 
   const handleReact = async (postId: string, type: ReactionKind) => {
     triggerHaptic(10);
-    const meta = REACTIONS.find((r) => r.type === type);
-    if (meta) spawnEmojiBurst(meta.emoji);
+    spawnEmojiBurst(type);
     // Optimistic update
     setPosts((prev) =>
       prev.map((p) => {
@@ -959,7 +959,7 @@ export function PraiseHubClient({
                     : "bg-pink-50/50 text-slate-600 hover:bg-pink-50"
                 }`}
               >
-                <span>{r.emoji}</span>
+                <LotusReactionIcon type={r.type} className="size-4" />
                 {cnt > 0 && <span className="tabular-nums">{cnt}</span>}
               </button>
             );
@@ -1956,9 +1956,9 @@ export function PraiseHubClient({
                         <span
                           key={item.id}
                           style={{ left: `${item.x}%` }}
-                          className="locket-emoji-burst pointer-events-none absolute bottom-8 z-20 text-3xl drop-shadow-md"
+                          className="locket-emoji-burst pointer-events-none absolute bottom-8 z-20"
                         >
-                          {item.emoji}
+                          <LotusReactionIcon type={item.type} className="size-8" />
                         </span>
                       ))}
                       {total > 1 && (
@@ -2052,12 +2052,12 @@ export function PraiseHubClient({
                           key={r.type}
                           type="button"
                           onClick={() => handleReact(post.id, r.type)}
-                          className={`rounded-full px-1.5 py-0.5 text-sm transition active:scale-125 ${
-                            active ? "bg-pink-200/80 ring-1 ring-pink-400" : "opacity-80 hover:opacity-100"
+                          className={`locket-press rounded-full p-1 transition ${
+                            active ? "bg-pink-200/80 ring-1 ring-pink-400" : "opacity-85 hover:opacity-100"
                           }`}
                           title={`${r.label} (${post.counts[r.type] ?? 0})`}
                         >
-                          {r.emoji}
+                          <LotusReactionIcon type={r.type} className="size-5" />
                         </button>
                       );
                     })}
