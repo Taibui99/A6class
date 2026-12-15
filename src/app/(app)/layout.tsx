@@ -1,8 +1,9 @@
+import { Search, PlusCircle, ClipboardCheck } from "lucide-react";
 import { redirect } from "next/navigation";
 
 import { getCurrentUser } from "@/lib/auth/current";
 import { isStaff } from "@/lib/auth/roles";
-import { getOnboardingState } from "@/lib/onboarding/service";
+import { currentWeekLabel } from "@/lib/competition/scoring";
 import { UserMenu } from "@/components/layout/user-menu";
 import { AnimatedPage } from "@/components/layout/animated-page";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
@@ -44,6 +45,44 @@ export default async function AppLayout({
       </aside>
 
       <div className="flex min-w-0 flex-col">
+        {/* Desktop Top Header Bar (md+) */}
+        <header className="sticky top-0 z-30 hidden h-14 items-center justify-between gap-4 border-b border-pink-100/80 bg-white/95 px-6 md:flex lg:px-8">
+          <div className="flex items-center gap-2.5 text-xs">
+            <span className="font-bold text-slate-800">Lớp 12A6</span>
+            <span className="text-slate-300">/</span>
+            <span className="text-slate-500">THPT Lộc Ninh</span>
+            <span className="ml-1 rounded-full bg-amber-100/80 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+              {currentWeekLabel()}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Link
+              href="/students"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-pink-100 bg-pink-50/50 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-pink-50 hover:text-pink-600"
+            >
+              <Search className="size-3.5" />
+              <span>Tìm học sinh...</span>
+            </Link>
+            {isTeacher && (
+              <Link
+                href="/approvals"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-sky-100 bg-sky-50/60 px-3 py-1.5 text-xs font-semibold text-sky-700 transition hover:bg-sky-100/70"
+              >
+                <ClipboardCheck className="size-3.5" />
+                <span>Duyệt điểm</span>
+              </Link>
+            )}
+            <Link
+              href="/students"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-pink-400 to-rose-400 px-3.5 py-1.5 text-xs font-bold text-white shadow-2xs transition hover:brightness-105"
+            >
+              <PlusCircle className="size-3.5" />
+              <span>Chấm điểm</span>
+            </Link>
+          </div>
+        </header>
+
         {/* Mobile App Header — Lotus Wash */}
         <header className="lotus-header sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-pink-100/70 px-4 md:hidden">
           <Link href="/dashboard" className="flex items-center gap-2.5 active:opacity-70">
@@ -64,7 +103,7 @@ export default async function AppLayout({
 
         {/* Main content */}
         <main className="flex-1 pb-[calc(84px+env(safe-area-inset-bottom))] md:pb-10">
-          <div className="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
+          <div className="mx-auto w-full max-w-[1280px] px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
             {user.mustChangePassword && <FirstLoginBanner isTeacher={isTeacher} />}
             <AnimatedPage>{children}</AnimatedPage>
           </div>

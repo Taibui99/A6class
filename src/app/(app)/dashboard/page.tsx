@@ -391,6 +391,37 @@ export default async function DashboardPage() {
             </div>
             <ChevronRight className="size-4 shrink-0 text-pink-400" />
           </Link>
+
+          {/* MINI LEADERBOARD TOP 5 (DESKTOP BALANCE) */}
+          <div className="soft-card overflow-hidden">
+            <div className="flex items-center justify-between border-b border-pink-100/70 px-4 py-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Top 5 Cá nhân ({weekLabel})
+              </span>
+              <Link href="/weekly-ranking" className="text-xs font-semibold text-pink-600 hover:underline">
+                Bảng đầy đủ →
+              </Link>
+            </div>
+            <div className="divide-y divide-pink-100/40">
+              {top6Weekly.slice(0, 5).map((st, i) => (
+                <Link
+                  key={st.id}
+                  href="/students"
+                  className="flex items-center justify-between px-4 py-2.5 text-xs transition hover:bg-pink-50/35"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className={`w-5 font-bold tabular-nums ${i === 0 && st.points > 0 ? "text-pink-600" : "text-slate-400"}`}>
+                      #{i + 1}
+                    </span>
+                    <span className="truncate font-semibold text-slate-800">{st.fullName}</span>
+                  </div>
+                  <span className="shrink-0 font-bold tabular-nums text-amber-700">
+                    {st.points > 0 ? `+${st.points}` : st.points}đ
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </div>
