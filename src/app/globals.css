@@ -1633,8 +1633,8 @@ select {
   100% { opacity: 0; transform: scale(1.025); }
 }
 @keyframes locketStageUnblur {
-  0% { opacity: 0; transform: translate3d(0, 8px, 0); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+  0% { opacity: 0; }
+  100% { opacity: 1; }
 }
 
 .locket-press {
