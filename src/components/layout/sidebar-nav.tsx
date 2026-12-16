@@ -29,7 +29,13 @@ const NAV_ART_ICONS: Record<string, React.ComponentType<{ className?: string }>>
   "/admin": AdminArtIcon,
 };
 
-export function SidebarNav({ isTeacher }: { isTeacher?: boolean }) {
+export function SidebarNav({
+  isTeacher,
+  pendingCount = 0,
+}: {
+  isTeacher?: boolean;
+  pendingCount?: number;
+}) {
   const pathname = usePathname();
 
   const tabs = navItems.filter((item) => !item.teacherOnly || isTeacher);
@@ -102,7 +108,12 @@ export function SidebarNav({ isTeacher }: { isTeacher?: boolean }) {
             aria-hidden
           />
         )}
-        <span className="truncate">{tab.shortLabel}</span>
+        <span className="flex-1 truncate">{tab.shortLabel}</span>
+        {tab.href === "/approvals" && isTeacher && pendingCount > 0 && (
+          <span className="lotus-badge-pulse rounded-full bg-pink-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white tabular-nums">
+            {pendingCount}
+          </span>
+        )}
       </Link>
     );
   };

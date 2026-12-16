@@ -3,12 +3,14 @@ import { redirect } from "next/navigation";
 
 import { getCurrentUser } from "@/lib/auth/current";
 import { isStaff } from "@/lib/auth/roles";
+import { prisma } from "@/lib/prisma";
 import { currentWeekLabel } from "@/lib/competition/scoring";
 import { UserMenu } from "@/components/layout/user-menu";
 import { AnimatedPage } from "@/components/layout/animated-page";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { FirstLoginBanner } from "@/components/layout/first-login-banner";
+import { NoticeAlertBanner } from "@/components/layout/notice-alert-banner";
 import { WelcomeOverlay } from "@/components/layout/welcome-overlay";
 import Link from "next/link";
 
@@ -21,6 +23,18 @@ export default async function AppLayout({
   if (!user) redirect("/login");
 
   const isTeacher = isStaff(user.role);
+  const weekLabel = currentWeekLabel();
+
+  // Check pending approvals count & Vietnam weekend summary day (Sat/Sun)
+  const cls = await prisma.class.findFirst({ select: { id: true } });
+  const pendingCount = cls
+    ? await prisma.pointTransaction.count({
+        where: { classId: cls.id, approvalStatus: "PENDING" },
+      })
+    : 0;
+  const vnNow = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Ho_Chi_Minh" }));
+  const vnDow = vnNow.getDay();
+  const isSummaryDay = vnDow === 6 || vnDow === 0;
 
   return (
     <div className="lotus-canvas relative min-h-dvh text-slate-900 antialiased md:grid md:grid-cols-[248px_minmax(0,1fr)]">
@@ -62,7 +76,7 @@ export default async function AppLayout({
           </div>
         </Link>
 
-        <SidebarNav isTeacher={isTeacher} />
+        <SidebarNav isTeacher={isTeacher} pendingCount={pendingCount} />
 
         <div className="mt-auto overflow-hidden rounded-2xl border border-pink-100/80 bg-gradient-to-br from-pink-50/50 via-white to-sky-50/50">
           <UserMenu user={user} variant="desktop" />
@@ -77,7 +91,7 @@ export default async function AppLayout({
             <span className="text-slate-300">/</span>
             <span className="text-slate-500">THPT Lộc Ninh</span>
             <span className="ml-1 rounded-full bg-amber-100/80 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
-              {currentWeekLabel()}
+              {weekLabel}
             </span>
           </div>
 
@@ -96,6 +110,11 @@ export default async function AppLayout({
               >
                 <ClipboardCheck className="size-3.5" />
                 <span>Duyệt điểm</span>
+                {pendingCount > 0 && (
+                  <span className="lotus-badge-pulse rounded-full bg-pink-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white tabular-nums">
+                    {pendingCount}
+                  </span>
+                )}
               </Link>
             )}
             <Link
@@ -124,7 +143,7 @@ export default async function AppLayout({
             </div>
           </Link>
           <div className="flex shrink-0 items-center gap-2">
-            <UserMenu user={user} variant="mobile" isTeacher={isTeacher} />
+            <UserMenu user={user} variant="mobile" isTeacher={isTeacher} pendingCount={pendingCount} />
           </div>
         </header>
 
@@ -132,6 +151,12 @@ export default async function AppLayout({
         <main className="flex-1 pb-[calc(84px+env(safe-area-inset-bottom))] md:pb-10">
           <div className="mx-auto w-full max-w-[1280px] px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
             {user.mustChangePassword && <FirstLoginBanner isTeacher={isTeacher} />}
+            <NoticeAlertBanner
+              isTeacher={isTeacher}
+              pendingCount={pendingCount}
+              isSummaryDay={isSummaryDay}
+              weekLabel={weekLabel}
+            />
             <AnimatedPage>{children}</AnimatedPage>
           </div>
         </main>

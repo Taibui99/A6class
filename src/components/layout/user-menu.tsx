@@ -33,10 +33,12 @@ export function UserMenu({
   user,
   variant = "desktop",
   isTeacher: isTeacherProp,
+  pendingCount = 0,
 }: {
   user: CurrentUser;
   variant?: "desktop" | "mobile";
   isTeacher?: boolean;
+  pendingCount?: number;
 }) {
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
@@ -121,6 +123,11 @@ export function UserMenu({
             <AvatarFallback>{getInitials(user.fullName)}</AvatarFallback>
           </Avatar>
           <span className="text-[11px] font-bold text-pink-600">Tiện ích</span>
+          {isTeacher && pendingCount > 0 && (
+            <span className="lotus-badge-pulse rounded-full bg-pink-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white tabular-nums">
+              {pendingCount}
+            </span>
+          )}
         </button>
 
         {/* Side Utility Drawer (portal to body so it covers BottomNav & uses solid white) */}
@@ -214,6 +221,11 @@ export function UserMenu({
                       >
                         <ArtIcon className="size-6 shrink-0" />
                         <span className="flex-1 truncate">{item.label}</span>
+                        {item.href === "/approvals" && isTeacher && pendingCount > 0 && (
+                          <span className="rounded-full bg-pink-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white tabular-nums">
+                            {pendingCount}
+                          </span>
+                        )}
                         <ChevronRight className="size-3.5 text-slate-300" />
                       </Link>
                     );
