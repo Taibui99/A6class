@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -95,19 +96,21 @@ export function UserMenu({
           <span className="text-[11px] font-bold text-pink-600">Tiện ích</span>
         </button>
 
-        {/* Side Utility Drawer (slides in from right when tapping Avatar) */}
-        {drawerOpen && (
-          <div
-            className="anim-backdrop fixed inset-0 z-50 flex justify-end bg-slate-950/45 md:hidden"
-            onClick={() => setDrawerOpen(false)}
-          >
-            <aside
-              role="dialog"
-              aria-modal="true"
-              aria-label="Tiện ích & Tài khoản 12A6"
-              className="flex h-full w-[82vw] max-w-xs flex-col justify-between overflow-y-auto border-l border-pink-100 bg-gradient-to-b from-pink-50/90 via-white to-sky-50/70 p-4 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
+        {/* Side Utility Drawer (portal to body so it covers BottomNav & uses solid white) */}
+        {drawerOpen &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div
+              className="anim-backdrop fixed inset-0 z-[120] flex justify-end bg-slate-950/50 md:hidden"
+              onClick={() => setDrawerOpen(false)}
             >
+              <aside
+                role="dialog"
+                aria-modal="true"
+                aria-label="Tiện ích & Tài khoản 12A6"
+                className="flex h-full w-[82vw] max-w-xs flex-col justify-between overflow-y-auto border-l border-pink-100 bg-white p-4 pb-[max(24px,env(safe-area-inset-bottom))] shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              >
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-extrabold uppercase tracking-wider text-pink-500">
@@ -170,8 +173,8 @@ export function UserMenu({
                         className={cn(
                           "flex items-center gap-3 rounded-2xl px-3 py-2.5 text-xs font-bold transition active:scale-[0.98]",
                           active
-                            ? "bg-pink-100/80 text-pink-700 ring-1 ring-pink-200"
-                            : "bg-white/90 text-slate-700 ring-1 ring-pink-100/70 hover:bg-pink-50/50"
+                            ? "bg-pink-50 text-pink-700 ring-1 ring-pink-200"
+                            : "bg-white text-slate-700 ring-1 ring-pink-100 hover:bg-pink-50/50"
                         )}
                       >
                         <ArtIcon className="size-6 shrink-0" />
@@ -184,7 +187,7 @@ export function UserMenu({
                   <Link
                     href="/my-space"
                     onClick={() => setDrawerOpen(false)}
-                    className="flex items-center gap-3 rounded-2xl bg-white/90 px-3 py-2.5 text-xs font-bold text-slate-700 ring-1 ring-pink-100/70 transition active:scale-[0.98]"
+                    className="flex items-center gap-3 rounded-2xl bg-white px-3 py-2.5 text-xs font-bold text-slate-700 ring-1 ring-pink-100 transition active:scale-[0.98]"
                   >
                     <UserCircle2 className="size-6 shrink-0 text-sky-500" />
                     <span className="flex-1 truncate">Tùy chỉnh Avatar &amp; Biệt danh</span>
@@ -206,7 +209,7 @@ export function UserMenu({
                 type="button"
                 onClick={handleSignOut}
                 disabled={pending}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-rose-50/70 py-2.5 text-xs font-bold text-rose-600 transition hover:bg-rose-100 disabled:opacity-50"
+                className="mt-4 flex w-full shrink-0 items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 py-3 text-xs font-bold text-rose-600 transition hover:bg-rose-100 disabled:opacity-50"
               >
                 {pending ? (
                   <Loader2 aria-hidden="true" className="size-4 animate-spin" />
@@ -216,7 +219,8 @@ export function UserMenu({
                 <span>Đăng xuất</span>
               </button>
             </aside>
-          </div>
+          </div>,
+          document.body
         )}
       </>
     );
