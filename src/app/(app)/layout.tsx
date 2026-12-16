@@ -23,7 +23,28 @@ export default async function AppLayout({
   const isTeacher = isStaff(user.role);
 
   return (
-    <div className="lotus-canvas min-h-dvh text-slate-900 antialiased md:grid md:grid-cols-[248px_minmax(0,1fr)]">
+    <div className="lotus-canvas relative min-h-dvh text-slate-900 antialiased md:grid md:grid-cols-[248px_minmax(0,1fr)]">
+      {/* Ambient Living Lotus-Pastel Backdrop (GPU-only, pointer-events-none) */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <div className="lotus-orb-a absolute -top-20 -left-16 size-72 rounded-full bg-pink-200/35 blur-3xl transform-gpu" />
+        <div className="lotus-orb-b absolute top-1/3 -right-20 size-80 rounded-full bg-sky-200/35 blur-3xl transform-gpu" />
+        <div className="lotus-orb-a absolute -bottom-24 left-1/3 size-72 rounded-full bg-amber-100/45 blur-3xl transform-gpu" />
+        <svg
+          viewBox="0 0 24 24"
+          className="lotus-twinkle absolute top-20 right-[12%] size-4 text-pink-300/80"
+          fill="currentColor"
+        >
+          <path d="M12 2c1.7 4 4.6 6.9 8.5 8.5-3.9 1.6-6.8 4.5-8.5 8.5-1.7-4-4.6-6.9-8.5-8.5 3.9-1.6 6.8-4.5 8.5-8.5z" />
+        </svg>
+        <svg
+          viewBox="0 0 24 24"
+          style={{ animationDelay: "1.4s" }}
+          className="lotus-twinkle absolute bottom-28 left-[18%] size-3.5 text-sky-300/80"
+          fill="currentColor"
+        >
+          <path d="M12 2c1.7 4 4.6 6.9 8.5 8.5-3.9 1.6-6.8 4.5-8.5 8.5-1.7-4-4.6-6.9-8.5-8.5 3.9-1.6 6.8-4.5 8.5-8.5z" />
+        </svg>
+      </div>
       <WelcomeOverlay />
       {/* Desktop Sidebar — Richer Lotus Pink + Sky Tint */}
       <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-pink-200/75 bg-gradient-to-b from-pink-100/90 via-rose-50/90 to-sky-50/90 px-4 py-5 md:flex">

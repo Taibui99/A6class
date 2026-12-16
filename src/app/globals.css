@@ -1601,6 +1601,47 @@ select {
   animation: lotusPopSoft 280ms cubic-bezier(.22, 1, .36, 1);
 }
 
+@keyframes lotusBannerFlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+@keyframes lotusOrbDriftA {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(24px, -18px, 0) scale(1.08); }
+}
+@keyframes lotusOrbDriftB {
+  0% { transform: translate3d(0, 0, 0) scale(1.04); }
+  100% { transform: translate3d(-22px, 20px, 0) scale(0.95); }
+}
+@keyframes lotusTwinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.85) rotate(0deg); }
+  50% { opacity: 0.9; transform: scale(1.12) rotate(12deg); }
+}
+@keyframes lotusFloatSlow {
+  0%, 100% { transform: translate3d(0, -12px, 0); }
+  50% { transform: translate3d(0, -16px, 0); }
+}
+@keyframes lotusBadgePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.45); }
+  50% { box-shadow: 0 0 0 6px rgba(236, 72, 153, 0); }
+}
+
+.lotus-orb-a {
+  animation: lotusOrbDriftA 11s ease-in-out infinite alternate;
+}
+.lotus-orb-b {
+  animation: lotusOrbDriftB 13s ease-in-out infinite alternate;
+}
+.lotus-twinkle {
+  animation: lotusTwinkle 3.8s ease-in-out infinite;
+}
+.lotus-float-slow {
+  animation: lotusFloatSlow 3.4s ease-in-out infinite;
+}
+.lotus-badge-pulse {
+  animation: lotusBadgePulse 2.4s ease-in-out infinite;
+}
+
 .lotus-canvas {
   background: linear-gradient(155deg, #FDF2F8 0%, #FFFDF9 52%, #F0F9FF 100%);
 }
@@ -1610,7 +1651,9 @@ select {
 }
 
 .lotus-banner {
-  background: linear-gradient(125deg, #F472B6 0%, #EC4899 52%, #38BDF8 100%);
+  background: linear-gradient(125deg, #F472B6 0%, #EC4899 42%, #38BDF8 82%, #FBBF24 100%);
+  background-size: 180% 180%;
+  animation: lotusBannerFlow 9s ease-in-out infinite alternate;
 }
 
 .soft-card {
@@ -1726,6 +1769,12 @@ select {
   .anim-stagger,
   .anim-float,
   .anim-pop,
+  .lotus-orb-a,
+  .lotus-orb-b,
+  .lotus-twinkle,
+  .lotus-float-slow,
+  .lotus-badge-pulse,
+  .lotus-banner,
   .locket-crossfade,
   .locket-viewer-in,
   .locket-emoji-burst,

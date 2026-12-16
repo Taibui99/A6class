@@ -70,7 +70,7 @@ export function BottomNav() {
         >
           <span
             className={cn(
-              "flex size-12 -translate-y-3 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-400 via-rose-400 to-sky-400 p-0.5 text-white shadow-[0_8px_20px_rgba(236,72,153,0.42)] ring-4 ring-white transition-transform duration-200 group-hover:scale-105",
+              "lotus-float-slow flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-400 via-rose-400 to-sky-400 p-0.5 text-white shadow-[0_8px_20px_rgba(236,72,153,0.42)] ring-4 ring-white transition-transform duration-200 group-hover:scale-105",
               praiseActive && "scale-105 ring-pink-100"
             )}
           >

@@ -67,7 +67,7 @@ export function SidebarNav({ isTeacher }: { isTeacher?: boolean }) {
           </span>
           <span
             className={cn(
-              "rounded-full px-2 py-0.5 text-[10px] font-extrabold",
+              "lotus-badge-pulse rounded-full px-2 py-0.5 text-[10px] font-extrabold",
               active ? "bg-white/25 text-white" : "bg-pink-500 text-white"
             )}
           >
