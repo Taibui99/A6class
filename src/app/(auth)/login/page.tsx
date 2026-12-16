@@ -254,7 +254,7 @@ export default function LoginPage() {
             )}
 
             {setupStep === 1 && (
-              <form onSubmit={handleStep1Password} className="space-y-3.5">
+              <form onSubmit={handleStep1Password} noValidate className="space-y-3.5">
                 <div>
                   <h2 className="text-sm font-extrabold text-slate-900">Bước 1: Đặt mật khẩu riêng</h2>
                   <p className="text-[11px] text-slate-500">

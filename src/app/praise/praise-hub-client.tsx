@@ -1019,85 +1019,167 @@ export function PraiseHubClient({
     return () => clearInterval(iv);
   }, [recapOpen, recapPlaying, locketPosts.length]);
 
-  const renderReactionsAndComments = (post: SocialPost) => (
-    <>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-pink-100/70 pt-3">
-        <div className="flex flex-wrap items-center gap-1">
-          {REACTIONS.map((r) => {
-            const active = post.myReaction === r.type;
-            const cnt = post.counts[r.type] ?? 0;
-            return (
-              <button
-                key={r.type}
-                type="button"
-                onClick={() => handleReact(post.id, r.type)}
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition active:scale-90 ${
-                  active
-                    ? "bg-pink-100 text-pink-700 ring-1 ring-pink-300"
-                    : "bg-pink-50/50 text-slate-600 hover:bg-pink-50"
-                }`}
-              >
-                <LotusReactionIcon type={r.type} className="size-4" />
-                {cnt > 0 && <span className="tabular-nums">{cnt}</span>}
-              </button>
-            );
-          })}
-        </div>
+  const renderReactionsAndComments = (post: SocialPost) => {
+    const activeReactionKinds = REACTIONS.filter((r) => (post.counts[r.type] ?? 0) > 0);
+    const totalReactions = REACTIONS.reduce((acc, r) => acc + (post.counts[r.type] ?? 0), 0);
 
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setOpenComments((prev) => ({ ...prev, [post.id]: !prev[post.id] }))}
-            className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 transition hover:bg-sky-100"
-          >
-            <MessageCircle className="size-3.5" />
-            <span>{post.comments.length}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleShare(post)}
-            className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 transition hover:bg-amber-100"
-            title="Chia sẻ link bài đăng cho lớp khác"
-          >
-            <Share2 className="size-3.5" />
-            <span>Chia sẻ</span>
-          </button>
-        </div>
-      </div>
-
-      {openComments[post.id] && (
-        <div className="mt-3 space-y-2 border-t border-pink-100/60 pt-3">
-          {post.comments.map((c) => (
-            <div key={c.id} className="rounded-2xl bg-pink-50/40 px-3 py-2 text-xs">
-              <span className="font-bold text-slate-900">{c.authorName}</span>
-              {(c.authorRole === "TEACHER" || c.authorRole === "ADMIN") && (
-                <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
-                  GVCN
-                </span>
+    return (
+      <>
+        {/* Facebook-style Reaction & Comment Summary Row */}
+        {(totalReactions > 0 || post.comments.length > 0) && (
+          <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+            <div className="flex items-center gap-1.5">
+              {totalReactions > 0 && (
+                <>
+                  <span className="flex -space-x-1">
+                    {activeReactionKinds.slice(0, 3).map((r) => (
+                      <span
+                        key={r.type}
+                        className="inline-flex rounded-full bg-white ring-1 ring-white"
+                      >
+                        <LotusReactionIcon type={r.type} className="size-4" />
+                      </span>
+                    ))}
+                  </span>
+                  <span className="font-semibold text-slate-600 tabular-nums">{totalReactions}</span>
+                </>
               )}
-              <p className="mt-0.5 text-slate-700">{c.content}</p>
             </div>
-          ))}
-          <form onSubmit={(e) => handleAddComment(post.id, e)} className="flex gap-1.5">
-            <input
-              type="text"
-              value={commentDrafts[post.id] ?? ""}
-              onChange={(e) => setCommentDrafts((prev) => ({ ...prev, [post.id]: e.target.value }))}
-              placeholder="Viết bình luận..."
-              className="min-w-0 flex-1 rounded-xl border border-pink-100 bg-white px-3 py-2 text-xs outline-hidden focus:border-pink-300"
-            />
+            {post.comments.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setOpenComments((prev) => ({ ...prev, [post.id]: !prev[post.id] }))}
+                className="font-semibold text-slate-500 hover:underline"
+              >
+                {post.comments.length} bình luận
+              </button>
+            )}
+          </div>
+        )}
+
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-pink-100/70 pt-2.5">
+          <div className="flex flex-wrap items-center gap-1">
+            {REACTIONS.map((r) => {
+              const active = post.myReaction === r.type;
+              const cnt = post.counts[r.type] ?? 0;
+              return (
+                <button
+                  key={r.type}
+                  type="button"
+                  onClick={() => handleReact(post.id, r.type)}
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition active:scale-90 ${
+                    active
+                      ? "bg-pink-100 text-pink-700 ring-1 ring-pink-300"
+                      : "bg-pink-50/50 text-slate-600 hover:bg-pink-50"
+                  }`}
+                >
+                  <LotusReactionIcon type={r.type} className="size-4" />
+                  {cnt > 0 && <span className="tabular-nums">{cnt}</span>}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-1.5">
             <button
-              type="submit"
-              className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-pink-400 to-rose-400 px-3 py-2 text-white"
-              aria-label="Gửi bình luận"
+              type="button"
+              onClick={() => setOpenComments((prev) => ({ ...prev, [post.id]: !prev[post.id] }))}
+              className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 transition hover:bg-sky-100"
             >
-              <Send className="size-3.5" />
+              <MessageCircle className="size-3.5" />
+              <span>Bình luận</span>
             </button>
-          </form>
+            <button
+              type="button"
+              onClick={() => handleShare(post)}
+              className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 transition hover:bg-amber-100"
+              title="Chia sẻ link bài đăng cho lớp khác"
+            >
+              <Share2 className="size-3.5" />
+              <span>Chia sẻ</span>
+            </button>
+          </div>
         </div>
-      )}
-    </>
-  );
+
+        {openComments[post.id] && (
+          <div className="mt-3 space-y-2.5 border-t border-pink-100/60 pt-3">
+            {post.comments.length === 0 ? (
+              <p className="py-2 text-center text-[11px] text-slate-400">
+                Chưa có bình luận nào. Hãy bình luận đầu tiên!
+              </p>
+            ) : (
+              post.comments.map((c) => {
+                const shortName = c.authorName.trim().split(" ").pop() ?? c.authorName;
+                return (
+                  <div key={c.id} className="flex items-start gap-2">
+                    <AvatarCircle
+                      name={c.authorName}
+                      avatarUrl={c.authorAvatarUrl}
+                      className="mt-0.5 size-8 text-[11px]"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="inline-block max-w-full rounded-2xl bg-slate-100/90 px-3.5 py-2 text-xs">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-bold text-slate-900">{c.authorName}</span>
+                          {(c.authorRole === "TEACHER" || c.authorRole === "ADMIN") && (
+                            <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                              GVCN
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-0.5 whitespace-pre-wrap break-words leading-relaxed text-slate-800">
+                          {c.content}
+                        </p>
+                      </div>
+                      <div className="mt-0.5 flex items-center gap-3 px-2 text-[10px] font-semibold text-slate-400">
+                        <span>{formatRelativeVi(c.createdAt)}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCommentDrafts((prev) => ({
+                              ...prev,
+                              [post.id]: `@${shortName} `,
+                            }))
+                          }
+                          className="text-slate-500 hover:text-pink-600"
+                        >
+                          Trả lời
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+
+            <form onSubmit={(e) => handleAddComment(post.id, e)} className="flex items-center gap-2 pt-1">
+              <AvatarCircle
+                name={currentUserName}
+                avatarUrl={currentUserAvatarUrl}
+                className="size-8 text-[11px]"
+              />
+              <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full bg-slate-100 px-3.5 py-1.5 ring-1 ring-slate-200/70 focus-within:bg-white focus-within:ring-pink-300">
+                <input
+                  type="text"
+                  value={commentDrafts[post.id] ?? ""}
+                  onChange={(e) => setCommentDrafts((prev) => ({ ...prev, [post.id]: e.target.value }))}
+                  placeholder="Viết bình luận..."
+                  className="min-w-0 flex-1 bg-transparent text-xs text-slate-800 placeholder:text-slate-400 outline-hidden"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-pink-400 to-rose-400 text-white transition hover:brightness-105 active:scale-90"
+                  aria-label="Gửi bình luận"
+                >
+                  <Send className="size-3.5" />
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+      </>
+    );
+  };
 
   return (
     <div className="lotus-canvas min-h-dvh px-3 py-4 sm:px-6 sm:py-6">
@@ -2464,74 +2546,129 @@ export function PraiseHubClient({
         </div>
       )}
 
-      {/* Locket Bubble Chat / Reply Modal (Lotus-Pastel Synced) */}
+      {/* Locket Facebook-Style Comment & Reply Sheet */}
       {chatPostId && (() => {
         const chatPost = posts.find((p) => p.id === chatPostId);
         if (!chatPost) return null;
+        const chatReactionsTotal = REACTIONS.reduce((acc, r) => acc + (chatPost.counts[r.type] ?? 0), 0);
         return (
           <div
-            className="fixed inset-0 z-[105] flex items-end justify-center bg-slate-950/50 p-3 sm:items-center"
+            className="anim-backdrop fixed inset-0 z-[105] flex items-end justify-center bg-slate-950/55 p-0 sm:items-center sm:p-4"
             onClick={() => setChatPostId(null)}
           >
             <div
-              className="anim-sheet soft-card w-full max-w-md rounded-[28px] bg-white p-4 text-slate-900 shadow-2xl ring-1 ring-pink-200/70"
+              className="anim-sheet flex max-h-[88dvh] w-full max-w-md flex-col overflow-hidden rounded-t-[28px] bg-white text-slate-900 shadow-2xl ring-1 ring-pink-200/70 sm:rounded-[28px]"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="mb-3 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <AvatarCircle
-                    name={chatPost.authorName}
-                    avatarUrl={chatPost.authorAvatarUrl}
-                    className="size-7 text-[11px]"
-                  />
-                  <span className="text-xs font-bold text-slate-900">{chatPost.authorName}</span>
+              {/* Header */}
+              <div className="flex items-center justify-between border-b border-pink-100/80 px-4 py-3">
+                <div className="flex items-center gap-2.5">
+                  {chatPost.imageUrls[0] && (
+                    <img
+                      src={chatPost.imageUrls[0]}
+                      alt=""
+                      className="size-10 shrink-0 rounded-xl object-cover ring-1 ring-pink-100"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <AvatarCircle
+                        name={chatPost.authorName}
+                        avatarUrl={chatPost.authorAvatarUrl}
+                        className="size-5 text-[10px]"
+                      />
+                      <span className="truncate text-xs font-extrabold text-slate-900">
+                        {chatPost.authorName}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-400">
+                      {formatRelativeVi(chatPost.createdAt)}
+                      {chatPost.content ? ` · "${chatPost.content}"` : ""}
+                    </p>
+                  </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setChatPostId(null)}
-                  className="rounded-full bg-pink-50 p-1.5 text-slate-600 hover:bg-pink-100"
+                  className="rounded-full bg-slate-100 p-1.5 text-slate-600 transition hover:bg-pink-50 hover:text-pink-600"
                 >
                   <X className="size-4" />
                 </button>
               </div>
 
-              {chatPost.imageUrls[0] && (
-                <div className="relative mb-3 aspect-video overflow-hidden rounded-2xl bg-slate-100">
-                  <img
-                    src={chatPost.imageUrls[0]}
-                    alt=""
-                    className="size-full object-cover"
-                  />
-                  {chatPost.content && (
-                    <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-black/65 px-3 py-1 text-[11px] text-white">
-                      {chatPost.content}
-                    </span>
-                  )}
+              {/* Facebook-style Reaction Bar */}
+              <div className="flex items-center justify-between border-b border-pink-50 bg-pink-50/35 px-4 py-2">
+                <div className="flex items-center gap-1">
+                  {REACTIONS.map((r) => {
+                    const active = chatPost.myReaction === r.type;
+                    const cnt = chatPost.counts[r.type] ?? 0;
+                    return (
+                      <button
+                        key={r.type}
+                        type="button"
+                        onClick={() => handleReact(chatPost.id, r.type)}
+                        className={`locket-press inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-bold transition ${
+                          active
+                            ? "bg-pink-100 text-pink-700 ring-1 ring-pink-300"
+                            : "bg-white text-slate-600 ring-1 ring-slate-200/70 hover:bg-pink-50"
+                        }`}
+                      >
+                        <LotusReactionIcon type={r.type} className="size-4" />
+                        {cnt > 0 && <span className="tabular-nums">{cnt}</span>}
+                      </button>
+                    );
+                  })}
                 </div>
-              )}
+                <span className="text-[11px] font-semibold text-slate-400">
+                  {chatReactionsTotal} cảm xúc · {chatPost.comments.length} bình luận
+                </span>
+              </div>
 
-              <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
+              {/* Facebook-style Comment Thread */}
+              <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
                 {chatPost.comments.length === 0 ? (
-                  <p className="py-6 text-center text-xs text-slate-400">
-                    Chưa có tin nhắn nào. Hãy là người đầu tiên trả lời!
+                  <p className="py-8 text-center text-xs text-slate-400">
+                    Chưa có bình luận nào. Hãy mở bát cho bức ảnh này!
                   </p>
                 ) : (
                   chatPost.comments.map((c) => {
-                    const isMine = c.authorId === currentUserId;
+                    const shortName = c.authorName.trim().split(" ").pop() ?? c.authorName;
                     return (
-                      <div
-                        key={c.id}
-                        className={`flex flex-col ${isMine ? "items-end" : "items-start"}`}
-                      >
-                        <span className="mb-0.5 text-[10px] text-slate-400">{c.authorName}</span>
-                        <div
-                          className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-xs ${
-                            isMine
-                              ? "bg-gradient-to-r from-pink-400 to-rose-400 font-medium text-white"
-                              : "bg-pink-50 text-slate-800"
-                          }`}
-                        >
-                          {c.content}
+                      <div key={c.id} className="flex items-start gap-2.5">
+                        <AvatarCircle
+                          name={c.authorName}
+                          avatarUrl={c.authorAvatarUrl}
+                          className="mt-0.5 size-8 text-[11px]"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="inline-block max-w-full rounded-2xl bg-slate-100 px-3.5 py-2 text-xs">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="font-bold text-slate-900">{c.authorName}</span>
+                              {(c.authorRole === "TEACHER" || c.authorRole === "ADMIN") && (
+                                <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                                  GVCN
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-0.5 whitespace-pre-wrap break-words leading-relaxed text-slate-800">
+                              {c.content}
+                            </p>
+                          </div>
+                          <div className="mt-0.5 flex items-center gap-3 px-2 text-[10px] font-semibold text-slate-400">
+                            <span>{formatRelativeVi(c.createdAt)}</span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setCommentDrafts((prev) => ({
+                                  ...prev,
+                                  [chatPost.id]: `@${shortName} `,
+                                }))
+                              }
+                              className="text-slate-500 hover:text-pink-600"
+                            >
+                              Trả lời
+                            </button>
+                          </div>
                         </div>
                       </div>
                     );
@@ -2539,29 +2676,40 @@ export function PraiseHubClient({
                 )}
               </div>
 
-              <div className="mt-3 flex items-center gap-2 rounded-full bg-pink-50/80 px-3.5 py-2 ring-1 ring-pink-100">
-                <input
-                  type="text"
-                  value={commentDrafts[chatPost.id] ?? ""}
-                  onChange={(e) =>
-                    setCommentDrafts((prev) => ({ ...prev, [chatPost.id]: e.target.value }))
-                  }
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      void handleAddComment(chatPost.id);
-                    }
-                  }}
-                  placeholder="Gửi tin nhắn..."
-                  className="min-w-0 flex-1 bg-transparent text-xs text-slate-800 placeholder:text-slate-400 outline-hidden"
-                />
-                <button
-                  type="button"
-                  onClick={() => handleAddComment(chatPost.id)}
-                  className="rounded-full bg-gradient-to-r from-pink-400 to-rose-400 p-1.5 text-white"
-                >
-                  <Send className="size-3.5" />
-                </button>
+              {/* Sticky Composer */}
+              <div className="border-t border-pink-100/80 bg-white px-4 py-3 pb-[max(14px,env(safe-area-inset-bottom))]">
+                <div className="flex items-center gap-2">
+                  <AvatarCircle
+                    name={currentUserName}
+                    avatarUrl={currentUserAvatarUrl}
+                    className="size-8 text-[11px]"
+                  />
+                  <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full bg-slate-100 px-3.5 py-2 ring-1 ring-slate-200/70 focus-within:bg-white focus-within:ring-pink-300">
+                    <input
+                      type="text"
+                      value={commentDrafts[chatPost.id] ?? ""}
+                      onChange={(e) =>
+                        setCommentDrafts((prev) => ({ ...prev, [chatPost.id]: e.target.value }))
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          void handleAddComment(chatPost.id);
+                        }
+                      }}
+                      placeholder="Viết bình luận..."
+                      className="min-w-0 flex-1 bg-transparent text-xs text-slate-800 placeholder:text-slate-400 outline-hidden"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleAddComment(chatPost.id)}
+                      className="flex size-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-pink-400 to-rose-400 text-white transition hover:brightness-105 active:scale-90"
+                      aria-label="Gửi bình luận"
+                    >
+                      <Send className="size-3.5" />
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

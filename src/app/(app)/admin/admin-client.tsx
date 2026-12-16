@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { RotateCcw, Plus, ShieldCheck, UserPlus, Trash2, Search, Gamepad2 } from "lucide-react";
 import { PageHero } from "@/components/layout/page-hero";
 import { GameDutiesClient } from "@/app/(app)/game-duties/game-duties-client";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { FormSelect } from "@/components/ui/form-select";
 
 type AdminStudent = {
   membershipId: string;
@@ -60,6 +62,7 @@ export function AdminClient({
 }) {
   const router = useRouter();
   const [adminTab, setAdminTab] = useState<"CLASS" | "LEGACY_GAMES">("CLASS");
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [msg, setMsg] = useState("");
   const [weekName, setWeekName] = useState(currentWeekName);
   const [label, setLabel] = useState("");
@@ -108,11 +111,7 @@ export function AdminClient({
             </button>
             <button
               type="button"
-              onClick={() => {
-                if (window.confirm("Bạn chắc chắn muốn xóa toàn bộ điểm để đưa lớp về 0đ?")) {
-                  postAdmin({ action: "CLEAR_ALL_POINTS" });
-                }
-              }}
+              onClick={() => setConfirmClearOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-xs font-extrabold text-slate-700 shadow-2xs hover:bg-slate-50"
             >
               <Trash2 className="size-3.5" />
@@ -218,17 +217,13 @@ export function AdminClient({
               className="min-w-0 flex-1 rounded-xl border border-pink-200 px-3 py-2 text-xs outline-hidden focus:border-rose-400"
             />
             <div className="flex gap-2">
-              <select
+              <FormSelect
                 value={newStudentTeamId}
-                onChange={(e) => setNewStudentTeamId(e.target.value)}
-                className="flex-1 rounded-xl border border-pink-200 px-3 py-2 text-xs font-bold sm:flex-none"
-              >
-                {teams.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setNewStudentTeamId}
+                options={teams.map((t) => ({ value: t.id, label: t.name }))}
+                ariaLabel="Chọn tổ cho học sinh mới"
+                className="flex-1 rounded-xl border border-pink-200 bg-white px-3 py-2 text-xs font-bold sm:flex-none"
+              />
               <button
                 type="submit"
                 className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-gradient-to-r from-[#EC4899] to-[#F43F5E] px-4 py-2 text-xs font-extrabold text-white"
@@ -258,14 +253,16 @@ export function AdminClient({
             placeholder="Tên tiêu chí mới..."
             className="min-w-[180px] flex-1 rounded-xl border border-pink-200 px-3 py-2 text-xs outline-hidden focus:border-rose-400"
           />
-          <select
+          <FormSelect
             value={kind}
-            onChange={(e) => setKind(e.target.value as "POSITIVE" | "NEGATIVE")}
-            className="rounded-xl border border-pink-200 px-2.5 py-2 text-xs font-bold"
-          >
-            <option value="POSITIVE">+ Cộng</option>
-            <option value="NEGATIVE">− Trừ</option>
-          </select>
+            onChange={(v) => setKind(v as "POSITIVE" | "NEGATIVE")}
+            options={[
+              { value: "POSITIVE", label: "+ Cộng" },
+              { value: "NEGATIVE", label: "− Trừ" },
+            ]}
+            ariaLabel="Loại tiêu chí"
+            className="rounded-xl border border-pink-200 bg-white px-2.5 py-2 text-xs font-bold"
+          />
           <input
             type="number"
             min={1}
@@ -336,40 +333,32 @@ export function AdminClient({
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                <select
+                <FormSelect
                   value={s.teamId}
-                  onChange={(e) =>
+                  onChange={(val) =>
                     postAdmin({
                       action: "MOVE_TEAM",
                       membershipId: s.membershipId,
-                      teamId: e.target.value,
+                      teamId: val,
                     })
                   }
-                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700"
-                >
-                  {teams.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
-                    </option>
-                  ))}
-                </select>
-                <select
+                  options={teams.map((t) => ({ value: t.id, label: t.name }))}
+                  ariaLabel={`Chuyển tổ cho ${s.fullName}`}
+                  className="h-8 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700"
+                />
+                <FormSelect
                   value={s.position}
-                  onChange={(e) =>
+                  onChange={(val) =>
                     postAdmin({
                       action: "UPDATE_POSITION",
                       membershipId: s.membershipId,
-                      position: e.target.value,
+                      position: val,
                     })
                   }
-                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700"
-                >
-                  {POSITIONS.map((p) => (
-                    <option key={p.value} value={p.value}>
-                      {p.label}
-                    </option>
-                  ))}
-                </select>
+                  options={POSITIONS}
+                  ariaLabel={`Chức vụ của ${s.fullName}`}
+                  className="h-8 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700"
+                />
                 <button
                   type="button"
                   onClick={() => postAdmin({ action: "RESET_PASSWORD", targetUserId: s.userId })}
@@ -384,6 +373,19 @@ export function AdminClient({
       </div>
       </>
       )}
+
+      <ConfirmDialog
+        open={confirmClearOpen}
+        title="Reset toàn bộ điểm về 0đ"
+        message="Bạn chắc chắn muốn xóa toàn bộ điểm thi đua để đưa lớp về 0đ? Thao tác này không thể hoàn tác."
+        confirmLabel="Xác nhận reset"
+        danger
+        onCancel={() => setConfirmClearOpen(false)}
+        onConfirm={() => {
+          setConfirmClearOpen(false);
+          void postAdmin({ action: "CLEAR_ALL_POINTS" });
+        }}
+      />
     </div>
   );
 }

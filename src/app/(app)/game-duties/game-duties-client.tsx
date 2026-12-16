@@ -5,6 +5,8 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Calendar, CheckCircle2, ExternalLink, Gamepad2, Plus, Radio, Trash2, Users, X, Zap } from "lucide-react";
 import { PageHero } from "@/components/layout/page-hero";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { FormSelect } from "@/components/ui/form-select";
 
 type DutyItem = {
   id: string;
@@ -88,10 +90,23 @@ export function GameDutiesClient({
     await reload();
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Xóa lịch phân công trò chơi này?")) return;
-    await fetch(`/api/game-duties?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-    await reload();
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingDuty, setDeletingDuty] = useState(false);
+
+  const handleDelete = (id: string) => {
+    setConfirmDeleteId(id);
+  };
+
+  const confirmDeleteDuty = async () => {
+    if (!confirmDeleteId) return;
+    setDeletingDuty(true);
+    try {
+      await fetch(`/api/game-duties?id=${encodeURIComponent(confirmDeleteId)}`, { method: "DELETE" });
+      setConfirmDeleteId(null);
+      await reload();
+    } finally {
+      setDeletingDuty(false);
+    }
   };
 
   return (
@@ -305,15 +320,17 @@ export function GameDutiesClient({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-bold text-slate-700">Trạng thái</label>
-                  <select
+                  <FormSelect
                     value={status}
-                    onChange={(e) => setStatus(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold"
-                  >
-                    <option value="UPCOMING">Sắp diễn ra</option>
-                    <option value="PREPARING">Đang chuẩn bị</option>
-                    <option value="DONE">Đã hoàn thành</option>
-                  </select>
+                    onChange={setStatus}
+                    options={[
+                      { value: "UPCOMING", label: "Sắp diễn ra" },
+                      { value: "PREPARING", label: "Đang chuẩn bị" },
+                      { value: "DONE", label: "Đã hoàn thành" },
+                    ]}
+                    ariaLabel="Trạng thái lịch trực"
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-semibold"
+                  />
                 </div>
               </div>
 
@@ -385,6 +402,17 @@ export function GameDutiesClient({
         </div>,
           document.body
         )}
+
+      <ConfirmDialog
+        open={Boolean(confirmDeleteId)}
+        title="Xóa lịch phân công"
+        message="Bạn chắc chắn muốn xóa lịch phân công trò chơi này?"
+        confirmLabel="Xóa lịch"
+        danger
+        busy={deletingDuty}
+        onCancel={() => setConfirmDeleteId(null)}
+        onConfirm={() => void confirmDeleteDuty()}
+      />
     </div>
   );
 }

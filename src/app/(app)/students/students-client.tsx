@@ -12,6 +12,7 @@ import {
   Square,
   Zap,
 } from "lucide-react";
+import { FormSelect } from "@/components/ui/form-select";
 import { PageHero } from "@/components/layout/page-hero";
 
 type StudentItem = {
@@ -386,16 +387,17 @@ export function StudentsClient({
             ))}
           </div>
 
-          <select
+          <FormSelect
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as "NAME" | "HIGHEST" | "LOWEST")}
-            aria-label="Sắp xếp danh sách"
-            className="rounded-xl border border-pink-100 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 outline-hidden focus:border-pink-300"
-          >
-            <option value="NAME">Sắp xếp: Tên A–Z</option>
-            <option value="HIGHEST">Điểm: Cao → Thấp</option>
-            <option value="LOWEST">Điểm: Thấp → Cao</option>
-          </select>
+            onChange={(v) => setSortBy(v as "NAME" | "HIGHEST" | "LOWEST")}
+            options={[
+              { value: "NAME", label: "Sắp xếp: Tên A–Z" },
+              { value: "HIGHEST", label: "Điểm: Cao → Thấp" },
+              { value: "LOWEST", label: "Điểm: Thấp → Cao" },
+            ]}
+            ariaLabel="Sắp xếp danh sách"
+            className="h-9 rounded-xl border border-pink-100 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"
+          />
         </div>
 
         {/* Soft Segmented Control (Desktop) & Scrollable Pills (Mobile) */}

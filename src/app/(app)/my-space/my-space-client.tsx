@@ -184,6 +184,11 @@ export function MySpaceClient({
 
   async function handleChangePassword(e: React.FormEvent) {
     e.preventDefault();
+    if (!currentPassword.trim()) {
+      setIsErr(true);
+      setMsg("Vui lòng nhập mật khẩu hiện tại.");
+      return;
+    }
     if (newPassword.trim().length < 6) {
       setIsErr(true);
       setMsg("Mật khẩu mới cần ít nhất 6 ký tự.");
@@ -381,7 +386,7 @@ export function MySpaceClient({
       </form>
 
       {/* Change password */}
-      <form onSubmit={handleChangePassword} className="soft-card p-5">
+      <form onSubmit={handleChangePassword} noValidate className="soft-card p-5">
         <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
           <Key className="size-4 text-pink-500" />
           Đổi mật khẩu tài khoản
