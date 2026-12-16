@@ -1727,47 +1727,12 @@ export function PraiseHubClient({
                   stopCamera();
                   setLocketPanel("HISTORY");
                 }}
-                className="locket-press mt-3 flex w-full flex-col items-center gap-0.5 py-1 text-[11px] font-bold text-slate-500 hover:text-pink-600"
+                className="locket-press mt-2.5 flex w-full flex-col items-center gap-0.5 py-1 text-[11px] font-bold text-slate-500 hover:text-pink-600"
               >
                 <span>Xem ảnh Khoảng Khắc ({locketPosts.length})</span>
                 <ChevronDown className="size-4" />
               </button>
             </div>
-            </div>
-          )}
-
-          {/* Compact Recent Moments Strip below Mobile Camera */}
-          {isMobileDevice && locketPanel === "CAMERA" && allLocketPosts.length > 0 && (
-            <div className="soft-card mx-auto flex max-w-md items-center justify-between gap-2 px-3.5 py-2.5">
-              <div className="flex items-center gap-1.5 overflow-x-auto">
-                {allLocketPosts.slice(0, 5).map((m, i) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => {
-                      stopCamera();
-                      setLocketFilter("ALL");
-                      setSnapIndex(i);
-                      setLocketViewMode("SNAP");
-                      setLocketPanel("HISTORY");
-                    }}
-                    className="locket-press relative size-11 shrink-0 overflow-hidden rounded-2xl ring-2 ring-pink-200"
-                    title={m.authorName}
-                  >
-                    <img src={m.imageUrls[0]} alt="" loading="lazy" className="size-full object-cover" />
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  stopCamera();
-                  setLocketPanel("HISTORY");
-                }}
-                className="locket-press shrink-0 rounded-full bg-pink-50 px-3 py-1.5 text-[11px] font-bold text-pink-600"
-              >
-                Tất cả
-              </button>
             </div>
           )}
 
@@ -1829,8 +1794,8 @@ export function PraiseHubClient({
             </div>
           </div>
 
-          {/* Friend Circle Story Strip */}
-          {allLocketPosts.length > 0 && (() => {
+          {/* Friend Circle Story Strip (Desktop or Grid mode — hidden in mobile SNAP so full card + dock fit cleanly) */}
+          {allLocketPosts.length > 0 && (locketViewMode === "GRID" || !isMobileDevice) && (() => {
             const seen = new Map<string, { id: string; name: string; firstIdx: number; count: number }>();
             allLocketPosts.forEach((p, idx) => {
               const cur = seen.get(p.authorId);
@@ -1913,16 +1878,16 @@ export function PraiseHubClient({
                 .slice(0, 3);
               return (
                 <div className="mx-auto grid max-w-3xl grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,440px)_minmax(0,300px)] lg:justify-center">
-                <div className="w-full rounded-[38px] bg-[#141216] p-4 text-white shadow-2xl ring-1 ring-white/10">
+                <div className="w-full rounded-[34px] bg-[#141216] p-3.5 text-white shadow-2xl ring-1 ring-white/10 sm:p-4">
                   {/* Top Bar */}
-                  <div className="mb-3 flex items-center justify-between px-1">
+                  <div className="mb-2 flex items-center justify-between px-1">
                     <span className="text-[11px] font-bold text-white/55">
                       {safeIdx + 1} / {total}
                     </span>
                     <button
                       type="button"
                       onClick={() => setChatPostId(post.id)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-pink-300 ring-1 ring-white/15 hover:bg-white/20"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-pink-300 ring-1 ring-white/15 hover:bg-white/20"
                     >
                       <MessageCircle className="size-3.5" />
                       <span>{post.comments.length}</span>
@@ -1930,7 +1895,7 @@ export function PraiseHubClient({
                   </div>
 
                   {/* Layered Stacked Squircle Deck (touch-none locks page scroll while dragging) */}
-                  <div className="relative aspect-square w-full pb-3">
+                  <div className="relative mx-auto aspect-square max-h-[45dvh] w-full pb-2 sm:max-h-none sm:pb-3">
                     {/* Back Card 2 */}
                     {next2Post && (
                       <div
@@ -2099,7 +2064,7 @@ export function PraiseHubClient({
                   </div>
 
                   {/* Author + Relative Time Pill (Dark Frosted Locket Style) */}
-                  <div className="mt-3 flex items-center justify-center gap-2">
+                  <div className="mt-2 flex items-center justify-center gap-2">
                     <button
                       type="button"
                       onClick={() =>
@@ -2120,7 +2085,7 @@ export function PraiseHubClient({
                   </div>
 
                   {/* Inline Reply + Quick Emoji Reactions (Dark Translucent Pill) */}
-                  <div className="mt-3 flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 ring-1 ring-white/15 backdrop-blur-md">
+                  <div className="mt-2.5 flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 ring-1 ring-white/15 backdrop-blur-md">
                     <input
                       type="text"
                       value={commentDrafts[post.id] ?? ""}
@@ -2155,7 +2120,7 @@ export function PraiseHubClient({
                   </div>
 
                   {/* Bottom Dock */}
-                  <div className="mt-4 flex items-center justify-around px-2">
+                  <div className="mt-3 flex items-center justify-around px-2">
                     <button
                       type="button"
                       onClick={() => setLocketViewMode("GRID")}
