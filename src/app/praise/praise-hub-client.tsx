@@ -1693,6 +1693,7 @@ export function PraiseHubClient({
           {isMobileDevice && locketPanel === "CAMERA" && (
             <div
               onTouchStart={tryEnterMobileFullscreen}
+              style={keyboardInset > 0 ? { paddingBottom: `${keyboardInset + 10}px` } : undefined}
               className="fixed inset-0 z-[100] flex h-[100dvh] w-full flex-col justify-between overflow-hidden overscroll-none touch-manipulation bg-[#0E0D10] px-4 pt-[max(14px,env(safe-area-inset-top))] pb-[max(18px,env(safe-area-inset-bottom))] text-white"
             >
               {/* Locket Top Bar */}
@@ -1736,7 +1737,9 @@ export function PraiseHubClient({
               {/* Squircle Camera Viewfinder */}
               <div
                 onClick={handleTapFocus}
-                className="relative mx-auto my-auto aspect-square w-full max-w-[380px] overflow-hidden rounded-[36px] bg-[#18161D] ring-2 ring-pink-400/50 shadow-[0_0_44px_-12px_rgba(244,114,182,0.45)]"
+                className={`relative mx-auto my-auto aspect-square w-full overflow-hidden rounded-[36px] bg-[#18161D] ring-2 ring-pink-400/50 shadow-[0_0_44px_-12px_rgba(244,114,182,0.45)] transition-all duration-200 ${
+                  keyboardInset > 0 ? "max-w-[230px]" : "max-w-[380px]"
+                }`}
               >
                 {shutterFlash && (
                   <div className="pointer-events-none absolute inset-0 z-30 bg-white/95" />
@@ -1998,7 +2001,8 @@ export function PraiseHubClient({
                 </div>
               )}
 
-              {/* Open History View */}
+              {/* Open History View (hidden when mobile keyboard is open so caption + Send stay above keyboard) */}
+              {keyboardInset === 0 && (
               <button
                 type="button"
                 onClick={() => {
@@ -2010,6 +2014,7 @@ export function PraiseHubClient({
                 <span>Lịch sử ({locketPosts.length})</span>
                 <ChevronDown className="size-4 text-white/60" />
               </button>
+              )}
             </div>
           )}
 
