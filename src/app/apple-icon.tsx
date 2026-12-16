@@ -1,9 +1,14 @@
 import { ImageResponse } from "next/og";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
 export default function AppleIcon() {
+  const logoBuf = readFileSync(join(process.cwd(), "public", "logo-a6.jpg"));
+  const dataUri = `data:image/jpeg;base64,${logoBuf.toString("base64")}`;
+
   return new ImageResponse(
     (
       <div
@@ -11,33 +16,14 @@ export default function AppleIcon() {
           width: "100%",
           height: "100%",
           display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "linear-gradient(135deg, #F472B6 0%, #FB7185 52%, #38BDF8 100%)",
-          position: "relative",
+          overflow: "hidden",
         }}
       >
-        <div
-          style={{
-            position: "absolute",
-            top: 12,
-            right: 16,
-            width: 42,
-            height: 42,
-            borderRadius: 9999,
-            background: "rgba(253, 224, 71, 0.55)",
-          }}
+        <img
+          src={dataUri}
+          alt="A6Class"
+          style={{ width: "100%", height: "100%", objectFit: "cover" }}
         />
-        <span
-          style={{
-            fontSize: 82,
-            fontWeight: 900,
-            color: "#FFFFFF",
-            letterSpacing: -4,
-          }}
-        >
-          A6
-        </span>
       </div>
     ),
     size

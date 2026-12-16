@@ -1,9 +1,14 @@
 import { ImageResponse } from "next/og";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 export const size = { width: 512, height: 512 };
 export const contentType = "image/png";
 
 export default function AppIcon() {
+  const logoBuf = readFileSync(join(process.cwd(), "public", "logo-a6.jpg"));
+  const dataUri = `data:image/jpeg;base64,${logoBuf.toString("base64")}`;
+
   return new ImageResponse(
     (
       <div
@@ -11,56 +16,15 @@ export default function AppIcon() {
           width: "100%",
           height: "100%",
           display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
           borderRadius: 112,
-          background: "linear-gradient(135deg, #F472B6 0%, #FB7185 52%, #38BDF8 100%)",
-          position: "relative",
+          overflow: "hidden",
         }}
       >
-        {/* Soft Butter-Yellow highlight orb */}
-        <div
-          style={{
-            position: "absolute",
-            top: 36,
-            right: 44,
-            width: 112,
-            height: 112,
-            borderRadius: 9999,
-            background: "rgba(253, 224, 71, 0.55)",
-          }}
+        <img
+          src={dataUri}
+          alt="A6Class"
+          style={{ width: "100%", height: "100%", objectFit: "cover" }}
         />
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            color: "#FFFFFF",
-          }}
-        >
-          <span
-            style={{
-              fontSize: 220,
-              fontWeight: 900,
-              letterSpacing: -10,
-              lineHeight: 1,
-            }}
-          >
-            A6
-          </span>
-          <span
-            style={{
-              marginTop: 8,
-              fontSize: 42,
-              fontWeight: 700,
-              letterSpacing: 6,
-              opacity: 0.92,
-            }}
-          >
-            12A6
-          </span>
-        </div>
       </div>
     ),
     size
