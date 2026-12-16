@@ -1523,22 +1523,36 @@ export function PraiseHubClient({
             </div>
           )}
 
-          {/* MOBILE CAMERA STUDIO (Shown ONLY when locketPanel === "CAMERA") */}
+          {/* MOBILE CAMERA STUDIO (Shown ONLY when locketPanel === "CAMERA" — Fullscreen Dark Locket Studio) */}
           {isMobileDevice && locketPanel === "CAMERA" && (
-            <div className="mx-auto max-w-md rounded-[38px] bg-gradient-to-br from-pink-400 via-rose-400 via-55% to-sky-400 p-[3px] shadow-[0_12px_36px_-8px_rgba(236,72,153,0.38)]">
-            <div className="touch-manipulation rounded-[35px] bg-white/95 p-4 text-slate-900">
-              {/* Locket Top Bar (Lotus-Pastel + Hardware Tier Badge) */}
-              <div className="mb-3 flex items-center justify-between gap-2 px-1">
+            <div
+              onTouchStart={tryEnterMobileFullscreen}
+              className="fixed inset-0 z-[100] flex h-[100dvh] w-full flex-col justify-between overflow-hidden overscroll-none touch-manipulation bg-[#0E0D10] px-4 pt-[max(14px,env(safe-area-inset-top))] pb-[max(18px,env(safe-area-inset-bottom))] text-white"
+            >
+              {/* Locket Top Bar */}
+              <div className="flex items-center justify-between gap-2 px-1">
                 <div className="flex items-center gap-2">
-                  <AvatarCircle
-                    name={currentUserName}
-                    avatarUrl={currentUserAvatarUrl}
-                    className="size-9 text-xs"
-                  />
-                  <span className="rounded-full bg-pink-50 px-2 py-0.5 text-[10px] font-bold text-pink-600 ring-1 ring-pink-100">
-                    {deviceTier === "FLAGSHIP" ? "2K Gốc" : deviceTier === "BUDGET" ? "Nhẹ mượt" : "HD+"}
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      stopCamera();
+                      exitMobileFullscreen();
+                      setActiveTab("POSTS");
+                    }}
+                    className="locket-press flex items-center gap-1.5 rounded-full bg-white/10 py-1 pr-3 pl-1 text-xs font-bold text-white/90 ring-1 ring-white/15"
+                  >
+                    <AvatarCircle
+                      name={currentUserName}
+                      avatarUrl={currentUserAvatarUrl}
+                      className="size-7 text-[11px]"
+                    />
+                    <span>Vườn hoa</span>
+                  </button>
                 </div>
+
+                <span className="rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-bold text-white/90 ring-1 ring-white/15 backdrop-blur-md">
+                  12A6 · {deviceTier === "FLAGSHIP" ? "2K Gốc" : deviceTier === "BUDGET" ? "Nhẹ mượt" : "HD+"}
+                </span>
 
                 <button
                   type="button"
@@ -1546,17 +1560,17 @@ export function PraiseHubClient({
                     stopCamera();
                     setLocketPanel("HISTORY");
                   }}
-                  className="locket-press inline-flex items-center gap-1.5 rounded-full bg-pink-50 px-3.5 py-2 text-xs font-bold text-pink-600 ring-1 ring-pink-100 hover:bg-pink-100"
+                  aria-label="Mở lịch sử Khoảng Khắc"
+                  className="locket-press flex size-9 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/15"
                 >
-                  <LayoutGrid className="size-3.5" />
-                  <span>Xem ảnh ({locketPosts.length})</span>
+                  <LayoutGrid className="size-4" />
                 </button>
               </div>
 
               {/* Squircle Camera Viewfinder */}
               <div
                 onClick={handleTapFocus}
-                className="relative aspect-square w-full overflow-hidden rounded-[30px] bg-slate-950 ring-1 ring-pink-100"
+                className="relative mx-auto my-auto aspect-square w-full max-w-[380px] overflow-hidden rounded-[36px] bg-[#18161D] ring-2 ring-pink-400/50 shadow-[0_0_44px_-12px_rgba(244,114,182,0.45)]"
               >
                 {shutterFlash && (
                   <div className="pointer-events-none absolute inset-0 z-30 bg-white/95" />
@@ -1693,17 +1707,17 @@ export function PraiseHubClient({
                 )}
 
                 {!cameraActive && !locketPhoto && (
-                  <div className="flex size-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-pink-100 via-rose-50 to-sky-100 p-6 text-center">
-                    <div className="flex size-16 items-center justify-center rounded-full bg-white text-pink-500 shadow-sm ring-1 ring-pink-200">
+                  <div className="flex size-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#1C1824] via-[#17151C] to-[#131822] p-6 text-center">
+                    <div className="flex size-16 items-center justify-center rounded-full bg-white/10 text-pink-400 ring-1 ring-white/15">
                       <Camera className="size-8" />
                     </div>
-                    <p className="text-xs font-semibold text-slate-700">
+                    <p className="text-xs font-semibold text-white/80">
                       {cameraError || "Chạm để mở camera chất lượng gốc 12A6"}
                     </p>
                     <button
                       type="button"
                       onClick={() => startCamera(facingMode)}
-                      className="rounded-full bg-gradient-to-r from-pink-400 via-rose-400 to-sky-400 px-5 py-2.5 text-xs font-extrabold text-white shadow-md transition active:scale-95"
+                      className="rounded-full bg-gradient-to-r from-pink-400 via-rose-400 to-sky-400 px-5 py-2.5 text-xs font-extrabold text-white shadow-lg transition active:scale-95"
                     >
                       Mở Camera
                     </button>
@@ -1713,9 +1727,9 @@ export function PraiseHubClient({
 
               {/* Locket Bottom Shutter Controls */}
               {locketPhoto ? (
-                <form onSubmit={handlePublishLocket} className="mt-4 space-y-2.5 px-2">
+                <form onSubmit={handlePublishLocket} className="space-y-2.5 px-2">
                   {uploadProgress !== null && (
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-pink-100">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                       <div
                         style={{ width: `${uploadProgress}%` }}
                         className="h-full rounded-full bg-gradient-to-r from-pink-400 via-rose-400 to-sky-400 transition-all duration-200"
@@ -1730,7 +1744,7 @@ export function PraiseHubClient({
                           setLocketPhoto(null);
                           void startCamera(facingMode);
                         }}
-                        className="locket-press rounded-full bg-pink-50 px-4 py-2.5 text-xs font-bold text-slate-700 ring-1 ring-pink-100"
+                        className="locket-press rounded-full bg-white/10 px-4 py-2.5 text-xs font-bold text-white ring-1 ring-white/15"
                       >
                         Chụp lại
                       </button>
@@ -1739,7 +1753,7 @@ export function PraiseHubClient({
                       <button
                         type="submit"
                         disabled={postingLocket}
-                        className="locket-press flex size-16 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-sky-400 text-white shadow-lg ring-4 ring-pink-200 disabled:opacity-50"
+                        className="locket-press flex size-[72px] items-center justify-center rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-sky-400 text-white shadow-[0_0_26px_rgba(244,114,182,0.55)] ring-4 ring-white/25 disabled:opacity-50"
                         aria-label="Gửi Khoảng Khắc"
                       >
                         <Send className={`size-6 -translate-x-0.5 translate-y-0.5 ${sendFlying ? "locket-send-fly" : ""}`} />
@@ -1752,7 +1766,7 @@ export function PraiseHubClient({
                           setLocketPhoto(null);
                           setLocketCaption("");
                         }}
-                        className="locket-press rounded-full bg-slate-100 px-4 py-2.5 text-xs font-bold text-slate-600"
+                        className="locket-press rounded-full bg-white/10 px-4 py-2.5 text-xs font-bold text-white/75 ring-1 ring-white/10"
                       >
                         Hủy
                       </button>
@@ -1760,8 +1774,8 @@ export function PraiseHubClient({
                   </div>
                 </form>
               ) : (
-                <div className="mt-4 flex items-center justify-around px-2">
-                  <label className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-pink-50 text-pink-600 ring-1 ring-pink-100 hover:bg-pink-100">
+                <div className="flex items-center justify-around px-2">
+                  <label className="locket-press flex size-12 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/15 hover:bg-white/20">
                     <Images className="size-5" />
                     <input
                       type="file"
@@ -1776,9 +1790,9 @@ export function PraiseHubClient({
                     type="button"
                     onClick={triggerShutter}
                     aria-label="Chụp Khoảng Khắc"
-                    className="flex size-16 items-center justify-center rounded-full bg-white shadow-md ring-4 ring-pink-400 transition active:scale-90"
+                    className="flex size-[74px] items-center justify-center rounded-full bg-white shadow-[0_0_24px_rgba(244,114,182,0.5)] ring-[4px] ring-pink-400 transition active:scale-90"
                   >
-                    <span className="size-13 rounded-full bg-gradient-to-br from-pink-50 to-rose-100 ring-1 ring-pink-200" />
+                    <span className="size-[58px] rounded-full bg-white ring-1 ring-slate-200" />
                   </button>
 
                   <button
@@ -1789,7 +1803,7 @@ export function PraiseHubClient({
                       if (cameraActive) void startCamera(next);
                     }}
                     aria-label="Đổi camera"
-                    className="flex size-11 items-center justify-center rounded-full bg-sky-50 text-sky-600 ring-1 ring-sky-100 hover:bg-sky-100"
+                    className="locket-press flex size-12 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/15 hover:bg-white/20"
                   >
                     <RefreshCw className="size-5" />
                   </button>
@@ -1803,12 +1817,11 @@ export function PraiseHubClient({
                   stopCamera();
                   setLocketPanel("HISTORY");
                 }}
-                className="locket-press mt-2.5 flex w-full flex-col items-center gap-0.5 py-1 text-[11px] font-bold text-slate-500 hover:text-pink-600"
+                className="locket-press mt-2 flex w-full flex-col items-center gap-0.5 py-1 text-xs font-bold text-white/80 hover:text-white"
               >
-                <span>Xem ảnh Khoảng Khắc ({locketPosts.length})</span>
-                <ChevronDown className="size-4" />
+                <span>Lịch sử ({locketPosts.length})</span>
+                <ChevronDown className="size-4 text-white/60" />
               </button>
-            </div>
             </div>
           )}
 
@@ -1999,33 +2012,45 @@ export function PraiseHubClient({
                             setLocketPanel("CAMERA");
                             void startCamera(facingMode);
                           }}
-                          className="locket-press inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/15"
+                          className="locket-press inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/15"
                         >
                           <Camera className="size-3.5 text-pink-400" />
                           <span>Chụp</span>
                         </button>
                       )}
-                      <span className="text-[11px] font-bold text-white/60">
+                      <span className="text-[11px] font-bold text-white/50">
                         {safeIdx + 1} / {total}
                       </span>
                     </div>
+
+                    {isMobileDevice && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLocketFilter(locketFilter === "ALL" ? "MINE" : "ALL");
+                          setSnapIndex(0);
+                        }}
+                        className="locket-press rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-bold text-white ring-1 ring-white/15"
+                      >
+                        {locketFilter === "ALL" ? "Tất cả ▾" : "Của tôi ▾"}
+                      </button>
+                    )}
+
                     <div className="flex items-center gap-1.5">
-                      {isMobileDevice && (
+                      {canDelete && (
                         <button
                           type="button"
-                          onClick={() => {
-                            setLocketFilter(locketFilter === "ALL" ? "MINE" : "ALL");
-                            setSnapIndex(0);
-                          }}
-                          className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-white/85 ring-1 ring-white/15"
+                          onClick={() => handleDeletePost(post.id)}
+                          aria-label="Xóa Khoảng Khắc"
+                          className="locket-press flex size-8 items-center justify-center rounded-full bg-white/10 text-white/75 ring-1 ring-white/15 hover:bg-rose-600 hover:text-white"
                         >
-                          {locketFilter === "ALL" ? "Tất cả" : "Của tôi"}
+                          <Trash2 className="size-3.5" />
                         </button>
                       )}
                       <button
                         type="button"
                         onClick={() => setChatPostId(post.id)}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-pink-300 ring-1 ring-white/15 hover:bg-white/20"
+                        className="locket-press inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-pink-300 ring-1 ring-white/15 hover:bg-white/20"
                       >
                         <MessageCircle className="size-3.5" />
                         <span>{post.comments.length}</span>
@@ -2039,9 +2064,9 @@ export function PraiseHubClient({
                     {next2Post && (
                       <div
                         style={{
-                          transform: `translate3d(0, ${12 - dragProgress * 4}px, 0) scale(${0.9 + dragProgress * 0.04}) rotate(3deg)`,
+                          transform: `translate3d(0, ${18 - dragProgress * 6}px, 0) scale(${0.88 + dragProgress * 0.04})`,
                         }}
-                        className={`pointer-events-none absolute inset-0 overflow-hidden rounded-[32px] border-2 border-sky-400/70 bg-[#1F1D24] opacity-65 ${
+                        className={`pointer-events-none absolute inset-0 overflow-hidden rounded-[34px] bg-[#1F1D24] opacity-30 ring-1 ring-white/10 ${
                           isDraggingSnap ? "" : "transition-transform duration-200 ease-out"
                         }`}
                       >
@@ -2058,9 +2083,9 @@ export function PraiseHubClient({
                     {next1Post && (
                       <div
                         style={{
-                          transform: `translate3d(0, ${6 * (1 - dragProgress)}px, 0) scale(${0.95 + dragProgress * 0.05}) rotate(${-2.5 * (1 - dragProgress)}deg)`,
+                          transform: `translate3d(0, ${9 * (1 - dragProgress)}px, 0) scale(${0.94 + dragProgress * 0.06})`,
                         }}
-                        className={`pointer-events-none absolute inset-0 overflow-hidden rounded-[32px] border-2 border-amber-300/80 bg-[#1F1D24] opacity-90 shadow-lg ${
+                        className={`pointer-events-none absolute inset-0 overflow-hidden rounded-[34px] bg-[#1F1D24] opacity-55 shadow-xl ring-1 ring-white/15 ${
                           isDraggingSnap ? "" : "transition-transform duration-200 ease-out"
                         }`}
                       >
@@ -2138,7 +2163,7 @@ export function PraiseHubClient({
                                 : undefined,
                         opacity: flyOutDir ? 0 : 1,
                       }}
-                      className={`relative z-10 size-full touch-none overscroll-none overflow-hidden rounded-[32px] border-[3px] border-pink-400 bg-[#1F1D24] shadow-[0_18px_40px_rgba(0,0,0,0.5)] select-none ${
+                      className={`relative z-10 size-full touch-none overscroll-none overflow-hidden rounded-[34px] bg-[#1F1D24] shadow-[0_24px_48px_rgba(0,0,0,0.65)] ring-1 ring-white/20 select-none ${
                         isDraggingSnap ? "" : "transition-all duration-200 ease-out"
                       }`}
                     >
@@ -2169,7 +2194,7 @@ export function PraiseHubClient({
                               triggerSnapStep("PREV", total, safeIdx);
                             }}
                             aria-label="Ảnh trước"
-                            className="locket-press absolute left-2.5 top-1/2 -translate-y-1/2 rounded-full bg-black/45 p-1.5 text-white hover:bg-black/70"
+                            className="locket-press absolute left-2.5 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/45 p-1.5 text-white backdrop-blur-xs hover:bg-black/70 md:flex"
                           >
                             <ChevronLeft className="size-5" />
                           </button>
@@ -2180,25 +2205,15 @@ export function PraiseHubClient({
                               triggerSnapStep("NEXT", total, safeIdx);
                             }}
                             aria-label="Ảnh tiếp theo"
-                            className="locket-press absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full bg-black/45 p-1.5 text-white hover:bg-black/70"
+                            className="locket-press absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/45 p-1.5 text-white backdrop-blur-xs hover:bg-black/70 md:flex"
                           >
                             <ChevronRight className="size-5" />
                           </button>
                         </>
                       )}
-                      {canDelete && (
-                        <button
-                          type="button"
-                          onClick={() => handleDeletePost(post.id)}
-                          aria-label="Xóa Khoảng Khắc"
-                          className="locket-press absolute right-3 top-3 rounded-full bg-black/55 p-2 text-white/90 hover:bg-rose-600"
-                        >
-                          <Trash2 className="size-3.5" />
-                        </button>
-                      )}
                       {post.content && (
-                        <div className="pointer-events-none absolute inset-x-4 bottom-3 flex justify-center">
-                          <span className="max-w-full rounded-full bg-black/65 px-4 py-1.5 text-center text-xs font-medium text-white backdrop-blur-xs">
+                        <div className="pointer-events-none absolute inset-x-4 bottom-3.5 flex justify-center">
+                          <span className="max-w-full rounded-full bg-black/55 px-4 py-1.5 text-center text-xs font-medium text-white backdrop-blur-md">
                             {post.content}
                           </span>
                         </div>
@@ -2218,7 +2233,7 @@ export function PraiseHubClient({
                           avatarUrl: post.authorAvatarUrl ?? null,
                         })
                       }
-                      className="locket-press inline-flex items-center gap-2 rounded-full border border-sky-400/35 bg-sky-400/15 px-3.5 py-1.5 text-sky-100 backdrop-blur-xs hover:bg-sky-400/25"
+                      className="locket-press inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-white ring-1 ring-white/12 backdrop-blur-md hover:bg-white/15"
                     >
                       <AvatarCircle
                         name={post.authorName}
@@ -2226,7 +2241,7 @@ export function PraiseHubClient({
                         className="size-5 text-[10px]"
                       />
                       <span className="text-xs font-bold text-white">{post.authorName}</span>
-                      <span className="text-[11px] text-sky-200/80">· {formatRelativeVi(post.createdAt)}</span>
+                      <span className="text-[11px] text-white/55">· {formatRelativeVi(post.createdAt)}</span>
                     </button>
                   </div>
 
