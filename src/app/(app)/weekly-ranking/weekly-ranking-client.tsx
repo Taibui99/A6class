@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Download, Crown, Trophy, Users, Medal } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Check, ChevronDown, Download, Crown, Trophy, Medal } from "lucide-react";
 import { exportStyledRankingWorkbook } from "@/lib/excel-styled";
+import { ListArtIcon, RankArtIcon } from "@/components/ui/lotus-icons";
 
 type TeamItem = { id: string; name: string };
 type StudentItem = { id: string; fullName: string; teamId: string | null; teamName: string; role: string };
@@ -24,6 +25,26 @@ export function WeeklyRankingClient({
 }) {
   const defaultPeriod = periods.find((p) => p.isActive)?.id ?? periods[0]?.id ?? "ALL";
   const [selectedPeriod, setSelectedPeriod] = useState<string>(defaultPeriod);
+  const [periodMenuOpen, setPeriodMenuOpen] = useState(false);
+  const periodMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!periodMenuOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (periodMenuRef.current && !periodMenuRef.current.contains(e.target as Node)) {
+        setPeriodMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPeriodMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [periodMenuOpen]);
 
   const { rankedStudents, rankedTeams } = useMemo(() => {
     const filteredTx =
@@ -86,30 +107,84 @@ export function WeeklyRankingClient({
     <div className="space-y-5">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-slate-900">
-            <Trophy className="size-6 text-rose-500" />
+          <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-slate-900">
+            <RankArtIcon className="size-8 shrink-0" />
             <span>Xếp hạng thi đua</span>
           </h1>
           <p className="text-xs text-slate-500">Tổng hợp điểm thi đua Tổ và Cá nhân theo tuần/kỳ</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <select
-            value={selectedPeriod}
-            onChange={(e) => setSelectedPeriod(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-2xs outline-hidden focus:border-rose-400"
-          >
-            <option value="ALL">Tất cả các tuần</option>
-            {periods.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name} {p.isActive ? "(Hiện tại)" : ""}
-              </option>
-            ))}
-          </select>
+          <div ref={periodMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setPeriodMenuOpen((o) => !o)}
+              aria-expanded={periodMenuOpen}
+              className="inline-flex items-center gap-2 rounded-2xl border border-pink-200/80 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 shadow-2xs transition hover:border-pink-300 hover:bg-pink-50/40 active:scale-[0.98]"
+            >
+              <span>
+                {selectedPeriod === "ALL"
+                  ? "Tất cả các tuần"
+                  : (() => {
+                      const activeP = periods.find((p) => p.id === selectedPeriod);
+                      return activeP ? `${activeP.name}${activeP.isActive ? " (Hiện tại)" : ""}` : "Chọn tuần";
+                    })()}
+              </span>
+              <ChevronDown
+                className={`size-3.5 text-pink-500 transition-transform duration-200 ${
+                  periodMenuOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {periodMenuOpen && (
+              <div className="anim-sheet absolute right-0 z-30 mt-1.5 w-52 overflow-hidden rounded-2xl border border-pink-100 bg-white p-1.5 shadow-xl ring-1 ring-pink-200/50">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedPeriod("ALL");
+                    setPeriodMenuOpen(false);
+                  }}
+                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold transition ${
+                    selectedPeriod === "ALL"
+                      ? "bg-pink-50 font-bold text-pink-600"
+                      : "text-slate-700 hover:bg-pink-50/50"
+                  }`}
+                >
+                  <span>Tất cả các tuần</span>
+                  {selectedPeriod === "ALL" && <Check className="size-3.5 text-pink-500" />}
+                </button>
+                {periods.map((p) => {
+                  const active = selectedPeriod === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedPeriod(p.id);
+                        setPeriodMenuOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold transition ${
+                        active
+                          ? "bg-pink-50 font-bold text-pink-600"
+                          : "text-slate-700 hover:bg-pink-50/50"
+                      }`}
+                    >
+                      <span className="truncate">
+                        {p.name}
+                        {p.isActive ? " (Hiện tại)" : ""}
+                      </span>
+                      {active && <Check className="size-3.5 shrink-0 text-pink-500" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           <button
             onClick={handleExport}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-emerald-700"
+            className="inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 px-3.5 py-2 text-xs font-bold text-white shadow-2xs transition hover:brightness-105 active:scale-[0.98]"
           >
             <Download className="size-4" />
             <span>Xuất Excel</span>
@@ -181,9 +256,14 @@ export function WeeklyRankingClient({
       {/* TEAM RANKING */}
       <div className="soft-card p-5">
         <h2 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-          <Users className="size-4 text-pink-500" />
+          <ListArtIcon className="size-5 shrink-0" />
           <span>Xếp hạng các tổ ({periodLabel})</span>
         </h2>
+        {rankedTeams.length === 0 ? (
+          <p className="rounded-2xl bg-pink-50/50 py-5 text-center text-xs font-medium text-slate-500">
+            Chưa có tổ nào phát sinh điểm trong {periodLabel}.
+          </p>
+        ) : (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {rankedTeams.map((t, idx) => {
             const isLeader = idx === 0 && t.points > 0;
@@ -209,6 +289,7 @@ export function WeeklyRankingClient({
             );
           })}
         </div>
+        )}
       </div>
 
       {/* INDIVIDUAL LIST (MOBILE CARDS + DESKTOP TABLE) */}
