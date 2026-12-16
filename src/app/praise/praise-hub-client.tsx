@@ -265,7 +265,20 @@ export function PraiseHubClient({
   const [contextPost, setContextPost] = useState<SocialPost | null>(null);
   const [dragOffset, setDragOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isDraggingSnap, setIsDraggingSnap] = useState(false);
-  const [floatingEmojis, setFloatingEmojis] = useState<Array<{ id: number; type: ReactionKind; x: number }>>([]);
+  const [floatingEmojis, setFloatingEmojis] = useState<
+    Array<{
+      id: number;
+      type: ReactionKind;
+      originX: number;
+      originY: number;
+      tx: number;
+      ty: number;
+      rot: number;
+      scale: number;
+      delay: number;
+      duration: number;
+    }>
+  >([]);
   const [profileAuthor, setProfileAuthor] = useState<{
     id: string;
     name: string;
@@ -280,14 +293,22 @@ export function PraiseHubClient({
   const [flyOutDir, setFlyOutDir] = useState<"LEFT" | "RIGHT" | null>(null);
 
   const triggerSnapStep = (dir: "NEXT" | "PREV", total: number, currentIdx: number) => {
-    if (total <= 1 || flyOutDir) return;
+    if (flyOutDir) return;
+    if (total <= 1 && !(dir === "NEXT" && isMobileDevice)) return;
     triggerHaptic(10);
     setFlyOutDir(dir === "NEXT" ? "LEFT" : "RIGHT");
     setTimeout(() => {
+      if (dir === "NEXT" && currentIdx >= total - 1 && isMobileDevice) {
+        setFlyOutDir(null);
+        setDragOffset({ x: 0, y: 0 });
+        setLocketPanel("CAMERA");
+        void startCamera(facingMode);
+        return;
+      }
       setSnapIndex(dir === "NEXT" ? (currentIdx + 1) % total : (currentIdx - 1 + total) % total);
       setFlyOutDir(null);
       setDragOffset({ x: 0, y: 0 });
-    }, 200);
+    }, 190);
   };
 
   useEffect(() => {
@@ -558,100 +579,45 @@ export function PraiseHubClient({
 
   const snapLocketPhoto = async () => {
     const video = videoRef.current;
-    const stream = streamRef.current;
     if (!video) return;
 
-    setShutterFlash(true);
-    triggerHaptic(14);
-    setTimeout(() => setShutterFlash(false), flashOn ? 280 : 160);
-
-    // Prefer hardware sensor capture via ImageCapture API when available
-    let source: CanvasImageSource = video;
-    let srcW = video.videoWidth || 1080;
-    let srcH = video.videoHeight || 1080;
-    let bitmapToClose: ImageBitmap | null = null;
-
-    try {
-      const track = stream?.getVideoTracks()[0];
-      const ImageCaptureCtor = (
-        window as unknown as {
-          ImageCapture?: new (t: MediaStreamTrack) => {
-            getPhotoCapabilities?: () => Promise<{
-              imageWidth?: { max?: number };
-              imageHeight?: { max?: number };
-            }>;
-            takePhoto: (settings?: { imageWidth?: number; imageHeight?: number }) => Promise<Blob>;
-          };
-        }
-      ).ImageCapture;
-      if (track && ImageCaptureCtor && typeof createImageBitmap === "function") {
-        const ic = new ImageCaptureCtor(track);
-        let photoSettings: { imageWidth?: number; imageHeight?: number } | undefined;
-        try {
-          if (typeof ic.getPhotoCapabilities === "function") {
-            const caps = await Promise.race([
-              ic.getPhotoCapabilities(),
-              new Promise<null>((r) => setTimeout(() => r(null), 350)),
-            ]);
-            if (caps?.imageWidth?.max && caps?.imageHeight?.max) {
-              photoSettings = {
-                imageWidth: caps.imageWidth.max,
-                imageHeight: caps.imageHeight.max,
-              };
-            }
-          }
-        } catch {
-          // ignore capabilities error
-        }
-        const photoBlob = await Promise.race([
-          ic.takePhoto(photoSettings),
-          new Promise<never>((_, reject) =>
-            setTimeout(() => reject(new Error("ImageCapture timeout")), 1800)
-          ),
-        ]);
-        bitmapToClose = await createImageBitmap(photoBlob);
-        source = bitmapToClose;
-        srcW = bitmapToClose.width;
-        srcH = bitmapToClose.height;
-      }
-    } catch {
-      // Fallback gracefully to high-res video frame
-    }
-
-    if (!bitmapToClose && (video.readyState < 2 || video.videoWidth === 0)) {
+    if (video.readyState < 2 || video.videoWidth === 0) {
       showToast("Camera đang khởi động, thử lại sau 1 giây.");
       return;
     }
 
-    try {
-      const effectiveZoom = hwZoomSupported ? 1 : zoomLevel;
-      const cropSize = Math.min(srcW, srcH) / effectiveZoom;
-      const sx = (srcW - cropSize) / 2;
-      const sy = (srcH - cropSize) / 2;
-      const maxOut = deviceTier === "FLAGSHIP" ? 2048 : 1600;
-      const qualityOut = deviceTier === "FLAGSHIP" ? 0.88 : 0.85;
-      const outSize = Math.min(maxOut, Math.round(cropSize));
+    setShutterFlash(true);
+    triggerHaptic(14);
+    setTimeout(() => setShutterFlash(false), flashOn ? 240 : 140);
 
-      const canvas = document.createElement("canvas");
-      canvas.width = outSize;
-      canvas.height = outSize;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
+    // Instant capture directly from live high-res video stream (< 50ms, zero 1-2s stall)
+    const srcW = video.videoWidth;
+    const srcH = video.videoHeight;
+    const effectiveZoom = hwZoomSupported ? 1 : zoomLevel;
+    const cropSize = Math.min(srcW, srcH) / effectiveZoom;
+    const sx = (srcW - cropSize) / 2;
+    const sy = (srcH - cropSize) / 2;
+    const maxOut = deviceTier === "FLAGSHIP" ? 1440 : 1200;
+    const qualityOut = deviceTier === "FLAGSHIP" ? 0.84 : 0.8;
+    const outSize = Math.min(maxOut, Math.round(cropSize));
 
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
-      if (facingMode === "user") {
-        ctx.translate(outSize, 0);
-        ctx.scale(-1, 1);
-      }
-      ctx.drawImage(source, sx, sy, cropSize, cropSize, 0, 0, outSize, outSize);
+    const canvas = document.createElement("canvas");
+    canvas.width = outSize;
+    canvas.height = outSize;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
-      const encoded = await encodeCanvasSharp(canvas, qualityOut);
-      setLocketPhoto(encoded);
-      stopCamera();
-    } finally {
-      bitmapToClose?.close();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    if (facingMode === "user") {
+      ctx.translate(outSize, 0);
+      ctx.scale(-1, 1);
     }
+    ctx.drawImage(video, sx, sy, cropSize, cropSize, 0, 0, outSize, outSize);
+
+    const encoded = await encodeCanvasSharp(canvas, qualityOut);
+    setLocketPhoto(encoded);
+    stopCamera();
   };
 
   const cycleZoom = async () => {
@@ -879,23 +845,48 @@ export function PraiseHubClient({
     setPostingLocket(false);
   };
 
-  const spawnEmojiBurst = (type: ReactionKind) => {
-    const base = Date.now();
-    const burst = [
-      { id: base + 1, type, x: 25 + Math.random() * 15 },
-      { id: base + 2, type, x: 45 + Math.random() * 12 },
-      { id: base + 3, type, x: 60 + Math.random() * 15 },
-    ];
+  const spawnEmojiBurst = (
+    type: ReactionKind,
+    ev?: React.MouseEvent<HTMLElement>
+  ) => {
+    const base = Date.now() + Math.floor(Math.random() * 1000);
+    const rect = ev?.currentTarget?.getBoundingClientRect();
+    const vw = typeof window !== "undefined" ? window.innerWidth : 390;
+    const vh = typeof window !== "undefined" ? window.innerHeight : 844;
+    const originX = rect ? rect.left + rect.width / 2 : vw * 0.65;
+    const originY = rect ? rect.top + rect.height / 2 : vh * 0.78;
+
+    const burst = Array.from({ length: 16 }, (_, idx) => {
+      const targetX = vw * (0.08 + Math.random() * 0.84);
+      const targetY = vh * (0.08 + Math.random() * 0.56);
+      return {
+        id: base + idx,
+        type,
+        originX,
+        originY,
+        tx: Math.round(targetX - originX),
+        ty: Math.round(targetY - originY),
+        rot: Math.round(-36 + Math.random() * 72),
+        scale: Number((0.85 + Math.random() * 0.85).toFixed(2)),
+        delay: Math.round((idx % 5) * 45 + Math.random() * 45),
+        duration: Math.round(1050 + Math.random() * 550),
+      };
+    });
+
     setFloatingEmojis((prev) => [...prev, ...burst]);
     setTimeout(() => {
       const ids = new Set(burst.map((b) => b.id));
       setFloatingEmojis((prev) => prev.filter((item) => !ids.has(item.id)));
-    }, 700);
+    }, 1900);
   };
 
-  const handleReact = async (postId: string, type: ReactionKind) => {
+  const handleReact = async (
+    postId: string,
+    type: ReactionKind,
+    ev?: React.MouseEvent<HTMLElement>
+  ) => {
     triggerHaptic(10);
-    spawnEmojiBurst(type);
+    spawnEmojiBurst(type, ev);
     // Optimistic update
     setPosts((prev) =>
       prev.map((p) => {
@@ -1089,7 +1080,7 @@ export function PraiseHubClient({
                 <button
                   key={r.type}
                   type="button"
-                  onClick={() => handleReact(post.id, r.type)}
+                  onClick={(ev) => handleReact(post.id, r.type, ev)}
                   className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition active:scale-90 ${
                     active
                       ? "bg-pink-100 text-pink-700 ring-1 ring-pink-300"
@@ -2107,9 +2098,13 @@ export function PraiseHubClient({
               const safeIdx = Math.min(snapIndex, total - 1);
               const post = locketPosts[safeIdx];
               const next1Post = total > 1 ? locketPosts[(safeIdx + 1) % total] : null;
+              const prev1Post = total > 1 ? locketPosts[(safeIdx - 1 + total) % total] : null;
               const next2Post = total > 2 ? locketPosts[(safeIdx + 2) % total] : null;
               const dragProgress = Math.min(1, Math.abs(dragOffset.x) / 90);
               const revealProgress = flyOutDir ? 1 : dragProgress;
+              const isSwipingRight = dragOffset.x > 0 || flyOutDir === "RIGHT";
+              const isAtEndOnMobile = isMobileDevice && safeIdx >= total - 1 && !isSwipingRight;
+              const revealPost = isSwipingRight ? prev1Post : (isAtEndOnMobile ? null : next1Post);
               const canDelete = post.authorId === currentUserId || isTeacher;
               const totalReactions = locketPosts.reduce(
                 (acc, p) => acc + Object.values(p.counts).reduce((a, b) => a + b, 0),
@@ -2214,14 +2209,14 @@ export function PraiseHubClient({
                   {/* Layered Stacked Squircle Deck (touch-none locks page scroll while dragging) */}
                   <div className="relative mx-auto my-auto aspect-square w-full max-w-[360px] touch-none select-none pb-2 sm:max-w-none sm:pb-3">
                     {/* Back Card 2 */}
-                    {next2Post && (
+                    {next2Post && !isSwipingRight && !isAtEndOnMobile && (
                       <div
                         style={{
                           transform: `translate3d(0, ${18 - revealProgress * 9}px, 0) scale(${0.88 + revealProgress * 0.06})`,
                           opacity: 0.25 + revealProgress * 0.3,
                         }}
-                        className={`pointer-events-none absolute inset-0 overflow-hidden rounded-[34px] bg-[#1F1D24] ring-1 ring-white/10 ${
-                          isDraggingSnap ? "" : "transition-all duration-200 ease-out"
+                        className={`pointer-events-none absolute inset-0 overflow-hidden rounded-[34px] bg-[#1F1D24] ring-1 ring-white/10 will-change-transform ${
+                          isDraggingSnap ? "" : "transition-transform duration-200 ease-out"
                         }`}
                       >
                         <img
@@ -2233,25 +2228,36 @@ export function PraiseHubClient({
                       </div>
                     )}
 
-                    {/* Back Card 1 (Rises smoothly into 1:1 place as top card is dragged or flies out) */}
-                    {next1Post && (
+                    {/* Back Card 1 (Matches exact direction: prev1Post when swiping right, next1Post when swiping left, or Camera card at the end) */}
+                    {revealPost ? (
                       <div
                         style={{
                           transform: `translate3d(0, ${10 * (1 - revealProgress)}px, 0) scale(${0.94 + revealProgress * 0.06})`,
                           opacity: 0.55 + revealProgress * 0.45,
                         }}
-                        className={`pointer-events-none absolute inset-0 overflow-hidden rounded-[34px] bg-[#1F1D24] shadow-xl ring-1 ring-white/20 ${
-                          isDraggingSnap ? "" : "transition-all duration-200 ease-out"
+                        className={`pointer-events-none absolute inset-0 overflow-hidden rounded-[34px] bg-[#1F1D24] shadow-xl ring-1 ring-white/20 will-change-transform ${
+                          isDraggingSnap ? "" : "transition-transform duration-200 ease-out"
                         }`}
                       >
                         <img
-                          src={next1Post.imageUrls[0]}
+                          src={revealPost.imageUrls[0]}
                           alt=""
                           decoding="async"
                           className="size-full object-cover"
                         />
                       </div>
-                    )}
+                    ) : isMobileDevice ? (
+                      <div
+                        style={{
+                          transform: `translate3d(0, ${10 * (1 - revealProgress)}px, 0) scale(${0.94 + revealProgress * 0.06})`,
+                          opacity: 0.65 + revealProgress * 0.35,
+                        }}
+                        className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 overflow-hidden rounded-[34px] bg-[#18161D] ring-1 ring-pink-400/35 will-change-transform"
+                      >
+                        <LocketCameraArtIcon className="size-12" />
+                        <span className="text-xs font-bold text-white/80">Vuốt tiếp để mở Camera</span>
+                      </div>
+                    ) : null}
 
                     {/* Active Top Card (key={post.id} ensures new card mounts in-place instead of sliding back from offscreen) */}
                     <div
@@ -2300,7 +2306,7 @@ export function PraiseHubClient({
                         touchStartRef.current = null;
                         setIsDraggingSnap(false);
 
-                        if (total > 1 && x < -48) {
+                        if ((total > 1 || isMobileDevice) && x < -48) {
                           triggerSnapStep("NEXT", total, safeIdx);
                         } else if (total > 1 && x > 48) {
                           triggerSnapStep("PREV", total, safeIdx);
@@ -2311,16 +2317,16 @@ export function PraiseHubClient({
                       style={{
                         transform:
                           flyOutDir === "LEFT"
-                            ? "translate3d(-120%, 16px, 0) rotate(-14deg) scale(0.95)"
+                            ? "translate3d(-120%, 12px, 0) rotate(-12deg)"
                             : flyOutDir === "RIGHT"
-                              ? "translate3d(120%, 16px, 0) rotate(14deg) scale(0.95)"
-                              : dragOffset.x !== 0 || dragOffset.y !== 0
-                                ? `translate3d(${dragOffset.x}px, ${dragOffset.y}px, 0) rotate(${dragOffset.x * 0.04}deg) scale(${isDraggingSnap ? 0.97 : 1})`
+                              ? "translate3d(120%, 12px, 0) rotate(12deg)"
+                              : dragOffset.x !== 0
+                                ? `translate3d(${dragOffset.x}px, 0, 0) rotate(${dragOffset.x * 0.035}deg)`
                                 : undefined,
                         opacity: flyOutDir ? 0 : 1,
                       }}
-                      className={`relative z-10 size-full touch-none overscroll-none overflow-hidden rounded-[34px] bg-[#1F1D24] shadow-[0_24px_48px_rgba(0,0,0,0.65)] ring-1 ring-white/20 select-none ${
-                        isDraggingSnap ? "" : "transition-all duration-200 ease-out"
+                      className={`relative z-10 size-full touch-none overscroll-none overflow-hidden rounded-[34px] bg-[#1F1D24] shadow-[0_24px_48px_rgba(0,0,0,0.65)] ring-1 ring-white/20 select-none will-change-transform ${
+                        isDraggingSnap ? "" : "transition-transform duration-200 ease-out"
                       }`}
                     >
                       <img
@@ -2332,15 +2338,6 @@ export function PraiseHubClient({
                         onClick={() => setLightboxUrl(post.imageUrls[0])}
                         className="size-full cursor-pointer object-cover"
                       />
-                      {floatingEmojis.map((item) => (
-                        <span
-                          key={item.id}
-                          style={{ left: `${item.x}%` }}
-                          className="locket-emoji-burst pointer-events-none absolute bottom-8 z-20"
-                        >
-                          <LotusReactionIcon type={item.type} className="size-8" />
-                        </span>
-                      ))}
                       {total > 1 && (
                         <>
                           <button
@@ -2424,13 +2421,15 @@ export function PraiseHubClient({
                         <button
                           key={r.type}
                           type="button"
-                          onClick={() => handleReact(post.id, r.type)}
-                          className={`locket-press rounded-full p-1 transition ${
-                            active ? "bg-pink-500/30 ring-1 ring-pink-400" : "opacity-85 hover:opacity-100"
+                          onClick={(ev) => handleReact(post.id, r.type, ev)}
+                          className={`locket-press flex size-9 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ${
+                            active
+                              ? "scale-110 bg-pink-500/35 ring-2 ring-pink-400 shadow-[0_0_12px_rgba(244,114,182,0.55)]"
+                              : "bg-white/5 hover:scale-105 hover:bg-white/15"
                           }`}
                           title={`${r.label} (${post.counts[r.type] ?? 0})`}
                         >
-                          <LotusReactionIcon type={r.type} className="size-5" />
+                          <LotusReactionIcon type={r.type} className="size-6" />
                         </button>
                       );
                     })}
@@ -2651,7 +2650,7 @@ export function PraiseHubClient({
                       <button
                         key={r.type}
                         type="button"
-                        onClick={() => handleReact(chatPost.id, r.type)}
+                        onClick={(ev) => handleReact(chatPost.id, r.type, ev)}
                         className={`locket-press inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-bold transition ${
                           active
                             ? "bg-pink-100 text-pink-700 ring-1 ring-pink-300"
@@ -3032,6 +3031,34 @@ export function PraiseHubClient({
             alt="Xem ảnh lớn"
             className="locket-viewer-in max-h-[90dvh] max-w-full rounded-2xl object-contain"
           />
+        </div>
+      )}
+      {/* Fullscreen Floating Emoji Burst Layer */}
+      {floatingEmojis.length > 0 && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-[135] overflow-hidden"
+        >
+          {floatingEmojis.map((item) => (
+            <span
+              key={item.id}
+              style={
+                {
+                  left: `${item.originX}px`,
+                  top: `${item.originY}px`,
+                  "--tx": `${item.tx}px`,
+                  "--ty": `${item.ty}px`,
+                  "--rot": `${item.rot}deg`,
+                  "--sc": String(item.scale),
+                  "--delay": `${item.delay}ms`,
+                  "--dur": `${item.duration}ms`,
+                } as React.CSSProperties
+              }
+              className="locket-emoji-spread absolute -translate-x-1/2 -translate-y-1/2"
+            >
+              <LotusReactionIcon type={item.type} className="size-8 drop-shadow-md" />
+            </span>
+          ))}
         </div>
       )}
       </div>
