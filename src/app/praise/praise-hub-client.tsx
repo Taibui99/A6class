@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   Camera,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
@@ -259,7 +260,7 @@ export function PraiseHubClient({
   const [focusPoint, setFocusPoint] = useState<{ x: number; y: number } | null>(null);
   const [chatPostId, setChatPostId] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
-  const [sendFlying, setSendFlying] = useState(false);
+  const [sendStage, setSendStage] = useState<"IDLE" | "FLYING_WIND" | "LAUNCH" | "DONE">("IDLE");
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [contextPost, setContextPost] = useState<SocialPost | null>(null);
   const [dragOffset, setDragOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -806,7 +807,7 @@ export function PraiseHubClient({
     e.preventDefault();
     if (!locketPhoto || postingLocket) return;
     setPostingLocket(true);
-    setSendFlying(true);
+    setSendStage("FLYING_WIND");
     triggerHaptic(18);
     setUploadProgress(28);
     const progTimer = setInterval(() => {
@@ -824,6 +825,7 @@ export function PraiseHubClient({
       });
       const json = await res.json();
       if (res.ok && json.post) {
+        clearInterval(progTimer);
         setUploadProgress(100);
         const newLocket: SocialPost = {
           id: json.post.id,
@@ -842,18 +844,39 @@ export function PraiseHubClient({
           comments: [],
         };
         setPosts((prev) => [newLocket, ...prev]);
-        setLocketPhoto(null);
-        setLocketCaption("");
-        showToast("Đã gửi ảnh lên Khoảng Khắc 12A6!");
+
+        // Phase 2: Plane launches away after upload completes
+        setSendStage("LAUNCH");
+        setTimeout(() => {
+          // Phase 3: Green-pink checkmark pops in to mark completion
+          setSendStage("DONE");
+          triggerHaptic(14);
+          setTimeout(() => {
+            // Phase 4: Jump straight to the newly published Locket post
+            stopCamera();
+            setLocketPhoto(null);
+            setLocketCaption("");
+            setUploadProgress(null);
+            setSendStage("IDLE");
+            setPostingLocket(false);
+            setLocketFilter("ALL");
+            setSnapIndex(0);
+            setLocketViewMode("SNAP");
+            setLocketPanel("HISTORY");
+            showToast("Đã gửi ảnh lên Khoảng Khắc 12A6!");
+          }, 560);
+        }, 290);
+        return;
       } else {
         showToast(json.error || "Không thể đăng Khoảng Khắc.");
       }
-    } finally {
-      clearInterval(progTimer);
-      setTimeout(() => setSendFlying(false), 320);
-      setUploadProgress(null);
-      setPostingLocket(false);
+    } catch {
+      showToast("Lỗi kết nối khi gửi ảnh.");
     }
+    clearInterval(progTimer);
+    setSendStage("IDLE");
+    setUploadProgress(null);
+    setPostingLocket(false);
   };
 
   const spawnEmojiBurst = (type: ReactionKind) => {
@@ -1844,11 +1867,32 @@ export function PraiseHubClient({
                     <div className="flex justify-center">
                       <button
                         type="submit"
-                        disabled={postingLocket}
-                        className="locket-press flex size-[72px] items-center justify-center rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-sky-400 text-white shadow-[0_0_26px_rgba(244,114,182,0.55)] ring-4 ring-white/25 disabled:opacity-50"
+                        disabled={postingLocket || sendStage !== "IDLE"}
+                        className={`locket-press relative flex size-[72px] items-center justify-center overflow-hidden rounded-full text-white shadow-[0_0_26px_rgba(244,114,182,0.55)] ring-4 ring-white/25 transition-colors duration-300 ${
+                          sendStage === "DONE"
+                            ? "bg-gradient-to-br from-emerald-400 to-teal-500"
+                            : "bg-gradient-to-br from-pink-400 via-rose-400 to-sky-400"
+                        }`}
                         aria-label="Gửi Khoảng Khắc"
                       >
-                        <Send className={`size-6 -translate-x-0.5 translate-y-0.5 ${sendFlying ? "locket-send-fly" : ""}`} />
+                        {sendStage === "FLYING_WIND" && (
+                          <span className="pointer-events-none absolute inset-0 flex items-center justify-start pl-2.5 opacity-60">
+                            <span className="h-0.5 w-3 rounded-full bg-white/80" />
+                          </span>
+                        )}
+                        {sendStage === "DONE" ? (
+                          <Check className="locket-check-pop size-7 stroke-[3]" />
+                        ) : (
+                          <Send
+                            className={`size-6 -translate-x-0.5 translate-y-0.5 ${
+                              sendStage === "FLYING_WIND"
+                                ? "locket-plane-wind"
+                                : sendStage === "LAUNCH"
+                                  ? "locket-send-fly"
+                                  : ""
+                            }`}
+                          />
+                        )}
                       </button>
                     </div>
                     <div className="flex justify-end">
@@ -1857,6 +1901,7 @@ export function PraiseHubClient({
                         onClick={() => {
                           setLocketPhoto(null);
                           setLocketCaption("");
+                          void startCamera(facingMode);
                         }}
                         className="locket-press rounded-full bg-white/10 px-4 py-2.5 text-xs font-bold text-white/75 ring-1 ring-white/10"
                       >
