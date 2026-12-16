@@ -357,16 +357,20 @@ export function PraiseHubClient({
       setEntryWelcome("DONE");
       return;
     }
+    let t0: ReturnType<typeof setTimeout>;
     let t1: ReturnType<typeof setTimeout>;
     let t2: ReturnType<typeof setTimeout>;
     // Wait until page is loaded & settled on a frame before starting welcome animation
     const raf = requestAnimationFrame(() => {
-      setEntryWelcome("PLAY");
-      t1 = setTimeout(() => setEntryWelcome("FADE_OUT"), 960);
-      t2 = setTimeout(() => setEntryWelcome("DONE"), 1280);
+      t0 = setTimeout(() => {
+        setEntryWelcome("PLAY");
+        t1 = setTimeout(() => setEntryWelcome("FADE_OUT"), 1500);
+        t2 = setTimeout(() => setEntryWelcome("DONE"), 1850);
+      }, 320);
     });
     return () => {
       cancelAnimationFrame(raf);
+      if (t0) clearTimeout(t0);
       if (t1) clearTimeout(t1);
       if (t2) clearTimeout(t2);
     };
@@ -418,8 +422,8 @@ export function PraiseHubClient({
       return;
     }
     setMomentWelcomePhase("SPLASH");
-    const t1 = setTimeout(() => setMomentWelcomePhase("FADE_OUT"), 960);
-    const t2 = setTimeout(() => setMomentWelcomePhase("DONE"), 1280);
+    const t1 = setTimeout(() => setMomentWelcomePhase("FADE_OUT"), 1450);
+    const t2 = setTimeout(() => setMomentWelcomePhase("DONE"), 1800);
     momentTimersRef.current = [t1, t2];
   };
 

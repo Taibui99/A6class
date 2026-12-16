@@ -2,54 +2,59 @@
 
 import { useEffect, useState } from "react";
 
+// Resets on every full page load / reload, but stays true across in-app <Link> navigations
+let hasWelcomedThisLoad = false;
+
 /**
- * 60fps GPU-only Welcome Animation shown once per visit/login.
- * Waits for document load + fonts + settled paint frames before playing,
- * and fits cleanly on all mobile viewports without clipping.
+ * 60fps GPU-only Welcome Animation shown on every web load/re-entry.
+ * Waits for document load + fonts + extra CPU/GPU settle delay on low-end phones
+ * before playing, so animations never get skipped or cut off.
  */
 export function WelcomeOverlay() {
-  const [phase, setPhase] = useState<"WAIT" | "PLAY" | "FADE_OUT" | "DONE">("WAIT");
+  const [phase, setPhase] = useState<"WAIT" | "PLAY" | "FADE_OUT" | "DONE">(() =>
+    hasWelcomedThisLoad ? "DONE" : "WAIT"
+  );
 
   useEffect(() => {
+    if (hasWelcomedThisLoad) {
+      setPhase("DONE");
+      return;
+    }
     try {
-      if (sessionStorage.getItem("a6_app_welcomed") === "1") {
-        setPhase("DONE");
-        return;
-      }
       if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-        sessionStorage.setItem("a6_app_welcomed", "1");
+        hasWelcomedThisLoad = true;
         setPhase("DONE");
         return;
       }
     } catch {
-      // ignore storage errors
+      // ignore
     }
 
     let cancelled = false;
     let raf1 = 0;
     let raf2 = 0;
+    let settleTimer: ReturnType<typeof setTimeout> | undefined;
     let t1: ReturnType<typeof setTimeout> | undefined;
     let t2: ReturnType<typeof setTimeout> | undefined;
 
     const startAnimation = () => {
       if (cancelled) return;
-      // Wait 2 paint frames so mobile layout & fonts are settled before starting
+      // Wait 2 paint frames + 420ms settle pause so weak mobile CPUs finish hydrating first
       raf1 = requestAnimationFrame(() => {
         raf2 = requestAnimationFrame(() => {
           if (cancelled) return;
-          setPhase("PLAY");
-          t1 = setTimeout(() => {
-            if (!cancelled) setPhase("FADE_OUT");
-          }, 1850);
-          t2 = setTimeout(() => {
+          settleTimer = setTimeout(() => {
             if (cancelled) return;
-            try {
-              sessionStorage.setItem("a6_app_welcomed", "1");
-            } catch {
-              // ignore
-            }
-            setPhase("DONE");
-          }, 2180);
+            setPhase("PLAY");
+            t1 = setTimeout(() => {
+              if (!cancelled) setPhase("FADE_OUT");
+            }, 2600);
+            t2 = setTimeout(() => {
+              if (cancelled) return;
+              hasWelcomedThisLoad = true;
+              setPhase("DONE");
+            }, 2950);
+          }, 420);
         });
       });
     };
@@ -80,17 +85,14 @@ export function WelcomeOverlay() {
       cancelled = true;
       cancelAnimationFrame(raf1);
       cancelAnimationFrame(raf2);
+      if (settleTimer) clearTimeout(settleTimer);
       if (t1) clearTimeout(t1);
       if (t2) clearTimeout(t2);
     };
   }, []);
 
   const skip = () => {
-    try {
-      sessionStorage.setItem("a6_app_welcomed", "1");
-    } catch {
-      // ignore
-    }
+    hasWelcomedThisLoad = true;
     setPhase("DONE");
   };
 
