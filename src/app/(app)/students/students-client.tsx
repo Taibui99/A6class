@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   Search,
-  PlusCircle,
   X,
   CheckCircle2,
   Sparkles,
@@ -545,20 +544,6 @@ export function StudentsClient({
                         className="inline-flex items-center rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-bold text-rose-600 transition hover:bg-rose-100 active:scale-90 disabled:opacity-40"
                       >
                         − Trừ
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setRecordTargets([s]);
-                          setKind("POSITIVE");
-                          setReason("");
-                          setAmount("2");
-                        }}
-                        title="Ghi nhận điểm chi tiết"
-                        className="hidden items-center gap-1 rounded-xl bg-gradient-to-r from-pink-400 to-rose-400 px-3 py-1.5 text-[11px] font-bold text-white shadow-2xs transition hover:brightness-105 active:scale-95 sm:inline-flex"
-                      >
-                        <PlusCircle className="size-3.5" />
-                        Chấm điểm
                       </button>
                     </>
                   )}
