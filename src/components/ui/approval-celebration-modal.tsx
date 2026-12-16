@@ -37,7 +37,7 @@ export function ApprovalCelebrationModal({
   const [displayPoints, setDisplayPoints] = useState(0);
   const [landed, setLanded] = useState(false);
 
-  // Smooth count-up from previousPoints -> afterPoints + landing bounce
+  // Slot-machine random scramble before locking onto afterPoints with a bounce
   useEffect(() => {
     if (!data) return;
     setDisplayPoints(data.previousPoints);
@@ -52,23 +52,36 @@ export function ApprovalCelebrationModal({
       return;
     }
 
-    const startTime = performance.now() + 260;
-    const duration = 950;
+    const startTime = performance.now() + 200;
+    const scrambleDuration = 760;
+    const lockDuration = 220;
+    let lastSwap = 0;
     let raf = 0;
+
+    const minVal = Math.min(data.previousPoints, data.afterPoints);
+    const maxVal = Math.max(data.previousPoints, data.afterPoints);
+    const spread = Math.max(12, maxVal - minVal + 8);
 
     const tick = (now: number) => {
       if (now < startTime) {
         raf = requestAnimationFrame(tick);
         return;
       }
-      const t = Math.min(1, (now - startTime) / duration);
-      // Ease-out cubic for satisfying deceleration before landing
-      const eased = 1 - Math.pow(1 - t, 3);
-      const val = Math.round(
-        data.previousPoints + (data.afterPoints - data.previousPoints) * eased
-      );
-      setDisplayPoints(val);
-      if (t < 1) {
+      const elapsed = now - startTime;
+      if (elapsed < scrambleDuration) {
+        if (now - lastSwap >= 48) {
+          lastSwap = now;
+          const rand = Math.floor(minVal - 3 + Math.random() * (spread + 6));
+          setDisplayPoints(rand);
+        }
+        raf = requestAnimationFrame(tick);
+      } else if (elapsed < scrambleDuration + lockDuration) {
+        const t = (elapsed - scrambleDuration) / lockDuration;
+        const eased = 1 - Math.pow(1 - t, 3);
+        const val = Math.round(
+          data.previousPoints + (data.afterPoints - data.previousPoints) * eased
+        );
+        setDisplayPoints(val);
         raf = requestAnimationFrame(tick);
       } else {
         setDisplayPoints(data.afterPoints);
