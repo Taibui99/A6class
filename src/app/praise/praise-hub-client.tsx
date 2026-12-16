@@ -329,7 +329,35 @@ export function PraiseHubClient({
     };
   }, []);
 
+  const tryEnterMobileFullscreen = () => {
+    if (!isMobileDevice || typeof document === "undefined") return;
+    try {
+      const standalone =
+        window.matchMedia?.("(display-mode: standalone)").matches ||
+        (navigator as { standalone?: boolean }).standalone === true;
+      if (standalone || document.fullscreenElement) return;
+      const el = document.documentElement;
+      if (el.requestFullscreen) {
+        void el.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+      }
+    } catch {
+      // iOS Safari or restricted in-app webviews do not allow requestFullscreen; 100dvh handles layout cleanly.
+    }
+  };
+
+  const exitMobileFullscreen = () => {
+    if (typeof document === "undefined") return;
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        void document.exitFullscreen().catch(() => {});
+      }
+    } catch {
+      // ignore
+    }
+  };
+
   const enterKhoangKhac = () => {
+    tryEnterMobileFullscreen();
     momentTimersRef.current.forEach(clearTimeout);
     momentTimersRef.current = [];
     setActiveTab("LOCKET");
@@ -1155,7 +1183,10 @@ export function PraiseHubClient({
             ) : (
               <button
                 type="button"
-                onClick={() => setActiveTab("POSTS")}
+                onClick={() => {
+                  exitMobileFullscreen();
+                  setActiveTab("POSTS");
+                }}
                 className="locket-press inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-bold text-pink-600 shadow-xs ring-1 ring-pink-200 hover:bg-pink-50"
               >
                 <ArrowLeft className="size-3.5" />
@@ -1190,6 +1221,7 @@ export function PraiseHubClient({
               )}
               <Link
                 href="/dashboard"
+                onClick={exitMobileFullscreen}
                 className="locket-press rounded-full bg-white/90 px-3 py-2 text-[11px] font-bold text-slate-600 ring-1 ring-pink-100 hover:bg-pink-50"
               >
                 Trang chủ
@@ -1948,6 +1980,7 @@ export function PraiseHubClient({
                       ? "fixed inset-0 z-[100] flex h-[100dvh] w-full flex-col justify-between overflow-hidden overscroll-none touch-none bg-[#141216] px-4 pt-[max(12px,env(safe-area-inset-top))] pb-[max(18px,env(safe-area-inset-bottom))] text-white"
                       : "mx-auto grid max-w-3xl grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,440px)_minmax(0,300px)] lg:justify-center"
                   }
+                  onTouchStart={isMobileDevice ? tryEnterMobileFullscreen : undefined}
                 >
                 <div
                   className={
