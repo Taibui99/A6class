@@ -1549,12 +1549,47 @@ select {
   45% { transform: scale(1.13); }
   100% { transform: scale(1); }
 }
+@keyframes lotusDrawerIn {
+  from { transform: translate3d(100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@keyframes lotusDrawerOut {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(100%, 0, 0); }
+}
+@keyframes lotusBackdropOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes lotusPageReveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes lotusStaggerUp {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
 
 .anim-tab {
   animation: lotusTabFade 200ms cubic-bezier(.22, 1, .36, 1) both;
 }
 .anim-backdrop {
   animation: lotusBackdrop 180ms ease-out both;
+}
+.anim-backdrop-out {
+  animation: lotusBackdropOut 200ms ease-in both;
+}
+.anim-drawer-in {
+  animation: lotusDrawerIn 260ms cubic-bezier(.16, 1, .3, 1) both;
+}
+.anim-drawer-out {
+  animation: lotusDrawerOut 210ms cubic-bezier(.4, 0, 1, 1) both;
+}
+.anim-page-reveal {
+  animation: lotusPageReveal 220ms ease-out both;
+}
+.anim-stagger {
+  animation: lotusStaggerUp 240ms cubic-bezier(.22, 1, .36, 1) both;
 }
 .anim-sheet {
   animation: lotusSheetRise 260ms cubic-bezier(.16, 1, .3, 1) both;
@@ -1683,6 +1718,12 @@ select {
 @media (prefers-reduced-motion: reduce) {
   .anim-tab,
   .anim-sheet,
+  .anim-drawer-in,
+  .anim-drawer-out,
+  .anim-backdrop,
+  .anim-backdrop-out,
+  .anim-page-reveal,
+  .anim-stagger,
   .anim-float,
   .anim-pop,
   .locket-crossfade,

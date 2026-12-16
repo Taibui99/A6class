@@ -51,7 +51,7 @@ export function SidebarNav({ isTeacher }: { isTeacher?: boolean }) {
           href={tab.href}
           aria-current={active ? "page" : undefined}
           className={cn(
-            "flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13px] transition-all",
+            "group flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13px] transition-all duration-200 hover:translate-x-0.5 active:scale-[0.97]",
             active
               ? "bg-gradient-to-r from-pink-500 to-rose-500 font-bold text-white shadow-sm"
               : "bg-gradient-to-r from-pink-100/80 via-rose-50 to-sky-50 font-bold text-pink-600 ring-1 ring-pink-200/80 hover:brightness-98"
@@ -59,7 +59,7 @@ export function SidebarNav({ isTeacher }: { isTeacher?: boolean }) {
         >
           <span className="flex items-center gap-2.5 truncate">
             {ArtIcon ? (
-              <ArtIcon className="size-6 shrink-0 drop-shadow-2xs" />
+              <ArtIcon className="size-6 shrink-0 drop-shadow-2xs transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3" />
             ) : (
               <FallbackIcon className={cn("size-[17px] shrink-0", active ? "text-white" : "text-pink-500")} aria-hidden />
             )}
@@ -83,14 +83,19 @@ export function SidebarNav({ isTeacher }: { isTeacher?: boolean }) {
         href={tab.href}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] transition-all",
+          "group flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] transition-all duration-200 hover:translate-x-0.5 active:scale-[0.97]",
           active
             ? "bg-white font-bold text-pink-600 shadow-xs ring-1 ring-pink-200/80"
             : "font-medium text-slate-700 hover:bg-white/60 hover:text-slate-900"
         )}
       >
         {ArtIcon ? (
-          <ArtIcon className={cn("size-6 shrink-0 transition-transform", active && "scale-105")} />
+          <ArtIcon
+            className={cn(
+              "size-6 shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3",
+              active && "scale-105"
+            )}
+          />
         ) : (
           <FallbackIcon
             className={cn("size-[17px] shrink-0", active ? "text-pink-500" : "text-slate-400")}

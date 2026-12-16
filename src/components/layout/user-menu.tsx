@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,7 +9,6 @@ import {
   Loader2,
   GraduationCap,
   X,
-  UserCircle2,
   PlusCircle,
   ChevronRight,
 } from "lucide-react";
@@ -27,6 +26,7 @@ import {
   StatsArtIcon,
   GameArtIcon,
   AdminArtIcon,
+  ProfileArtIcon,
 } from "@/components/ui/lotus-icons";
 
 export function UserMenu({
@@ -42,15 +42,42 @@ export function UserMenu({
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerClosing, setDrawerClosing] = useState(false);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const openDrawer = useCallback(() => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setDrawerClosing(false);
+    setDrawerOpen(true);
+  }, []);
+
+  const closeDrawer = useCallback(() => {
+    if (!drawerOpen || drawerClosing) return;
+    setDrawerClosing(true);
+    closeTimerRef.current = setTimeout(() => {
+      setDrawerOpen(false);
+      setDrawerClosing(false);
+      closeTimerRef.current = null;
+    }, 210);
+  }, [drawerOpen, drawerClosing]);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!drawerOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setDrawerOpen(false);
+      if (e.key === "Escape") closeDrawer();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [drawerOpen]);
+  }, [drawerOpen, closeDrawer]);
 
   function handleSignOut() {
     startTransition(async () => {
@@ -82,10 +109,10 @@ export function UserMenu({
       <>
         <button
           type="button"
-          onClick={() => setDrawerOpen(true)}
+          onClick={openDrawer}
           aria-label="Mở tiện ích & tài khoản"
           title="Tiện ích & Tài khoản"
-          className="flex items-center gap-1.5 rounded-full bg-white/80 p-0.5 pr-2 ring-1 ring-pink-200/80 transition active:scale-95"
+          className="flex items-center gap-1.5 rounded-full bg-white/80 p-0.5 pr-2 ring-1 ring-pink-200/80 transition duration-200 hover:bg-pink-50 active:scale-92"
         >
           <Avatar data-size="sm">
             {resolvedAvatar ? (
@@ -101,14 +128,20 @@ export function UserMenu({
           typeof document !== "undefined" &&
           createPortal(
             <div
-              className="anim-backdrop fixed inset-0 z-[120] flex justify-end bg-slate-950/50 md:hidden"
-              onClick={() => setDrawerOpen(false)}
+              className={cn(
+                "fixed inset-0 z-[120] flex justify-end bg-slate-950/50 md:hidden",
+                drawerClosing ? "anim-backdrop-out" : "anim-backdrop"
+              )}
+              onClick={closeDrawer}
             >
               <aside
                 role="dialog"
                 aria-modal="true"
                 aria-label="Tiện ích & Tài khoản 12A6"
-                className="flex h-full w-[82vw] max-w-xs flex-col justify-between overflow-y-auto border-l border-pink-100 bg-white p-4 pb-[max(24px,env(safe-area-inset-bottom))] shadow-2xl"
+                className={cn(
+                  "flex h-full w-[82vw] max-w-xs flex-col justify-between overflow-y-auto border-l border-pink-100 bg-white p-4 pb-[max(24px,env(safe-area-inset-bottom))] shadow-2xl",
+                  drawerClosing ? "anim-drawer-out" : "anim-drawer-in"
+                )}
                 onClick={(e) => e.stopPropagation()}
               >
               <div className="space-y-4">
@@ -119,8 +152,8 @@ export function UserMenu({
                   <button
                     type="button"
                     aria-label="Đóng"
-                    onClick={() => setDrawerOpen(false)}
-                    className="rounded-full bg-white p-1.5 text-slate-500 ring-1 ring-pink-100 hover:text-pink-600"
+                    onClick={closeDrawer}
+                    className="rounded-full bg-white p-1.5 text-slate-500 ring-1 ring-pink-100 transition hover:text-pink-600 active:scale-90"
                   >
                     <X className="size-4" />
                   </button>
@@ -129,8 +162,9 @@ export function UserMenu({
                 {/* User Profile Card */}
                 <Link
                   href="/my-space"
-                  onClick={() => setDrawerOpen(false)}
-                  className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-xs ring-1 ring-pink-100 transition active:scale-[0.98]"
+                  onClick={closeDrawer}
+                  style={{ animationDelay: "40ms" }}
+                  className="anim-stagger flex items-center gap-3 rounded-2xl bg-white p-3 shadow-xs ring-1 ring-pink-100 transition active:scale-[0.97]"
                 >
                   <Avatar>
                     {resolvedAvatar ? (
@@ -152,7 +186,7 @@ export function UserMenu({
                   <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                     Tính năng mở rộng
                   </p>
-                  {utilityItems.map((item) => {
+                  {utilityItems.map((item, idx) => {
                     const active = isActivePath(pathname, item.href);
                     const ArtIcon =
                       item.href === "/praise"
@@ -169,9 +203,10 @@ export function UserMenu({
                       <Link
                         key={item.href}
                         href={item.href}
-                        onClick={() => setDrawerOpen(false)}
+                        onClick={closeDrawer}
+                        style={{ animationDelay: `${70 + idx * 35}ms` }}
                         className={cn(
-                          "flex items-center gap-3 rounded-2xl px-3 py-2.5 text-xs font-bold transition active:scale-[0.98]",
+                          "anim-stagger flex items-center gap-3 rounded-2xl px-3 py-2.5 text-xs font-bold transition active:scale-[0.97]",
                           active
                             ? "bg-pink-50 text-pink-700 ring-1 ring-pink-200"
                             : "bg-white text-slate-700 ring-1 ring-pink-100 hover:bg-pink-50/50"
@@ -186,10 +221,11 @@ export function UserMenu({
 
                   <Link
                     href="/my-space"
-                    onClick={() => setDrawerOpen(false)}
-                    className="flex items-center gap-3 rounded-2xl bg-white px-3 py-2.5 text-xs font-bold text-slate-700 ring-1 ring-pink-100 transition active:scale-[0.98]"
+                    onClick={closeDrawer}
+                    style={{ animationDelay: `${70 + utilityItems.length * 35}ms` }}
+                    className="anim-stagger flex items-center gap-3 rounded-2xl bg-white px-3 py-2.5 text-xs font-bold text-slate-700 ring-1 ring-pink-100 transition active:scale-[0.97]"
                   >
-                    <UserCircle2 className="size-6 shrink-0 text-sky-500" />
+                    <ProfileArtIcon className="size-6 shrink-0" />
                     <span className="flex-1 truncate">Tùy chỉnh Avatar &amp; Biệt danh</span>
                     <ChevronRight className="size-3.5 text-slate-300" />
                   </Link>
@@ -197,8 +233,9 @@ export function UserMenu({
 
                 <Link
                   href="/students"
-                  onClick={() => setDrawerOpen(false)}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-pink-400 via-rose-400 to-sky-400 py-3 text-xs font-bold text-white shadow-sm transition active:scale-[0.98]"
+                  onClick={closeDrawer}
+                  style={{ animationDelay: "220ms" }}
+                  className="anim-stagger flex w-full items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-pink-400 via-rose-400 to-sky-400 py-3 text-xs font-bold text-white shadow-sm transition active:scale-[0.97]"
                 >
                   <PlusCircle className="size-4" />
                   <span>Mở Sổ điểm &amp; Chấm ngay</span>
