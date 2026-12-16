@@ -4,6 +4,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, X } from "lucide-react";
 import { PageHero } from "@/components/layout/page-hero";
+import {
+  ApprovalCelebrationModal,
+  type ApprovalCelebrationData,
+} from "@/components/ui/approval-celebration-modal";
 
 type ApprovalItem = {
   id: string;
@@ -32,6 +36,7 @@ export function ApprovalsClient({
     isTeacher ? "PENDING" : "MINE"
   );
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [celebration, setCelebration] = useState<ApprovalCelebrationData | null>(null);
 
   const pendingCount = items.filter((i) => i.approvalStatus === "PENDING").length;
   const mineCount = items.filter((i) => i.giverId === myUserId).length;
@@ -50,7 +55,13 @@ export function ApprovalsClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, action }),
       });
-      if (res.ok) router.refresh();
+      const json = await res.json().catch(() => ({}));
+      if (res.ok) {
+        if (action === "APPROVE" && json.celebration) {
+          setCelebration(json.celebration as ApprovalCelebrationData);
+        }
+        router.refresh();
+      }
     } finally {
       setBusyId(null);
     }
@@ -189,6 +200,11 @@ export function ApprovalsClient({
           ))
         )}
       </div>
+
+      <ApprovalCelebrationModal
+        data={celebration}
+        onClose={() => setCelebration(null)}
+      />
     </div>
   );
 }

@@ -172,7 +172,47 @@ export async function PATCH(req: Request) {
     data: {
       approvalStatus: action === "APPROVE" ? "APPROVED" : "REJECTED",
     },
+    include: {
+      targetUser: { select: { id: true, fullName: true, avatarUrl: true } },
+      targetTeam: { select: { name: true } },
+    },
   });
 
-  return NextResponse.json({ ok: true, approvalStatus: updated.approvalStatus });
+  let celebration: {
+    studentName: string;
+    avatarUrl: string | null;
+    reason: string;
+    delta: number;
+    previousPoints: number;
+    afterPoints: number;
+  } | null = null;
+
+  if (action === "APPROVE") {
+    let afterPoints = updated.amount;
+    if (updated.targetUserId) {
+      const agg = await prisma.pointTransaction.aggregate({
+        where: {
+          classId: updated.classId,
+          targetUserId: updated.targetUserId,
+          approvalStatus: "APPROVED",
+        },
+        _sum: { amount: true },
+      });
+      afterPoints = agg._sum.amount ?? updated.amount;
+    }
+    celebration = {
+      studentName: updated.targetUser?.fullName ?? updated.targetTeam?.name ?? "Lớp 12A6",
+      avatarUrl: updated.targetUser?.avatarUrl ?? null,
+      reason: updated.reason,
+      delta: updated.amount,
+      previousPoints: afterPoints - updated.amount,
+      afterPoints,
+    };
+  }
+
+  return NextResponse.json({
+    ok: true,
+    approvalStatus: updated.approvalStatus,
+    celebration,
+  });
 }
