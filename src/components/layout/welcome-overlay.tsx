@@ -112,7 +112,7 @@ export function WelcomeOverlay() {
         <div className="flex flex-col items-center gap-4">
           <div className="relative flex h-20 w-20 items-center justify-center rounded-3xl bg-white p-1.5 shadow-lg shadow-pink-200/60 ring-2 ring-pink-200/70">
             <img
-              src="/logo-a6.jpg?v=2"
+              src="/logo-a6.jpg?v=3"
               alt="A6Class"
               className="h-full w-full rounded-[18px] object-cover"
             />
@@ -161,7 +161,7 @@ export function WelcomeOverlay() {
           >
             <div className="relative flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-tr from-pink-400 via-sky-300 to-amber-300 p-1 shadow-xl shadow-pink-200/70 sm:h-24 sm:w-24">
               <img
-                src="/logo-a6.jpg?v=2"
+                src="/logo-a6.jpg?v=3"
                 alt="A6Class"
                 className="h-full w-full rounded-[20px] object-cover"
               />
