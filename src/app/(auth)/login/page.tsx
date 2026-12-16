@@ -211,7 +211,7 @@ export default function LoginPage() {
         <div className="bg-gradient-to-r from-pink-500 via-rose-500 to-sky-400 p-6 text-white">
           <div className="flex items-center gap-3">
             <img
-              src="/logo-a6.jpg"
+              src="/logo-a6.jpg?v=2"
               alt="Logo A6Class"
               className="size-12 shrink-0 rounded-2xl object-cover ring-2 ring-white/50 shadow-sm"
             />

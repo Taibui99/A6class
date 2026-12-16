@@ -29,7 +29,7 @@ export default async function AppLayout({
       <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-pink-200/75 bg-gradient-to-b from-pink-100/90 via-rose-50/90 to-sky-50/90 px-4 py-5 md:flex">
         <Link href="/dashboard" className="group flex items-center gap-3 px-2">
           <img
-            src="/logo-a6.jpg"
+            src="/logo-a6.jpg?v=2"
             alt="Logo A6Class"
             className="size-9 shrink-0 rounded-xl object-cover shadow-xs ring-1 ring-pink-200 transition-transform group-hover:scale-105"
           />
@@ -91,7 +91,7 @@ export default async function AppLayout({
         <header className="lotus-header sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-pink-100/70 px-4 md:hidden">
           <Link href="/dashboard" className="flex items-center gap-2.5 active:opacity-70">
             <img
-              src="/logo-a6.jpg"
+              src="/logo-a6.jpg?v=2"
               alt="Logo A6Class"
               className="size-8 shrink-0 rounded-xl object-cover shadow-xs ring-1 ring-pink-200"
             />
