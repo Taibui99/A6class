@@ -1877,32 +1877,75 @@ export function PraiseHubClient({
                 .sort((a, b) => b.count - a.count)
                 .slice(0, 3);
               return (
-                <div className="mx-auto grid max-w-3xl grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,440px)_minmax(0,300px)] lg:justify-center">
-                <div className="w-full rounded-[34px] bg-[#141216] p-3.5 text-white shadow-2xl ring-1 ring-white/10 sm:p-4">
+                <div
+                  className={
+                    isMobileDevice
+                      ? "fixed inset-0 z-[100] flex h-[100dvh] w-full flex-col justify-between overflow-hidden overscroll-none touch-none bg-[#141216] px-4 pt-[max(12px,env(safe-area-inset-top))] pb-[max(18px,env(safe-area-inset-bottom))] text-white"
+                      : "mx-auto grid max-w-3xl grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,440px)_minmax(0,300px)] lg:justify-center"
+                  }
+                >
+                <div
+                  className={
+                    isMobileDevice
+                      ? "flex h-full w-full flex-col justify-between"
+                      : "w-full rounded-[34px] bg-[#141216] p-3.5 text-white shadow-2xl ring-1 ring-white/10 sm:p-4"
+                  }
+                >
                   {/* Top Bar */}
-                  <div className="mb-2 flex items-center justify-between px-1">
-                    <span className="text-[11px] font-bold text-white/55">
-                      {safeIdx + 1} / {total}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setChatPostId(post.id)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-pink-300 ring-1 ring-white/15 hover:bg-white/20"
-                    >
-                      <MessageCircle className="size-3.5" />
-                      <span>{post.comments.length}</span>
-                    </button>
+                  <div className="mb-2 flex items-center justify-between gap-2 px-1">
+                    <div className="flex items-center gap-2">
+                      {isMobileDevice && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLocketPanel("CAMERA");
+                            void startCamera(facingMode);
+                          }}
+                          className="locket-press inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/15"
+                        >
+                          <Camera className="size-3.5 text-pink-400" />
+                          <span>Chụp</span>
+                        </button>
+                      )}
+                      <span className="text-[11px] font-bold text-white/60">
+                        {safeIdx + 1} / {total}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      {isMobileDevice && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLocketFilter(locketFilter === "ALL" ? "MINE" : "ALL");
+                            setSnapIndex(0);
+                          }}
+                          className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-white/85 ring-1 ring-white/15"
+                        >
+                          {locketFilter === "ALL" ? "Tất cả" : "Của tôi"}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setChatPostId(post.id)}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-pink-300 ring-1 ring-white/15 hover:bg-white/20"
+                      >
+                        <MessageCircle className="size-3.5" />
+                        <span>{post.comments.length}</span>
+                      </button>
+                    </div>
                   </div>
 
                   {/* Layered Stacked Squircle Deck (touch-none locks page scroll while dragging) */}
-                  <div className="relative mx-auto aspect-square max-h-[45dvh] w-full pb-2 sm:max-h-none sm:pb-3">
+                  <div className="relative mx-auto my-auto aspect-square w-full max-w-[360px] touch-none select-none pb-2 sm:max-w-none sm:pb-3">
                     {/* Back Card 2 */}
                     {next2Post && (
                       <div
                         style={{
-                          transform: `translate3d(0, ${14 - dragProgress * 5}px, 0) scale(${0.9 + dragProgress * 0.04}) rotate(3deg)`,
+                          transform: `translate3d(0, ${12 - dragProgress * 4}px, 0) scale(${0.9 + dragProgress * 0.04}) rotate(3deg)`,
                         }}
-                        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[32px] border-2 border-sky-400/70 bg-[#1F1D24] opacity-65 transition-transform duration-150"
+                        className={`pointer-events-none absolute inset-0 overflow-hidden rounded-[32px] border-2 border-sky-400/70 bg-[#1F1D24] opacity-65 ${
+                          isDraggingSnap ? "" : "transition-transform duration-200 ease-out"
+                        }`}
                       >
                         <img
                           src={next2Post.imageUrls[0]}
@@ -1917,9 +1960,11 @@ export function PraiseHubClient({
                     {next1Post && (
                       <div
                         style={{
-                          transform: `translate3d(0, ${7 * (1 - dragProgress)}px, 0) scale(${0.95 + dragProgress * 0.05}) rotate(${-2.5 * (1 - dragProgress)}deg)`,
+                          transform: `translate3d(0, ${6 * (1 - dragProgress)}px, 0) scale(${0.95 + dragProgress * 0.05}) rotate(${-2.5 * (1 - dragProgress)}deg)`,
                         }}
-                        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[32px] border-2 border-amber-300/80 bg-[#1F1D24] opacity-90 shadow-lg transition-transform duration-150"
+                        className={`pointer-events-none absolute inset-0 overflow-hidden rounded-[32px] border-2 border-amber-300/80 bg-[#1F1D24] opacity-90 shadow-lg ${
+                          isDraggingSnap ? "" : "transition-transform duration-200 ease-out"
+                        }`}
                       >
                         <img
                           src={next1Post.imageUrls[0]}
@@ -1962,8 +2007,8 @@ export function PraiseHubClient({
                           }
                         }
                         setDragOffset({
-                          x: Math.max(-135, Math.min(135, dx)),
-                          y: Math.max(-18, Math.min(18, dy * 0.25)),
+                          x: Math.max(-150, Math.min(150, dx)),
+                          y: 0,
                         });
                       }}
                       onTouchEnd={(e) => {
