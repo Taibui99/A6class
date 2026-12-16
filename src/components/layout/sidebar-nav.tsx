@@ -5,6 +5,29 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 import { isActivePath, navItems } from "@/components/layout/nav-items";
+import {
+  HomeArtIcon,
+  ProfileArtIcon,
+  ListArtIcon,
+  FlowerArtIcon,
+  RankArtIcon,
+  GameArtIcon,
+  ApproveArtIcon,
+  StatsArtIcon,
+  AdminArtIcon,
+} from "@/components/ui/lotus-icons";
+
+const NAV_ART_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  "/dashboard": HomeArtIcon,
+  "/my-space": ProfileArtIcon,
+  "/students": ListArtIcon,
+  "/praise": FlowerArtIcon,
+  "/weekly-ranking": RankArtIcon,
+  "/game-duties": GameArtIcon,
+  "/approvals": ApproveArtIcon,
+  "/stats": StatsArtIcon,
+  "/admin": AdminArtIcon,
+};
 
 export function SidebarNav({ isTeacher }: { isTeacher?: boolean }) {
   const pathname = usePathname();
@@ -16,7 +39,8 @@ export function SidebarNav({ isTeacher }: { isTeacher?: boolean }) {
   const utilityTabs = tabs.filter((t) => !primaryHrefs.includes(t.href));
 
   const renderLink = (tab: (typeof tabs)[number]) => {
-    const Icon = tab.icon;
+    const FallbackIcon = tab.icon;
+    const ArtIcon = NAV_ART_ICONS[tab.href];
     const active = isActivePath(pathname, tab.href);
     const isPraise = tab.href === "/praise";
 
@@ -27,14 +51,18 @@ export function SidebarNav({ isTeacher }: { isTeacher?: boolean }) {
           href={tab.href}
           aria-current={active ? "page" : undefined}
           className={cn(
-            "flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-[13px] transition-all",
+            "flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13px] transition-all",
             active
               ? "bg-gradient-to-r from-pink-500 to-rose-500 font-bold text-white shadow-sm"
               : "bg-gradient-to-r from-pink-100/80 via-rose-50 to-sky-50 font-bold text-pink-600 ring-1 ring-pink-200/80 hover:brightness-98"
           )}
         >
           <span className="flex items-center gap-2.5 truncate">
-            <Icon className={cn("size-[17px] shrink-0", active ? "text-white" : "text-pink-500")} aria-hidden />
+            {ArtIcon ? (
+              <ArtIcon className="size-6 shrink-0 drop-shadow-2xs" />
+            ) : (
+              <FallbackIcon className={cn("size-[17px] shrink-0", active ? "text-white" : "text-pink-500")} aria-hidden />
+            )}
             <span className="truncate">{tab.shortLabel}</span>
           </span>
           <span
@@ -55,16 +83,20 @@ export function SidebarNav({ isTeacher }: { isTeacher?: boolean }) {
         href={tab.href}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition-all",
+          "flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] transition-all",
           active
             ? "bg-white font-bold text-pink-600 shadow-xs ring-1 ring-pink-200/80"
             : "font-medium text-slate-700 hover:bg-white/60 hover:text-slate-900"
         )}
       >
-        <Icon
-          className={cn("size-[17px] shrink-0", active ? "text-pink-500" : "text-slate-400")}
-          aria-hidden
-        />
+        {ArtIcon ? (
+          <ArtIcon className={cn("size-6 shrink-0 transition-transform", active && "scale-105")} />
+        ) : (
+          <FallbackIcon
+            className={cn("size-[17px] shrink-0", active ? "text-pink-500" : "text-slate-400")}
+            aria-hidden
+          />
+        )}
         <span className="truncate">{tab.shortLabel}</span>
       </Link>
     );

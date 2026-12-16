@@ -2,8 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Users, Trophy, UserCircle2 } from "lucide-react";
-import { FlowerArtIcon } from "@/components/ui/lotus-icons";
+import {
+  HomeArtIcon,
+  ListArtIcon,
+  FlowerArtIcon,
+  RankArtIcon,
+  ProfileArtIcon,
+} from "@/components/ui/lotus-icons";
 import { cn } from "@/lib/utils";
 import { isActivePath } from "./nav-items";
 
@@ -11,13 +16,13 @@ export function BottomNav() {
   const pathname = usePathname();
 
   const leftTabs = [
-    { href: "/dashboard", label: "Trang chủ", Icon: LayoutDashboard },
-    { href: "/students", label: "Học sinh", Icon: Users },
+    { href: "/dashboard", label: "Trang chủ", Icon: HomeArtIcon },
+    { href: "/students", label: "Học sinh", Icon: ListArtIcon },
   ];
 
   const rightTabs = [
-    { href: "/weekly-ranking", label: "Xếp hạng", Icon: Trophy },
-    { href: "/my-space", label: "Cá nhân", Icon: UserCircle2 },
+    { href: "/weekly-ranking", label: "Xếp hạng", Icon: RankArtIcon },
+    { href: "/my-space", label: "Cá nhân", Icon: ProfileArtIcon },
   ];
 
   const renderTab = (tab: (typeof leftTabs)[number]) => {
@@ -37,11 +42,11 @@ export function BottomNav() {
           className={cn(
             "flex items-center justify-center rounded-2xl transition-all duration-300 ease-[cubic-bezier(.22,1,.36,1)]",
             active
-              ? "size-9 -translate-y-1.5 bg-pink-100 text-pink-600 ring-1 ring-pink-200"
-              : "size-7 translate-y-0 bg-transparent text-slate-400"
+              ? "size-9 -translate-y-1.5 bg-pink-100/90 ring-1 ring-pink-200 shadow-2xs"
+              : "size-7 translate-y-0 bg-transparent"
           )}
         >
-          <Icon className="size-[19px] shrink-0" aria-hidden />
+          <Icon className={cn("shrink-0 transition-all", active ? "size-6" : "size-[22px]")} />
         </span>
         <span className={cn("text-[10px] leading-tight", active ? "font-bold" : "font-medium")}>
           {tab.label}

@@ -1,5 +1,31 @@
 import React from "react";
 
+export function HomeArtIcon({ className = "size-7" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <rect x="3" y="3" width="26" height="26" rx="9" fill="#FCE7F3" />
+      <path
+        d="M8.5 15.2 16 9l7.5 6.2V22a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-6.8Z"
+        fill="#F472B6"
+      />
+      <path d="M7 15.5 16 8l9 7.5" stroke="#DB2777" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="13.5" y="17" width="5" height="7" rx="1.6" fill="#FEF08A" />
+      <circle cx="16" cy="13.5" r="1.3" fill="#BAE6FD" />
+    </svg>
+  );
+}
+
+export function ProfileArtIcon({ className = "size-7" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <rect x="3" y="3" width="26" height="26" rx="9" fill="#E0F2FE" />
+      <circle cx="16" cy="12.5" r="4" fill="#38BDF8" />
+      <path d="M9.5 23c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5" fill="#F472B6" />
+      <circle cx="22.5" cy="9.5" r="2.2" fill="#FDE047" />
+    </svg>
+  );
+}
+
 export function GradeArtIcon({ className = "size-7" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 32 32" fill="none" aria-hidden="true">
