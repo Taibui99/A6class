@@ -290,6 +290,16 @@ export function PraiseHubClient({
   const [recapPlaying, setRecapPlaying] = useState(true);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const chatBadgeRef = useRef<HTMLButtonElement | null>(null);
+  const [chatBadgePop, setChatBadgePop] = useState(false);
+  const [flyingComment, setFlyingComment] = useState<{
+    id: number;
+    text: string;
+    startX: number;
+    startY: number;
+    dx: number;
+    dy: number;
+  } | null>(null);
   const [flyOutDir, setFlyOutDir] = useState<"LEFT" | "RIGHT" | null>(null);
 
   const triggerSnapStep = (dir: "NEXT" | "PREV", total: number, currentIdx: number) => {
@@ -915,6 +925,40 @@ export function PraiseHubClient({
         prev.map((p) => (p.id === postId ? { ...p, myReaction: json.myReaction, counts: json.counts } : p))
       );
     }
+  };
+
+  const triggerSendLocketComment = (
+    postId: string,
+    originEl: HTMLElement | null
+  ) => {
+    const text = (commentDrafts[postId] ?? "").trim();
+    if (!text) return;
+    triggerHaptic(12);
+    const originRect = originEl?.getBoundingClientRect();
+    const badgeRect = chatBadgeRef.current?.getBoundingClientRect();
+    if (originRect && badgeRect) {
+      const startX = originRect.left + originRect.width / 2;
+      const startY = originRect.top + originRect.height / 2;
+      const endX = badgeRect.left + badgeRect.width / 2;
+      const endY = badgeRect.top + badgeRect.height / 2;
+      const id = Date.now();
+      setFlyingComment({
+        id,
+        text,
+        startX,
+        startY,
+        dx: Math.round(endX - startX),
+        dy: Math.round(endY - startY),
+      });
+      setTimeout(() => {
+        setChatBadgePop(true);
+        setTimeout(() => setChatBadgePop(false), 320);
+      }, 430);
+      setTimeout(() => {
+        setFlyingComment((cur) => (cur?.id === id ? null : cur));
+      }, 520);
+    }
+    void handleAddComment(postId);
   };
 
   const handleAddComment = async (postId: string, e?: React.FormEvent) => {
@@ -2196,12 +2240,15 @@ export function PraiseHubClient({
                         </button>
                       )}
                       <button
+                        ref={chatBadgeRef}
                         type="button"
                         onClick={() => setChatPostId(post.id)}
-                        className="locket-press inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-pink-200 ring-1 ring-white/15 backdrop-blur-md hover:bg-white/20"
+                        className={`locket-press inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-pink-200 ring-1 ring-white/15 backdrop-blur-md transition-transform duration-200 hover:bg-white/20 ${
+                          chatBadgePop ? "scale-125 bg-pink-500/40 ring-2 ring-pink-400" : ""
+                        }`}
                       >
                         <LocketChatArtIcon className="size-4" />
-                        <span>{post.comments.length}</span>
+                        <span className="tabular-nums">{post.comments.length}</span>
                       </button>
                     </div>
                   </div>
@@ -2409,12 +2456,25 @@ export function PraiseHubClient({
                       onKeyDown={(e) => {
                         if (e.key === "Enter") {
                           e.preventDefault();
-                          void handleAddComment(post.id);
+                          triggerSendLocketComment(post.id, e.currentTarget);
                         }
                       }}
                       placeholder="Trả lời..."
                       className="min-w-0 flex-1 bg-transparent text-xs text-white placeholder:text-white/45 outline-hidden"
                     />
+                    <button
+                      type="button"
+                      onClick={(ev) => triggerSendLocketComment(post.id, ev.currentTarget)}
+                      disabled={!(commentDrafts[post.id] ?? "").trim()}
+                      aria-label="Gửi bình luận"
+                      className={`locket-press flex size-8 shrink-0 items-center justify-center rounded-full transition ${
+                        (commentDrafts[post.id] ?? "").trim()
+                          ? "bg-gradient-to-r from-pink-400 to-rose-400 text-white shadow-sm"
+                          : "bg-white/10 text-white/40"
+                      }`}
+                    >
+                      <Send className="size-3.5" />
+                    </button>
                     {REACTIONS.map((r) => {
                       const active = post.myReaction === r.type;
                       return (
@@ -3033,6 +3093,30 @@ export function PraiseHubClient({
           />
         </div>
       )}
+      {/* Flying Comment Bubble -> Top-Right Chat Badge */}
+      {flyingComment && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-[136] overflow-hidden"
+        >
+          <span
+            key={flyingComment.id}
+            style={
+              {
+                left: `${flyingComment.startX}px`,
+                top: `${flyingComment.startY}px`,
+                "--dx": `${flyingComment.dx}px`,
+                "--dy": `${flyingComment.dy}px`,
+              } as React.CSSProperties
+            }
+            className="locket-comment-fly absolute inline-flex max-w-[160px] -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 px-3 py-1.5 text-[11px] font-bold text-white shadow-lg ring-2 ring-white/60"
+          >
+            <LocketChatArtIcon className="size-3.5 shrink-0" />
+            <span className="truncate">{flyingComment.text}</span>
+          </span>
+        </div>
+      )}
+
       {/* Fullscreen Floating Emoji Burst Layer */}
       {floatingEmojis.length > 0 && (
         <div
