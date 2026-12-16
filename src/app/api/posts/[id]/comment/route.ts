@@ -50,7 +50,7 @@ export async function POST(
       content,
     },
     include: {
-      author: { select: { id: true, fullName: true, role: true } },
+      author: { select: { id: true, fullName: true, role: true, avatarUrl: true } },
     },
   });
 
@@ -60,6 +60,7 @@ export async function POST(
       authorId: comment.author.id,
       authorName: comment.author.fullName,
       authorRole: comment.author.role,
+      authorAvatarUrl: comment.author.avatarUrl ?? null,
       content: comment.content,
       createdAt: comment.createdAt.toISOString(),
     },

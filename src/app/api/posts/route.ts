@@ -44,12 +44,12 @@ export async function GET(req: Request) {
     take: take + 1,
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     include: {
-      author: { select: { id: true, fullName: true, role: true } },
+      author: { select: { id: true, fullName: true, role: true, avatarUrl: true } },
       reactions: { select: { userId: true, type: true } },
       comments: {
         orderBy: { createdAt: "asc" },
         include: {
-          author: { select: { id: true, fullName: true, role: true } },
+          author: { select: { id: true, fullName: true, role: true, avatarUrl: true } },
         },
       },
     },
@@ -74,6 +74,7 @@ export async function GET(req: Request) {
       authorId: p.author.id,
       authorName: p.author.fullName,
       authorRole: p.author.role,
+      authorAvatarUrl: p.author.avatarUrl ?? null,
       content: isLocket ? p.content.slice("[[LOCKET]]".length) : p.content,
       imageUrls: p.imageUrls,
       isPinned: p.isPinned,
@@ -85,6 +86,7 @@ export async function GET(req: Request) {
         authorId: c.author.id,
         authorName: c.author.fullName,
         authorRole: c.author.role,
+        authorAvatarUrl: c.author.avatarUrl ?? null,
         content: c.content,
         createdAt: c.createdAt.toISOString(),
       })),
@@ -175,7 +177,7 @@ export async function POST(req: Request) {
       isPinned,
     },
     include: {
-      author: { select: { id: true, fullName: true, role: true } },
+      author: { select: { id: true, fullName: true, role: true, avatarUrl: true } },
     },
   });
 

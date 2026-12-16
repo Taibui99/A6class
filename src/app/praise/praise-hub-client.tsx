@@ -43,6 +43,7 @@ export type SocialComment = {
   authorId: string;
   authorName: string;
   authorRole: string;
+  authorAvatarUrl?: string | null;
   content: string;
   createdAt: string;
 };
@@ -54,6 +55,7 @@ export type SocialPost = {
   authorId: string;
   authorName: string;
   authorRole: string;
+  authorAvatarUrl?: string | null;
   content: string;
   imageUrls: string[];
   isPinned: boolean;
@@ -155,9 +157,38 @@ function formatRelativeVi(iso: string): string {
   return new Date(iso).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
 }
 
+function AvatarCircle({
+  name,
+  avatarUrl,
+  className = "size-9 text-xs",
+}: {
+  name: string;
+  avatarUrl?: string | null;
+  className?: string;
+}) {
+  const initial = name.trim().split(" ").pop()?.charAt(0) ?? "A";
+  if (avatarUrl) {
+    return (
+      <img
+        src={avatarUrl}
+        alt={name}
+        className={`shrink-0 rounded-full object-cover ring-1 ring-white/25 ${className}`}
+      />
+    );
+  }
+  return (
+    <span
+      className={`flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-amber-300 font-black text-white shadow-2xs ${className}`}
+    >
+      {initial}
+    </span>
+  );
+}
+
 export function PraiseHubClient({
   currentUserId,
   currentUserName,
+  currentUserAvatarUrl = null,
   isTeacher,
   initialPosts,
   initialPostCursor,
@@ -167,6 +198,7 @@ export function PraiseHubClient({
 }: {
   currentUserId: string;
   currentUserName: string;
+  currentUserAvatarUrl?: string | null;
   isTeacher: boolean;
   initialPosts: SocialPost[];
   initialPostCursor: string | null;
@@ -223,7 +255,12 @@ export function PraiseHubClient({
   const [dragOffset, setDragOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isDraggingSnap, setIsDraggingSnap] = useState(false);
   const [floatingEmojis, setFloatingEmojis] = useState<Array<{ id: number; type: ReactionKind; x: number }>>([]);
-  const [profileAuthor, setProfileAuthor] = useState<{ id: string; name: string; role: string } | null>(null);
+  const [profileAuthor, setProfileAuthor] = useState<{
+    id: string;
+    name: string;
+    role: string;
+    avatarUrl?: string | null;
+  } | null>(null);
   const [recapOpen, setRecapOpen] = useState(false);
   const [recapIdx, setRecapIdx] = useState(0);
   const [recapPlaying, setRecapPlaying] = useState(true);
@@ -705,6 +742,7 @@ export function PraiseHubClient({
           authorId: currentUserId,
           authorName: currentUserName,
           authorRole: isTeacher ? "TEACHER" : "STUDENT",
+          authorAvatarUrl: currentUserAvatarUrl,
           content: postText.trim(),
           imageUrls: postImages,
           isPinned: isTeacher && pinPost,
@@ -756,6 +794,7 @@ export function PraiseHubClient({
           authorId: currentUserId,
           authorName: currentUserName,
           authorRole: isTeacher ? "TEACHER" : "STUDENT",
+          authorAvatarUrl: currentUserAvatarUrl,
           content: locketCaption.trim(),
           imageUrls: [locketPhoto],
           isPinned: false,
@@ -836,6 +875,7 @@ export function PraiseHubClient({
       authorId: currentUserId,
       authorName: currentUserName,
       authorRole: isTeacher ? "TEACHER" : "STUDENT",
+      authorAvatarUrl: currentUserAvatarUrl,
       content: text,
       createdAt: new Date().toISOString(),
     };
@@ -1308,9 +1348,11 @@ export function PraiseHubClient({
                   <article key={post.id} className="soft-card cv-auto p-5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-3">
-                        <div className="flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 to-rose-400 text-xs font-bold text-white">
-                          {post.authorName.trim().split(" ").pop()?.charAt(0) ?? "A"}
-                        </div>
+                        <AvatarCircle
+                          name={post.authorName}
+                          avatarUrl={post.authorAvatarUrl}
+                          className="size-10 text-xs"
+                        />
                         <div>
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span className="text-sm font-bold text-slate-900">{post.authorName}</span>
@@ -1456,9 +1498,11 @@ export function PraiseHubClient({
               {/* Locket Top Bar (Lotus-Pastel + Hardware Tier Badge) */}
               <div className="mb-3 flex items-center justify-between gap-2 px-1">
                 <div className="flex items-center gap-2">
-                  <div className="flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-amber-300 text-xs font-black text-white shadow-2xs">
-                    {currentUserName.trim().split(" ").pop()?.charAt(0) ?? "A"}
-                  </div>
+                  <AvatarCircle
+                    name={currentUserName}
+                    avatarUrl={currentUserAvatarUrl}
+                    className="size-9 text-xs"
+                  />
                   <span className="rounded-full bg-pink-50 px-2 py-0.5 text-[10px] font-bold text-pink-600 ring-1 ring-pink-100">
                     {deviceTier === "FLAGSHIP" ? "2K Gốc" : deviceTier === "BUDGET" ? "Nhẹ mượt" : "HD+"}
                   </span>
@@ -1796,11 +1840,24 @@ export function PraiseHubClient({
 
           {/* Friend Circle Story Strip (Desktop or Grid mode — hidden in mobile SNAP so full card + dock fit cleanly) */}
           {allLocketPosts.length > 0 && (locketViewMode === "GRID" || !isMobileDevice) && (() => {
-            const seen = new Map<string, { id: string; name: string; firstIdx: number; count: number }>();
+            const seen = new Map<
+              string,
+              { id: string; name: string; avatarUrl: string | null; firstIdx: number; count: number }
+            >();
             allLocketPosts.forEach((p, idx) => {
               const cur = seen.get(p.authorId);
-              if (cur) cur.count += 1;
-              else seen.set(p.authorId, { id: p.authorId, name: p.authorName, firstIdx: idx, count: 1 });
+              if (cur) {
+                cur.count += 1;
+                if (!cur.avatarUrl && p.authorAvatarUrl) cur.avatarUrl = p.authorAvatarUrl;
+              } else {
+                seen.set(p.authorId, {
+                  id: p.authorId,
+                  name: p.authorName,
+                  avatarUrl: p.authorAvatarUrl ?? null,
+                  firstIdx: idx,
+                  count: 1,
+                });
+              }
             });
             const authors = Array.from(seen.values());
             return (
@@ -1819,9 +1876,17 @@ export function PraiseHubClient({
                       className="locket-press flex shrink-0 flex-col items-center gap-1"
                     >
                       <span className="relative flex size-11 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-sky-400 p-[2px] shadow-2xs">
-                        <span className="flex size-full items-center justify-center rounded-full bg-white text-xs font-black text-pink-600">
-                          {shortName.charAt(0)}
-                        </span>
+                        {a.avatarUrl ? (
+                          <img
+                            src={a.avatarUrl}
+                            alt={a.name}
+                            className="size-full rounded-full bg-white object-cover"
+                          />
+                        ) : (
+                          <span className="flex size-full items-center justify-center rounded-full bg-white text-xs font-black text-pink-600">
+                            {shortName.charAt(0)}
+                          </span>
+                        )}
                         <span className="absolute -right-0.5 -bottom-0.5 rounded-full bg-amber-400 px-1 text-[9px] font-black text-slate-950 ring-2 ring-white">
                           {a.count}
                         </span>
@@ -2117,13 +2182,16 @@ export function PraiseHubClient({
                           id: post.authorId,
                           name: post.authorName,
                           role: post.authorRole,
+                          avatarUrl: post.authorAvatarUrl ?? null,
                         })
                       }
                       className="locket-press inline-flex items-center gap-2 rounded-full border border-sky-400/35 bg-sky-400/15 px-3.5 py-1.5 text-sky-100 backdrop-blur-xs hover:bg-sky-400/25"
                     >
-                      <span className="flex size-5 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-amber-300 text-[10px] font-black text-white">
-                        {post.authorName.trim().split(" ").pop()?.charAt(0) ?? "A"}
-                      </span>
+                      <AvatarCircle
+                        name={post.authorName}
+                        avatarUrl={post.authorAvatarUrl}
+                        className="size-5 text-[10px]"
+                      />
                       <span className="text-xs font-bold text-white">{post.authorName}</span>
                       <span className="text-[11px] text-sky-200/80">· {formatRelativeVi(post.createdAt)}</span>
                     </button>
@@ -2334,9 +2402,11 @@ export function PraiseHubClient({
             >
               <div className="mb-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="flex size-7 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-amber-300 text-[11px] font-black text-white">
-                    {chatPost.authorName.trim().split(" ").pop()?.charAt(0) ?? "A"}
-                  </span>
+                  <AvatarCircle
+                    name={chatPost.authorName}
+                    avatarUrl={chatPost.authorAvatarUrl}
+                    className="size-7 text-[11px]"
+                  />
                   <span className="text-xs font-bold text-slate-900">{chatPost.authorName}</span>
                 </div>
                 <button
@@ -2436,9 +2506,11 @@ export function PraiseHubClient({
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="flex size-12 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-amber-300 text-base font-black text-white">
-                    {profileAuthor.name.trim().split(" ").pop()?.charAt(0) ?? "A"}
-                  </div>
+                  <AvatarCircle
+                    name={profileAuthor.name}
+                    avatarUrl={profileAuthor.avatarUrl}
+                    className="size-12 text-base"
+                  />
                   <div>
                     <p className="text-sm font-bold text-slate-900">{profileAuthor.name}</p>
                     <p className="text-[11px] font-semibold text-pink-600">

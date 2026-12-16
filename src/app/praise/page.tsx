@@ -38,7 +38,7 @@ export default async function PraisePage() {
         prisma.classMembership.findMany({
           where: { classId, userId: { not: user.id }, user: { role: "STUDENT", status: "ACTIVE" } },
           include: {
-            user: { select: { id: true, fullName: true } },
+            user: { select: { id: true, fullName: true, avatarUrl: true } },
             team: { select: { name: true } },
           },
           orderBy: { user: { fullName: "asc" } },
@@ -48,12 +48,12 @@ export default async function PraisePage() {
           orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }],
           take: PAGE_SIZE + 1,
           include: {
-            author: { select: { id: true, fullName: true, role: true } },
+            author: { select: { id: true, fullName: true, role: true, avatarUrl: true } },
             reactions: { select: { userId: true, type: true } },
             comments: {
               orderBy: { createdAt: "asc" },
               include: {
-                author: { select: { id: true, fullName: true, role: true } },
+                author: { select: { id: true, fullName: true, role: true, avatarUrl: true } },
               },
             },
           },
@@ -63,12 +63,12 @@ export default async function PraisePage() {
           orderBy: { createdAt: "desc" },
           take: PAGE_SIZE + 1,
           include: {
-            author: { select: { id: true, fullName: true, role: true } },
+            author: { select: { id: true, fullName: true, role: true, avatarUrl: true } },
             reactions: { select: { userId: true, type: true } },
             comments: {
               orderBy: { createdAt: "asc" },
               include: {
-                author: { select: { id: true, fullName: true, role: true } },
+                author: { select: { id: true, fullName: true, role: true, avatarUrl: true } },
               },
             },
           },
@@ -98,6 +98,7 @@ export default async function PraisePage() {
         authorId: p.author.id,
         authorName: p.author.fullName,
         authorRole: p.author.role,
+        authorAvatarUrl: p.author.avatarUrl ?? null,
         content: isLocket ? p.content.slice("[[LOCKET]]".length) : p.content,
         imageUrls: p.imageUrls,
         isPinned: p.isPinned,
@@ -109,6 +110,7 @@ export default async function PraisePage() {
           authorId: c.author.id,
           authorName: c.author.fullName,
           authorRole: c.author.role,
+          authorAvatarUrl: c.author.avatarUrl ?? null,
           content: c.content,
           createdAt: c.createdAt.toISOString(),
         })),
@@ -127,6 +129,7 @@ export default async function PraisePage() {
     <PraiseHubClient
       currentUserId={user.id}
       currentUserName={user.fullName}
+      currentUserAvatarUrl={user.avatarUrl ?? null}
       isTeacher={isStaff(user.role)}
       initialPosts={[...mapRows(slicedPosts), ...mapRows(slicedLocket)]}
       initialPostCursor={nextPostCursor}
