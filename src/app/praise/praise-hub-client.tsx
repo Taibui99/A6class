@@ -1913,16 +1913,16 @@ export function PraiseHubClient({
                 .slice(0, 3);
               return (
                 <div className="mx-auto grid max-w-3xl grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,440px)_minmax(0,300px)] lg:justify-center">
-                <div className="soft-card w-full rounded-[36px] bg-white/95 p-4 text-slate-900 shadow-lg ring-1 ring-pink-200/70">
+                <div className="w-full rounded-[38px] bg-[#141216] p-4 text-white shadow-2xl ring-1 ring-white/10">
                   {/* Top Bar */}
                   <div className="mb-3 flex items-center justify-between px-1">
-                    <span className="text-[11px] font-bold text-slate-400">
+                    <span className="text-[11px] font-bold text-white/55">
                       {safeIdx + 1} / {total}
                     </span>
                     <button
                       type="button"
                       onClick={() => setChatPostId(post.id)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-pink-50 px-3 py-1.5 text-xs font-bold text-pink-600 ring-1 ring-pink-100 hover:bg-pink-100"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-pink-300 ring-1 ring-white/15 hover:bg-white/20"
                     >
                       <MessageCircle className="size-3.5" />
                       <span>{post.comments.length}</span>
@@ -1935,9 +1935,9 @@ export function PraiseHubClient({
                     {next2Post && (
                       <div
                         style={{
-                          transform: `translate3d(0, ${14 - dragProgress * 5}px, 0) scale(${0.9 + dragProgress * 0.04}) rotate(2.5deg)`,
+                          transform: `translate3d(0, ${14 - dragProgress * 5}px, 0) scale(${0.9 + dragProgress * 0.04}) rotate(3deg)`,
                         }}
-                        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[30px] bg-pink-50 opacity-55 ring-1 ring-pink-200/60 transition-transform duration-150"
+                        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[32px] border-2 border-sky-400/70 bg-[#1F1D24] opacity-65 transition-transform duration-150"
                       >
                         <img
                           src={next2Post.imageUrls[0]}
@@ -1952,9 +1952,9 @@ export function PraiseHubClient({
                     {next1Post && (
                       <div
                         style={{
-                          transform: `translate3d(0, ${7 * (1 - dragProgress)}px, 0) scale(${0.95 + dragProgress * 0.05}) rotate(${-2 * (1 - dragProgress)}deg)`,
+                          transform: `translate3d(0, ${7 * (1 - dragProgress)}px, 0) scale(${0.95 + dragProgress * 0.05}) rotate(${-2.5 * (1 - dragProgress)}deg)`,
                         }}
-                        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[30px] bg-pink-50 opacity-90 shadow-md ring-1 ring-pink-200/80 transition-transform duration-150"
+                        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[32px] border-2 border-amber-300/80 bg-[#1F1D24] opacity-90 shadow-lg transition-transform duration-150"
                       >
                         <img
                           src={next1Post.imageUrls[0]}
@@ -2030,7 +2030,7 @@ export function PraiseHubClient({
                                 : undefined,
                         opacity: flyOutDir ? 0 : 1,
                       }}
-                      className={`relative z-10 size-full touch-none overscroll-none overflow-hidden rounded-[30px] bg-slate-100 shadow-lg ring-1 ring-pink-200 select-none ${
+                      className={`relative z-10 size-full touch-none overscroll-none overflow-hidden rounded-[32px] border-[3px] border-pink-400 bg-[#1F1D24] shadow-[0_18px_40px_rgba(0,0,0,0.5)] select-none ${
                         isDraggingSnap ? "" : "transition-all duration-200 ease-out"
                       }`}
                     >
@@ -2098,8 +2098,8 @@ export function PraiseHubClient({
                     </div>
                   </div>
 
-                  {/* Author + Relative Time (Tap to view member profile) */}
-                  <div className="mt-3 flex items-center justify-center">
+                  {/* Author + Relative Time Pill (Dark Frosted Locket Style) */}
+                  <div className="mt-3 flex items-center justify-center gap-2">
                     <button
                       type="button"
                       onClick={() =>
@@ -2109,18 +2109,18 @@ export function PraiseHubClient({
                           role: post.authorRole,
                         })
                       }
-                      className="locket-press inline-flex items-center gap-2 rounded-full px-2.5 py-1 hover:bg-pink-50"
+                      className="locket-press inline-flex items-center gap-2 rounded-full border border-sky-400/35 bg-sky-400/15 px-3.5 py-1.5 text-sky-100 backdrop-blur-xs hover:bg-sky-400/25"
                     >
-                      <span className="flex size-6 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-amber-300 text-[10px] font-black text-white">
+                      <span className="flex size-5 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-amber-300 text-[10px] font-black text-white">
                         {post.authorName.trim().split(" ").pop()?.charAt(0) ?? "A"}
                       </span>
-                      <span className="text-xs font-bold text-slate-900">{post.authorName}</span>
-                      <span className="text-xs text-slate-400">{formatRelativeVi(post.createdAt)}</span>
+                      <span className="text-xs font-bold text-white">{post.authorName}</span>
+                      <span className="text-[11px] text-sky-200/80">· {formatRelativeVi(post.createdAt)}</span>
                     </button>
                   </div>
 
-                  {/* Inline Reply + Quick Emoji Reactions */}
-                  <div className="mt-3 flex items-center gap-1.5 rounded-full bg-pink-50/80 px-3 py-1.5 ring-1 ring-pink-100">
+                  {/* Inline Reply + Quick Emoji Reactions (Dark Translucent Pill) */}
+                  <div className="mt-3 flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 ring-1 ring-white/15 backdrop-blur-md">
                     <input
                       type="text"
                       value={commentDrafts[post.id] ?? ""}
@@ -2134,7 +2134,7 @@ export function PraiseHubClient({
                         }
                       }}
                       placeholder="Trả lời..."
-                      className="min-w-0 flex-1 bg-transparent text-xs text-slate-800 placeholder:text-slate-400 outline-hidden"
+                      className="min-w-0 flex-1 bg-transparent text-xs text-white placeholder:text-white/45 outline-hidden"
                     />
                     {REACTIONS.map((r) => {
                       const active = post.myReaction === r.type;
@@ -2144,7 +2144,7 @@ export function PraiseHubClient({
                           type="button"
                           onClick={() => handleReact(post.id, r.type)}
                           className={`locket-press rounded-full p-1 transition ${
-                            active ? "bg-pink-200/80 ring-1 ring-pink-400" : "opacity-85 hover:opacity-100"
+                            active ? "bg-pink-500/30 ring-1 ring-pink-400" : "opacity-85 hover:opacity-100"
                           }`}
                           title={`${r.label} (${post.counts[r.type] ?? 0})`}
                         >
@@ -2160,7 +2160,7 @@ export function PraiseHubClient({
                       type="button"
                       onClick={() => setLocketViewMode("GRID")}
                       aria-label="Chế độ lưới"
-                      className="flex size-10 items-center justify-center rounded-full bg-pink-50 text-pink-600 ring-1 ring-pink-100 hover:bg-pink-100"
+                      className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white/90 ring-1 ring-white/15 hover:bg-white/20"
                     >
                       <LayoutGrid className="size-4" />
                     </button>
@@ -2183,7 +2183,7 @@ export function PraiseHubClient({
                       type="button"
                       onClick={() => handleShare(post)}
                       aria-label="Chia sẻ link gọn"
-                      className="flex size-10 items-center justify-center rounded-full bg-sky-50 text-sky-600 ring-1 ring-sky-100 hover:bg-sky-100"
+                      className="flex size-10 items-center justify-center rounded-full bg-white/10 text-sky-300 ring-1 ring-white/15 hover:bg-white/20"
                     >
                       <Share2 className="size-4" />
                     </button>
