@@ -247,6 +247,7 @@ export function PraiseHubClient({
   const [locketCaption, setLocketCaption] = useState("");
   const [postingLocket, setPostingLocket] = useState(false);
   const [isMobileDevice, setIsMobileDevice] = useState(false);
+  const [keyboardInset, setKeyboardInset] = useState(0);
   const [deviceTier, setDeviceTier] = useState<"FLAGSHIP" | "MID" | "BUDGET">("MID");
   const [locketPanel, setLocketPanel] = useState<"CAMERA" | "HISTORY">("HISTORY");
   const [locketViewMode, setLocketViewMode] = useState<"SNAP" | "GRID">("SNAP");
@@ -927,6 +928,21 @@ export function PraiseHubClient({
     }
   };
 
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.visualViewport) return;
+    const vv = window.visualViewport;
+    const syncKeyboard = () => {
+      const inset = Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop)));
+      setKeyboardInset(inset > 80 ? inset : 0);
+    };
+    vv.addEventListener("resize", syncKeyboard);
+    vv.addEventListener("scroll", syncKeyboard);
+    return () => {
+      vv.removeEventListener("resize", syncKeyboard);
+      vv.removeEventListener("scroll", syncKeyboard);
+    };
+  }, []);
+
   const triggerSendLocketComment = (
     postId: string,
     originEl: HTMLElement | null
@@ -952,11 +968,11 @@ export function PraiseHubClient({
       });
       setTimeout(() => {
         setChatBadgePop(true);
-        setTimeout(() => setChatBadgePop(false), 320);
-      }, 430);
+        setTimeout(() => setChatBadgePop(false), 360);
+      }, 880);
       setTimeout(() => {
         setFlyingComment((cur) => (cur?.id === id ? null : cur));
-      }, 520);
+      }, 1000);
     }
     void handleAddComment(postId);
   };
@@ -2165,6 +2181,11 @@ export function PraiseHubClient({
                 .slice(0, 3);
               return (
                 <div
+                  style={
+                    isMobileDevice && keyboardInset > 0
+                      ? { paddingBottom: `${keyboardInset + 10}px` }
+                      : undefined
+                  }
                   className={
                     isMobileDevice
                       ? "fixed inset-0 z-[100] flex h-[100dvh] w-full flex-col justify-between overflow-hidden overscroll-none touch-none bg-[#0F0D13] bg-[radial-gradient(circle_at_50%_42%,rgba(244,114,182,0.16),rgba(56,189,248,0.08)_50%,transparent_75%)] px-4 pt-[max(12px,env(safe-area-inset-top))] pb-[max(18px,env(safe-area-inset-bottom))] text-white"
@@ -2495,7 +2516,8 @@ export function PraiseHubClient({
                     })}
                   </div>
 
-                  {/* Bottom Dock */}
+                  {/* Bottom Dock (Hidden while mobile keyboard is open so reply input stays visible) */}
+                  {!(isMobileDevice && keyboardInset > 0) && (
                   <div className="mt-3 flex items-center justify-around px-2">
                     <button
                       type="button"
@@ -2529,6 +2551,7 @@ export function PraiseHubClient({
                       <LocketShareArtIcon className="size-5" />
                     </button>
                   </div>
+                  )}
                 </div>
 
                 {/* Desktop Companion Panel: Class Pulse, Mini Album & Top Sharers */}
@@ -2657,6 +2680,7 @@ export function PraiseHubClient({
         const chatReactionsTotal = REACTIONS.reduce((acc, r) => acc + (chatPost.counts[r.type] ?? 0), 0);
         return (
           <div
+            style={keyboardInset > 0 ? { paddingBottom: `${keyboardInset}px` } : undefined}
             className="anim-backdrop fixed inset-0 z-[105] flex items-end justify-center bg-slate-950/55 p-0 sm:items-center sm:p-4"
             onClick={() => setChatPostId(null)}
           >
