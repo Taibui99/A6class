@@ -27,14 +27,75 @@ import { pickBestMove, type BotLevel } from "./chess-bot";
 import { playChessSound } from "./chess-sound";
 
 type GameMode = "bot" | "local";
-type TimeControl = "180" | "300" | "600" | "0";
+type TimeControl =
+  | "60+0"
+  | "60+1"
+  | "120+1"
+  | "180+0"
+  | "180+2"
+  | "300+0"
+  | "300+3"
+  | "600+0"
+  | "600+5"
+  | "900+10"
+  | "1800+0"
+  | "1800+20"
+  | "0";
 
-const TIME_OPTIONS: { value: TimeControl; label: string }[] = [
-  { value: "180", label: "3 phút (Blitz)" },
-  { value: "300", label: "5 phút (Blitz)" },
-  { value: "600", label: "10 phút (Rapid)" },
-  { value: "0", label: "Không giới hạn" },
+type TimePreset = { value: TimeControl; label: string };
+
+const TIME_GROUPS: { id: string; title: string; badgeCls: string; items: TimePreset[] }[] = [
+  {
+    id: "bullet",
+    title: "Siêu chớp (Bullet)",
+    badgeCls: "text-rose-600",
+    items: [
+      { value: "60+0", label: "1+0" },
+      { value: "60+1", label: "1+1" },
+      { value: "120+1", label: "2+1" },
+    ],
+  },
+  {
+    id: "blitz",
+    title: "Cờ chớp (Blitz)",
+    badgeCls: "text-amber-600",
+    items: [
+      { value: "180+0", label: "3+0" },
+      { value: "180+2", label: "3+2" },
+      { value: "300+0", label: "5+0" },
+      { value: "300+3", label: "5+3" },
+    ],
+  },
+  {
+    id: "rapid",
+    title: "Cờ nhanh (Rapid)",
+    badgeCls: "text-emerald-600",
+    items: [
+      { value: "600+0", label: "10+0" },
+      { value: "600+5", label: "10+5" },
+      { value: "900+10", label: "15+10" },
+    ],
+  },
+  {
+    id: "classical",
+    title: "Tiêu chuẩn (Classical) & Tự do",
+    badgeCls: "text-sky-600",
+    items: [
+      { value: "1800+0", label: "30+0" },
+      { value: "1800+20", label: "30+20" },
+      { value: "0", label: "∞ Không giờ" },
+    ],
+  },
 ];
+
+function parseTimeControl(tc: TimeControl): { baseMs: number; incMs: number } {
+  if (tc === "0") return { baseMs: 0, incMs: 0 };
+  const [baseStr, incStr] = tc.split("+");
+  return {
+    baseMs: (Number(baseStr) || 0) * 1000,
+    incMs: (Number(incStr) || 0) * 1000,
+  };
+}
 
 const BOT_LABELS: Record<BotLevel, { name: string; elo: string; desc: string }> = {
   easy: { name: "Bot Tập Sự", elo: "400", desc: "Chơi vui, dễ thắng" },
@@ -129,7 +190,7 @@ export function ChessGameClient({
   const [screen, setScreen] = useState<"lobby" | "playing">("lobby");
   const [mode, setMode] = useState<GameMode>("bot");
   const [botLevel, setBotLevel] = useState<BotLevel>("medium");
-  const [timeControl, setTimeControl] = useState<TimeControl>("300");
+  const [timeControl, setTimeControl] = useState<TimeControl>("300+0");
   const [theme, setTheme] = useState<BoardTheme>("green");
   const [pickColor, setPickColor] = useState<"w" | "b" | "random">("w");
   const [muted, setMuted] = useState(false);
@@ -238,7 +299,7 @@ export function ChessGameClient({
             ? "w"
             : "b"
           : pickColor;
-    const ms = Number(timeControl) * 1000;
+    const { baseMs } = parseTimeControl(timeControl);
     const fresh = new Chess();
     gameRef.current = fresh;
     recordedRef.current = false;
@@ -250,8 +311,8 @@ export function ChessGameClient({
     setHintMove(null);
     setPendingPromo(null);
     setHistory([]);
-    setWhiteMs(ms);
-    setBlackMs(ms);
+    setWhiteMs(baseMs);
+    setBlackMs(baseMs);
     setResult(null);
     setBotThinking(false);
     setScreen("playing");
@@ -264,6 +325,11 @@ export function ChessGameClient({
       try {
         const mv = g.move({ from, to, promotion });
         if (!mv) return false;
+        const { incMs } = parseTimeControl(timeControl);
+        if (incMs > 0) {
+          if (mv.color === "w") setWhiteMs((prev) => prev + incMs);
+          else setBlackMs((prev) => prev + incMs);
+        }
         setFen(g.fen());
         setLastMove({ from: mv.from, to: mv.to });
         setSelected(null);
@@ -283,7 +349,7 @@ export function ChessGameClient({
         return false;
       }
     },
-    [evaluateGameEnd, muted]
+    [evaluateGameEnd, muted, timeControl]
   );
 
   // Clock countdown
@@ -614,24 +680,33 @@ export function ChessGameClient({
           )}
 
           {/* Time control */}
-          <div>
-            <p className="mb-2 text-xs font-extrabold text-slate-700">Thời gian ván đấu</p>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {TIME_OPTIONS.map((t) => (
-                <button
-                  key={t.value}
-                  type="button"
-                  onClick={() => setTimeControl(t.value)}
-                  className={`rounded-2xl border px-2 py-2 text-[11px] font-bold transition ${
-                    timeControl === t.value
-                      ? "border-amber-400 bg-amber-50 text-amber-800"
-                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
+          <div className="space-y-3">
+            <p className="text-xs font-extrabold text-slate-700">
+              Thể loại &amp; Thời gian ván đấu (có cộng giây)
+            </p>
+            {TIME_GROUPS.map((group) => (
+              <div key={group.id} className="space-y-1.5">
+                <p className={`text-[11px] font-extrabold ${group.badgeCls}`}>
+                  {group.title}
+                </p>
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                  {group.items.map((t) => (
+                    <button
+                      key={t.value}
+                      type="button"
+                      onClick={() => setTimeControl(t.value)}
+                      className={`rounded-2xl border px-2 py-2 text-xs font-extrabold transition ${
+                        timeControl === t.value
+                          ? "border-amber-400 bg-amber-50 text-amber-800 shadow-xs"
+                          : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
 
           {/* Theme */}
