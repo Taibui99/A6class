@@ -51,43 +51,43 @@ type TimePreset = { value: TimeControl; label: string };
 const TIME_GROUPS: { id: string; title: string; badgeCls: string; items: TimePreset[] }[] = [
   {
     id: "bullet",
-    title: "Siêu chớp (Bullet)",
+    title: "Siêu chớp",
     badgeCls: "text-rose-600",
     items: [
-      { value: "60+0", label: "1+0" },
-      { value: "60+1", label: "1+1" },
-      { value: "120+1", label: "2+1" },
+      { value: "60+0", label: "1 phút" },
+      { value: "60+1", label: "1 phút (+1s)" },
+      { value: "120+1", label: "2 phút (+1s)" },
     ],
   },
   {
     id: "blitz",
-    title: "Cờ chớp (Blitz)",
+    title: "Cờ chớp",
     badgeCls: "text-amber-600",
     items: [
-      { value: "180+0", label: "3+0" },
-      { value: "180+2", label: "3+2" },
-      { value: "300+0", label: "5+0" },
-      { value: "300+3", label: "5+3" },
+      { value: "180+0", label: "3 phút" },
+      { value: "180+2", label: "3 phút (+2s)" },
+      { value: "300+0", label: "5 phút" },
+      { value: "300+3", label: "5 phút (+3s)" },
     ],
   },
   {
     id: "rapid",
-    title: "Cờ nhanh (Rapid)",
+    title: "Cờ nhanh",
     badgeCls: "text-emerald-600",
     items: [
-      { value: "600+0", label: "10+0" },
-      { value: "600+5", label: "10+5" },
-      { value: "900+10", label: "15+10" },
+      { value: "600+0", label: "10 phút" },
+      { value: "600+5", label: "10 phút (+5s)" },
+      { value: "900+10", label: "15 phút (+10s)" },
     ],
   },
   {
     id: "classical",
-    title: "Tiêu chuẩn (Classical) & Tự do",
+    title: "Tiêu chuẩn & Tự do",
     badgeCls: "text-sky-600",
     items: [
-      { value: "1800+0", label: "30+0" },
-      { value: "1800+20", label: "30+20" },
-      { value: "0", label: "∞ Không giờ" },
+      { value: "1800+0", label: "30 phút" },
+      { value: "1800+20", label: "30 phút (+20s)" },
+      { value: "0", label: "∞ Không giới hạn" },
     ],
   },
 ];
@@ -699,7 +699,7 @@ export function ChessGameClient({
                     <p className={`text-[10px] font-extrabold uppercase ${group.badgeCls}`}>
                       {group.title}
                     </p>
-                    <div className="grid grid-cols-4 gap-1.5">
+                    <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
                       {group.items.map((t) => (
                         <button
                           key={t.value}
