@@ -25,8 +25,9 @@ import { ChessBoard, BOARD_THEMES, type BoardTheme } from "./chess-board";
 import { ChessPiece, type PieceKey } from "./chess-pieces";
 import { pickBestMove, type BotLevel } from "./chess-bot";
 import { playChessSound } from "./chess-sound";
+import { ChessOnlineClient } from "./chess-online-client";
 
-type GameMode = "bot" | "local";
+type GameMode = "online" | "bot" | "local";
 type TimeControl =
   | "60+0"
   | "60+1"
@@ -600,7 +601,19 @@ export function ChessGameClient({
           {/* Mode */}
           <div>
             <p className="mb-2 text-xs font-extrabold text-slate-700">Chế độ chơi</p>
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <button
+                type="button"
+                onClick={() => setMode("online")}
+                className={`flex items-center justify-center gap-2 rounded-2xl border px-3 py-3 text-xs font-extrabold transition ${
+                  mode === "online"
+                    ? "border-emerald-400 bg-emerald-50 text-emerald-700 shadow-xs"
+                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                <Swords className="size-4" />
+                <span>Ghép trận Online</span>
+              </button>
               <button
                 type="button"
                 onClick={() => setMode("bot")}
@@ -747,6 +760,16 @@ export function ChessGameClient({
           </button>
         </div>
       </div>
+    );
+  }
+
+  if (mode === "online") {
+    return (
+      <ChessOnlineClient
+        timeControl={timeControl}
+        theme={theme}
+        onBack={() => setScreen("lobby")}
+      />
     );
   }
 
