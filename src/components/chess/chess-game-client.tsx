@@ -1,0 +1,835 @@
+"use client";
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Chess, type Square, type PieceSymbol, type Color } from "chess.js";
+import {
+  Bot,
+  Flag,
+  Lightbulb,
+  Palette,
+  Repeat2,
+  RotateCcw,
+  Swords,
+  Trophy,
+  Undo2,
+  Users,
+  Volume2,
+  VolumeX,
+  ArrowLeft,
+  Clock,
+  Crown,
+} from "lucide-react";
+
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ChessBoard, BOARD_THEMES, type BoardTheme } from "./chess-board";
+import { ChessPiece, type PieceKey } from "./chess-pieces";
+import { pickBestMove, type BotLevel } from "./chess-bot";
+import { playChessSound } from "./chess-sound";
+
+type GameMode = "bot" | "local";
+type TimeControl = "180" | "300" | "600" | "0";
+
+const TIME_OPTIONS: { value: TimeControl; label: string }[] = [
+  { value: "180", label: "3 phút (Blitz)" },
+  { value: "300", label: "5 phút (Blitz)" },
+  { value: "600", label: "10 phút (Rapid)" },
+  { value: "0", label: "Không giới hạn" },
+];
+
+const BOT_LABELS: Record<BotLevel, { name: string; elo: string; desc: string }> = {
+  easy: { name: "Bot Tập Sự", elo: "400", desc: "Chơi vui, dễ thắng" },
+  medium: { name: "Bot Khá", elo: "900", desc: "Biết ăn quân & giữ tâm" },
+  hard: { name: "Bot Cao Thủ", elo: "1400", desc: "Tính trước 2 nước đi" },
+};
+
+const PIECE_VAL: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+const STATS_KEY = "a6class_chess_stats_v1";
+
+type Stats = { wins: number; draws: number; losses: number; streak: number };
+
+function loadStats(): Stats {
+  if (typeof window === "undefined") return { wins: 0, draws: 0, losses: 0, streak: 0 };
+  try {
+    const raw = window.localStorage.getItem(STATS_KEY);
+    if (!raw) return { wins: 0, draws: 0, losses: 0, streak: 0 };
+    const p = JSON.parse(raw) as Partial<Stats>;
+    return {
+      wins: Number(p.wins) || 0,
+      draws: Number(p.draws) || 0,
+      losses: Number(p.losses) || 0,
+      streak: Number(p.streak) || 0,
+    };
+  } catch {
+    return { wins: 0, draws: 0, losses: 0, streak: 0 };
+  }
+}
+
+function saveStats(s: Stats) {
+  try {
+    window.localStorage.setItem(STATS_KEY, JSON.stringify(s));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function formatClock(ms: number): string {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+function computeCaptured(game: Chess) {
+  const start: Record<Color, Record<string, number>> = {
+    w: { p: 8, n: 2, b: 2, r: 2, q: 1 },
+    b: { p: 8, n: 2, b: 2, r: 2, q: 1 },
+  };
+  const board = game.board();
+  for (const row of board) {
+    for (const sq of row) {
+      if (!sq || sq.type === "k") continue;
+      start[sq.color][sq.type] -= 1;
+    }
+  }
+  const order = ["q", "r", "b", "n", "p"];
+  const whiteCaptured: PieceKey[] = []; // black pieces captured by white
+  const blackCaptured: PieceKey[] = []; // white pieces captured by black
+  let whiteMat = 0;
+  let blackMat = 0;
+
+  for (const t of order) {
+    const missingBlack = Math.max(0, start.b[t]);
+    for (let i = 0; i < missingBlack; i++) {
+      whiteCaptured.push(`b${t.toUpperCase()}` as PieceKey);
+      whiteMat += PIECE_VAL[t];
+    }
+    const missingWhite = Math.max(0, start.w[t]);
+    for (let i = 0; i < missingWhite; i++) {
+      blackCaptured.push(`w${t.toUpperCase()}` as PieceKey);
+      blackMat += PIECE_VAL[t];
+    }
+  }
+  return {
+    whiteCaptured,
+    blackCaptured,
+    whiteAdv: whiteMat - blackMat,
+    blackAdv: blackMat - whiteMat,
+  };
+}
+
+export function ChessGameClient({
+  fullName,
+  avatarUrl,
+  onBack,
+}: {
+  fullName: string;
+  avatarUrl: string | null;
+  onBack?: () => void;
+}) {
+  const [screen, setScreen] = useState<"lobby" | "playing">("lobby");
+  const [mode, setMode] = useState<GameMode>("bot");
+  const [botLevel, setBotLevel] = useState<BotLevel>("medium");
+  const [timeControl, setTimeControl] = useState<TimeControl>("300");
+  const [theme, setTheme] = useState<BoardTheme>("green");
+  const [pickColor, setPickColor] = useState<"w" | "b" | "random">("w");
+  const [muted, setMuted] = useState(false);
+
+  const [fen, setFen] = useState(() => new Chess().fen());
+  const [playerColor, setPlayerColor] = useState<Color>("w");
+  const [orientation, setOrientation] = useState<Color>("w");
+  const [selected, setSelected] = useState<Square | null>(null);
+  const [lastMove, setLastMove] = useState<{ from: string; to: string } | null>(null);
+  const [hintMove, setHintMove] = useState<{ from: string; to: string } | null>(null);
+  const [pendingPromo, setPendingPromo] = useState<{
+    from: Square;
+    to: Square;
+    color: Color;
+  } | null>(null);
+  const [history, setHistory] = useState<string[]>([]);
+  const [whiteMs, setWhiteMs] = useState(300_000);
+  const [blackMs, setBlackMs] = useState(300_000);
+  const [result, setResult] = useState<{ title: string; subtitle: string; outcome: "win" | "draw" | "loss" } | null>(null);
+  const [confirmResign, setConfirmResign] = useState(false);
+  const [botThinking, setBotThinking] = useState(false);
+  const [stats, setStats] = useState<Stats>(() => loadStats());
+
+  const gameRef = useRef(new Chess());
+  const recordedRef = useRef(false);
+
+  const game = useMemo(() => {
+    const g = new Chess();
+    try {
+      g.load(fen);
+    } catch {
+      // ignore
+    }
+    return g;
+  }, [fen]);
+
+  const legalTargets = useMemo(() => {
+    const s = new Set<string>();
+    if (!selected) return s;
+    const moves = game.moves({ square: selected, verbose: true });
+    for (const m of moves) s.add(m.to);
+    return s;
+  }, [game, selected]);
+
+  const captured = useMemo(() => computeCaptured(game), [game]);
+
+  const finishGame = useCallback(
+    (title: string, subtitle: string, outcome: "win" | "draw" | "loss") => {
+      if (recordedRef.current) return;
+      recordedRef.current = true;
+      setResult({ title, subtitle, outcome });
+      playChessSound("end", muted);
+      if (mode === "bot") {
+        setStats((prev) => {
+          const next: Stats = {
+            wins: prev.wins + (outcome === "win" ? 1 : 0),
+            draws: prev.draws + (outcome === "draw" ? 1 : 0),
+            losses: prev.losses + (outcome === "loss" ? 1 : 0),
+            streak: outcome === "win" ? prev.streak + 1 : 0,
+          };
+          saveStats(next);
+          return next;
+        });
+      }
+    },
+    [mode, muted]
+  );
+
+  const evaluateGameEnd = useCallback(
+    (g: Chess) => {
+      if (g.isCheckmate()) {
+        const loser = g.turn();
+        const winner: Color = loser === "w" ? "b" : "w";
+        const winnerLabel = winner === "w" ? "Trắng" : "Đen";
+        if (mode === "bot") {
+          const won = winner === playerColor;
+          finishGame(
+            won ? "Chiến thắng! Chiếu bí!" : "Thua rồi! Bị chiếu bí",
+            `Bên ${winnerLabel} chiếu bí đối thủ.`,
+            won ? "win" : "loss"
+          );
+        } else {
+          finishGame(`Bên ${winnerLabel} thắng!`, "Chiếu bí trên bàn cờ.", "win");
+        }
+        return true;
+      }
+      if (g.isStalemate()) {
+        finishGame("Hòa cờ!", "Hết nước đi hợp lệ (Stalemate).", "draw");
+        return true;
+      }
+      if (g.isDraw() || g.isInsufficientMaterial() || g.isThreefoldRepetition()) {
+        finishGame("Hòa cờ!", "Không đủ lực lượng hoặc lặp lại thế cờ.", "draw");
+        return true;
+      }
+      return false;
+    },
+    [finishGame, mode, playerColor]
+  );
+
+  const startNewGame = useCallback(() => {
+    const resolvedColor: Color =
+      mode === "local"
+        ? "w"
+        : pickColor === "random"
+          ? Math.random() < 0.5
+            ? "w"
+            : "b"
+          : pickColor;
+    const ms = Number(timeControl) * 1000;
+    const fresh = new Chess();
+    gameRef.current = fresh;
+    recordedRef.current = false;
+    setFen(fresh.fen());
+    setPlayerColor(resolvedColor);
+    setOrientation(resolvedColor);
+    setSelected(null);
+    setLastMove(null);
+    setHintMove(null);
+    setPendingPromo(null);
+    setHistory([]);
+    setWhiteMs(ms);
+    setBlackMs(ms);
+    setResult(null);
+    setBotThinking(false);
+    setScreen("playing");
+  }, [mode, pickColor, timeControl]);
+
+  // Execute a validated move on gameRef
+  const applyMove = useCallback(
+    (from: Square, to: Square, promotion?: PieceSymbol) => {
+      const g = gameRef.current;
+      try {
+        const mv = g.move({ from, to, promotion });
+        if (!mv) return false;
+        setFen(g.fen());
+        setLastMove({ from: mv.from, to: mv.to });
+        setSelected(null);
+        setHintMove(null);
+        setPendingPromo(null);
+        setHistory(g.history());
+
+        if (g.isCheck()) playChessSound("check", muted);
+        else if (mv.promotion) playChessSound("promote", muted);
+        else if (mv.san.includes("O-O")) playChessSound("castle", muted);
+        else if (mv.captured) playChessSound("capture", muted);
+        else playChessSound("move", muted);
+
+        evaluateGameEnd(g);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [evaluateGameEnd, muted]
+  );
+
+  // Clock countdown
+  useEffect(() => {
+    if (screen !== "playing" || result || timeControl === "0") return;
+    if (history.length === 0) return; // Clock starts after first move like Chess.com
+    const id = window.setInterval(() => {
+      const turn = gameRef.current.turn();
+      if (turn === "w") {
+        setWhiteMs((prev) => {
+          const next = Math.max(0, prev - 200);
+          if (next === 0) {
+            finishGame(
+              mode === "bot" && playerColor === "w" ? "Hết giờ!" : "Bên Đen thắng!",
+              "Bên Trắng đã hết thời gian.",
+              mode === "bot" && playerColor === "w" ? "loss" : "win"
+            );
+          }
+          return next;
+        });
+      } else {
+        setBlackMs((prev) => {
+          const next = Math.max(0, prev - 200);
+          if (next === 0) {
+            finishGame(
+              mode === "bot" && playerColor === "b" ? "Hết giờ!" : "Bên Trắng thắng!",
+              "Bên Đen đã hết thời gian.",
+              mode === "bot" && playerColor === "b" ? "loss" : "win"
+            );
+          }
+          return next;
+        });
+      }
+    }, 200);
+    return () => window.clearInterval(id);
+  }, [screen, result, timeControl, history.length, finishGame, mode, playerColor]);
+
+  // Bot move trigger
+  useEffect(() => {
+    if (screen !== "playing" || mode !== "bot" || result) return;
+    if (gameRef.current.turn() === playerColor) return;
+    if (gameRef.current.isGameOver()) return;
+
+    setBotThinking(true);
+    const delay = botLevel === "easy" ? 280 : botLevel === "medium" ? 360 : 440;
+    const t = window.setTimeout(() => {
+      const best = pickBestMove(gameRef.current.fen(), botLevel);
+      if (best) {
+        applyMove(best.from as Square, best.to as Square, best.promotion as PieceSymbol | undefined);
+      }
+      setBotThinking(false);
+    }, delay);
+
+    return () => window.clearTimeout(t);
+  }, [fen, screen, mode, playerColor, botLevel, result, applyMove]);
+
+  const handleSquareClick = (sq: Square) => {
+    if (result || pendingPromo) return;
+    if (mode === "bot" && (botThinking || gameRef.current.turn() !== playerColor)) return;
+
+    const g = gameRef.current;
+    const piece = g.get(sq);
+
+    if (selected) {
+      if (sq === selected) {
+        setSelected(null);
+        return;
+      }
+      if (legalTargets.has(sq)) {
+        const moves = g.moves({ square: selected, verbose: true });
+        const promoMoves = moves.filter((m) => m.to === sq && m.promotion);
+        if (promoMoves.length > 0) {
+          setPendingPromo({ from: selected, to: sq, color: g.turn() });
+          return;
+        }
+        applyMove(selected, sq);
+        return;
+      }
+    }
+
+    if (piece && piece.color === g.turn()) {
+      setSelected(sq);
+    } else {
+      setSelected(null);
+    }
+  };
+
+  const handleUndo = () => {
+    if (result || history.length === 0) return;
+    const g = gameRef.current;
+    g.undo();
+    if (mode === "bot" && g.turn() !== playerColor && g.history().length > 0) {
+      g.undo();
+    }
+    const h = g.history({ verbose: true });
+    const last = h[h.length - 1];
+    setFen(g.fen());
+    setHistory(g.history());
+    setLastMove(last ? { from: last.from, to: last.to } : null);
+    setSelected(null);
+    setHintMove(null);
+  };
+
+  const handleHint = () => {
+    if (result || botThinking) return;
+    const best = pickBestMove(gameRef.current.fen(), "medium");
+    if (best) {
+      setHintMove({ from: best.from, to: best.to });
+      setSelected(best.from as Square);
+    }
+  };
+
+  // Group SAN history into move pairs
+  const movePairs: { num: number; w: string; b?: string }[] = [];
+  for (let i = 0; i < history.length; i += 2) {
+    movePairs.push({ num: i / 2 + 1, w: history[i], b: history[i + 1] });
+  }
+
+  // Top/bottom player info based on orientation
+  const topColor: Color = orientation === "w" ? "b" : "w";
+  const bottomColor: Color = orientation;
+
+  const renderPlayerBar = (color: Color) => {
+    const isMe = mode === "local" ? color === "w" : color === playerColor;
+    const label =
+      mode === "local"
+        ? color === "w"
+          ? "Người chơi Trắng"
+          : "Người chơi Đen"
+        : isMe
+          ? fullName
+          : `${BOT_LABELS[botLevel].name} (${BOT_LABELS[botLevel].elo})`;
+    const isTurn = game.turn() === color && !result;
+    const clockMs = color === "w" ? whiteMs : blackMs;
+    const pieces = color === "w" ? captured.whiteCaptured : captured.blackCaptured;
+    const adv = color === "w" ? captured.whiteAdv : captured.blackAdv;
+
+    return (
+      <div className="flex items-center justify-between gap-2 rounded-2xl border border-pink-100/80 bg-white/95 px-3 py-2 shadow-2xs">
+        <div className="flex min-w-0 items-center gap-2.5">
+          {isMe && avatarUrl ? (
+            <img
+              src={avatarUrl}
+              alt={label}
+              className="size-9 shrink-0 rounded-xl object-cover ring-1 ring-pink-200"
+            />
+          ) : (
+            <span
+              className={`flex size-9 shrink-0 items-center justify-center rounded-xl text-white shadow-xs ${
+                isMe
+                  ? "bg-gradient-to-br from-pink-400 to-rose-400"
+                  : "bg-gradient-to-br from-slate-700 to-slate-900"
+              }`}
+            >
+              {isMe ? <Crown className="size-4" /> : <Bot className="size-4" />}
+            </span>
+          )}
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <p className="truncate text-xs font-extrabold text-slate-900 sm:text-sm">
+                {label}
+              </p>
+              {isTurn && (
+                <span className="inline-block size-2 shrink-0 animate-pulse rounded-full bg-emerald-500" />
+              )}
+            </div>
+            <div className="mt-0.5 flex h-4 items-center gap-0.5">
+              {pieces.slice(0, 10).map((pk, idx) => (
+                <span key={`${pk}-${idx}`} className="size-3.5 shrink-0">
+                  <ChessPiece piece={pk} />
+                </span>
+              ))}
+              {adv > 0 && (
+                <span className="ml-1 text-[10px] font-extrabold text-slate-500">
+                  +{adv}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {timeControl !== "0" && (
+          <div
+            className={`flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-black tabular-nums ${
+              isTurn
+                ? clockMs < 20_000
+                  ? "bg-rose-500 text-white"
+                  : "bg-slate-900 text-white"
+                : "bg-slate-100 text-slate-500"
+            }`}
+          >
+            <Clock className="size-3" />
+            <span>{formatClock(clockMs)}</span>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  if (screen === "lobby") {
+    return (
+      <div className="anim-tab space-y-5">
+        {/* Header */}
+        <div className="lotus-banner rounded-3xl p-5 text-white shadow-sm sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/25 px-3 py-1 text-[11px] font-bold">
+                <Swords className="size-3.5" />
+                Chess.com Mini · Lớp 12A6
+              </span>
+              <h1 className="mt-2 text-2xl font-extrabold tracking-tight">
+                Cờ Vua 12A6
+              </h1>
+              <p className="mt-0.5 text-xs text-white/90">
+                Đấu Bot 3 cấp độ hoặc 2 người cùng máy — nhẹ, mượt, chuẩn luật FIDE.
+              </p>
+            </div>
+            {onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                className="inline-flex items-center gap-1.5 rounded-2xl bg-white/20 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-white/30"
+              >
+                <ArrowLeft className="size-3.5" />
+                <span>Về Kho Minigame</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Stats strip */}
+        <div className="grid grid-cols-4 gap-2 sm:gap-3">
+          {[
+            { label: "Thắng", val: stats.wins, cls: "text-emerald-600 bg-emerald-50 border-emerald-100" },
+            { label: "Hòa", val: stats.draws, cls: "text-sky-600 bg-sky-50 border-sky-100" },
+            { label: "Thua", val: stats.losses, cls: "text-rose-600 bg-rose-50 border-rose-100" },
+            { label: "Chuỗi thắng", val: stats.streak, cls: "text-amber-600 bg-amber-50 border-amber-100" },
+          ].map((s) => (
+            <div key={s.label} className={`rounded-2xl border p-2.5 text-center sm:p-3 ${s.cls}`}>
+              <p className="text-lg font-black tabular-nums sm:text-xl">{s.val}</p>
+              <p className="text-[10px] font-bold opacity-80 sm:text-[11px]">{s.label}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Setup card */}
+        <div className="soft-card space-y-5 p-4 sm:p-6">
+          {/* Mode */}
+          <div>
+            <p className="mb-2 text-xs font-extrabold text-slate-700">Chế độ chơi</p>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setMode("bot")}
+                className={`flex items-center justify-center gap-2 rounded-2xl border px-3 py-3 text-xs font-extrabold transition ${
+                  mode === "bot"
+                    ? "border-pink-400 bg-pink-50 text-pink-600 shadow-xs"
+                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                <Bot className="size-4" />
+                <span>Đấu với Bot</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode("local")}
+                className={`flex items-center justify-center gap-2 rounded-2xl border px-3 py-3 text-xs font-extrabold transition ${
+                  mode === "local"
+                    ? "border-sky-400 bg-sky-50 text-sky-600 shadow-xs"
+                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                <Users className="size-4" />
+                <span>2 người cùng máy</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Bot level */}
+          {mode === "bot" && (
+            <div>
+              <p className="mb-2 text-xs font-extrabold text-slate-700">Cấp độ Bot</p>
+              <div className="grid grid-cols-3 gap-2">
+                {(["easy", "medium", "hard"] as BotLevel[]).map((lvl) => (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => setBotLevel(lvl)}
+                    className={`rounded-2xl border p-2.5 text-center transition ${
+                      botLevel === lvl
+                        ? "border-pink-400 bg-pink-50 text-pink-700 shadow-xs"
+                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                    }`}
+                  >
+                    <p className="text-xs font-extrabold">{BOT_LABELS[lvl].name.replace("Bot ", "")}</p>
+                    <p className="text-[10px] font-bold text-slate-400">Elo {BOT_LABELS[lvl].elo}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Side color */}
+          {mode === "bot" && (
+            <div>
+              <p className="mb-2 text-xs font-extrabold text-slate-700">Chọn màu quân</p>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { v: "w" as const, l: "Quân Trắng" },
+                  { v: "b" as const, l: "Quân Đen" },
+                  { v: "random" as const, l: "Ngẫu nhiên" },
+                ].map((c) => (
+                  <button
+                    key={c.v}
+                    type="button"
+                    onClick={() => setPickColor(c.v)}
+                    className={`rounded-2xl border py-2 text-xs font-bold transition ${
+                      pickColor === c.v
+                        ? "border-sky-400 bg-sky-50 text-sky-700"
+                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                    }`}
+                  >
+                    {c.l}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Time control */}
+          <div>
+            <p className="mb-2 text-xs font-extrabold text-slate-700">Thời gian ván đấu</p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {TIME_OPTIONS.map((t) => (
+                <button
+                  key={t.value}
+                  type="button"
+                  onClick={() => setTimeControl(t.value)}
+                  className={`rounded-2xl border px-2 py-2 text-[11px] font-bold transition ${
+                    timeControl === t.value
+                      ? "border-amber-400 bg-amber-50 text-amber-800"
+                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Theme */}
+          <div>
+            <p className="mb-2 flex items-center gap-1.5 text-xs font-extrabold text-slate-700">
+              <Palette className="size-3.5 text-pink-500" />
+              Màu bàn cờ
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              {(Object.keys(BOARD_THEMES) as BoardTheme[]).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setTheme(t)}
+                  className={`flex items-center justify-center gap-2 rounded-2xl border py-2 text-[11px] font-bold transition ${
+                    theme === t
+                      ? "border-pink-400 bg-pink-50 text-pink-700"
+                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  <span
+                    className="size-3.5 rounded-sm border border-black/10"
+                    style={{ backgroundColor: BOARD_THEMES[t].dark }}
+                  />
+                  <span className="truncate">{BOARD_THEMES[t].label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={startNewGame}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3.5 text-sm font-black text-white shadow-md transition hover:brightness-105 active:scale-[0.98]"
+          >
+            <Swords className="size-4" />
+            <span>Bắt đầu ván cờ!</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="anim-tab grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)] lg:items-start">
+      {/* Board Column */}
+      <div className="space-y-2.5">
+        {renderPlayerBar(topColor)}
+
+        <ChessBoard
+          game={game}
+          orientation={orientation}
+          theme={theme}
+          selectedSquare={selected}
+          legalTargets={legalTargets}
+          lastMove={lastMove}
+          hintMove={hintMove}
+          pendingPromotion={pendingPromo}
+          disabled={Boolean(result) || (mode === "bot" && botThinking)}
+          onSquareClick={handleSquareClick}
+          onPickPromotion={(p) => {
+            if (pendingPromo) applyMove(pendingPromo.from, pendingPromo.to, p);
+          }}
+          onCancelPromotion={() => setPendingPromo(null)}
+        />
+
+        {renderPlayerBar(bottomColor)}
+
+        {/* Quick controls */}
+        <div className="grid grid-cols-5 gap-1.5">
+          <button
+            type="button"
+            onClick={() => setOrientation((o) => (o === "w" ? "b" : "w"))}
+            className="flex flex-col items-center gap-1 rounded-2xl border border-pink-100 bg-white py-2 text-[10px] font-bold text-slate-600 transition hover:bg-pink-50 active:scale-95"
+          >
+            <Repeat2 className="size-4" />
+            <span>Lật bàn</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleUndo}
+            disabled={history.length === 0 || Boolean(result)}
+            className="flex flex-col items-center gap-1 rounded-2xl border border-pink-100 bg-white py-2 text-[10px] font-bold text-slate-600 transition hover:bg-pink-50 active:scale-95 disabled:opacity-40"
+          >
+            <Undo2 className="size-4" />
+            <span>Đi lại</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleHint}
+            disabled={Boolean(result) || botThinking}
+            className="flex flex-col items-center gap-1 rounded-2xl border border-pink-100 bg-white py-2 text-[10px] font-bold text-sky-600 transition hover:bg-sky-50 active:scale-95 disabled:opacity-40"
+          >
+            <Lightbulb className="size-4" />
+            <span>Gợi ý</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMuted((m) => !m)}
+            className="flex flex-col items-center gap-1 rounded-2xl border border-pink-100 bg-white py-2 text-[10px] font-bold text-slate-600 transition hover:bg-pink-50 active:scale-95"
+          >
+            {muted ? <VolumeX className="size-4 text-rose-500" /> : <Volume2 className="size-4" />}
+            <span>{muted ? "Tắt tiếng" : "Âm thanh"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirmResign(true)}
+            disabled={Boolean(result)}
+            className="flex flex-col items-center gap-1 rounded-2xl border border-rose-100 bg-rose-50/70 py-2 text-[10px] font-bold text-rose-600 transition hover:bg-rose-100 active:scale-95 disabled:opacity-40"
+          >
+            <Flag className="size-4" />
+            <span>Đầu hàng</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Side Panel: Move History & Actions */}
+      <div className="soft-card flex flex-col gap-3 p-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
+            <Trophy className="size-4 text-amber-500" />
+            Lịch sử nước đi
+          </h2>
+          <button
+            type="button"
+            onClick={() => setScreen("lobby")}
+            className="rounded-xl border border-pink-100 bg-pink-50/60 px-2.5 py-1 text-[11px] font-bold text-pink-600 hover:bg-pink-100"
+          >
+            Cài đặt ván
+          </button>
+        </div>
+
+        <div className="max-h-[280px] min-h-[120px] overflow-y-auto rounded-2xl border border-slate-100 bg-slate-50/60 p-2">
+          {movePairs.length === 0 ? (
+            <p className="py-8 text-center text-xs font-medium text-slate-400">
+              {botThinking ? "Bot đang suy nghĩ..." : "Chạm vào quân cờ để đi nước đầu tiên!"}
+            </p>
+          ) : (
+            <div className="space-y-1">
+              {movePairs.map((pair) => (
+                <div
+                  key={pair.num}
+                  className="grid grid-cols-[28px_1fr_1fr] items-center rounded-lg px-2 py-1 text-xs font-semibold odd:bg-white/80"
+                >
+                  <span className="text-slate-400 tabular-nums">{pair.num}.</span>
+                  <span className="font-mono text-slate-800">{pair.w}</span>
+                  <span className="font-mono text-slate-600">{pair.b ?? ""}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {result && (
+          <div
+            className={`rounded-2xl border p-4 text-center ${
+              result.outcome === "win"
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                : result.outcome === "draw"
+                  ? "border-sky-200 bg-sky-50 text-sky-800"
+                  : "border-rose-200 bg-rose-50 text-rose-800"
+            }`}
+          >
+            <p className="text-base font-black">{result.title}</p>
+            <p className="mt-0.5 text-xs opacity-85">{result.subtitle}</p>
+            <div className="mt-3 flex justify-center gap-2">
+              <button
+                type="button"
+                onClick={startNewGame}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-extrabold text-white transition hover:brightness-110"
+              >
+                <RotateCcw className="size-3.5" />
+                <span>Chơi lại</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setScreen("lobby")}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-current/20 bg-white px-4 py-2 text-xs font-extrabold"
+              >
+                <span>Đổi chế độ</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <ConfirmDialog
+        open={confirmResign}
+        title="Đầu hàng ván cờ?"
+        message="Bạn có chắc chắn muốn đầu hàng và kết thúc ván cờ hiện tại không?"
+        confirmLabel="Đầu hàng"
+        danger
+        onConfirm={() => {
+          setConfirmResign(false);
+          finishGame("Đã đầu hàng", "Ván đấu kết thúc.", "loss");
+        }}
+        onCancel={() => setConfirmResign(false)}
+      />
+    </div>
+  );
+}

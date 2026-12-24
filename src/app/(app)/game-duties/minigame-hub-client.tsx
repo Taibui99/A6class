@@ -1,15 +1,41 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { Gamepad2, Sparkles, Users, Trophy, ArrowRight, Archive } from "lucide-react";
+import {
+  Gamepad2,
+  Sparkles,
+  Swords,
+  ArrowRight,
+  Archive,
+  Bot,
+  Users,
+  Clock,
+} from "lucide-react";
+
+import { ChessGameClient } from "@/components/chess/chess-game-client";
 
 export function MinigameHubClient({
   fullName,
+  avatarUrl,
   isTeacher,
 }: {
   fullName: string;
+  avatarUrl: string | null;
   isTeacher: boolean;
 }) {
+  const [activeGame, setActiveGame] = useState<"hub" | "chess">("hub");
+
+  if (activeGame === "chess") {
+    return (
+      <ChessGameClient
+        fullName={fullName}
+        avatarUrl={avatarUrl}
+        onBack={() => setActiveGame("hub")}
+      />
+    );
+  }
+
   return (
     <div className="anim-tab space-y-5">
       {/* Banner */}
@@ -24,14 +50,14 @@ export function MinigameHubClient({
               Kho Minigame Lớp 12A6
             </h1>
             <p className="mt-0.5 text-xs text-white/90">
-              Xin chào {fullName}! Đây là không gian minigame tương tác trực tiếp dành cho cả lớp cùng chơi.
+              Xin chào {fullName}! Chơi giải trí nhẹ nhàng, mượt trên điện thoại cùng bạn bè.
             </p>
           </div>
 
           {isTeacher && (
             <Link
               href="/admin"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-2xl bg-white/20 px-4 py-2.5 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-white/30"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-2xl bg-white/20 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-white/30"
             >
               <Archive className="size-4" />
               <span>Xem Minigame cũ</span>
@@ -40,48 +66,60 @@ export function MinigameHubClient({
         </div>
       </div>
 
-      {/* Clean Ready Lobby for New Class Games */}
-      <div className="soft-card p-6 text-center sm:p-10">
-        <div className="mx-auto flex size-16 items-center justify-center rounded-3xl bg-gradient-to-br from-pink-100 via-rose-100 to-sky-100 text-pink-500 shadow-xs ring-1 ring-pink-200/70">
-          <Sparkles className="size-8" />
-        </div>
-        <h2 className="mt-4 text-lg font-extrabold text-slate-900">
-          Kho Minigame mới đang sẵn sàng!
-        </h2>
-        <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-500">
-          Các trò chơi cũ đã được chuyển gọn vào mục <strong>Quản trị GVCN → Minigame cũ</strong>.
-          Kho trò chơi mới sẽ hỗ trợ cả lớp vào phòng chơi cùng lúc, tính điểm thi đua và lưu bảng xếp hạng.
-        </p>
+      {/* Featured Game: Cờ Vua 12A6 */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => setActiveGame("chess")}
+          className="soft-card group flex flex-col justify-between p-5 text-left transition hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99] sm:p-6"
+        >
+          <div>
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-sm transition-transform group-hover:scale-105">
+                <Swords className="size-7" />
+              </div>
+              <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-extrabold text-emerald-700">
+                MỚI · HOT
+              </span>
+            </div>
 
-        <div className="mx-auto mt-6 grid max-w-lg grid-cols-1 gap-3 text-left sm:grid-cols-2">
-          <div className="rounded-2xl border border-pink-100 bg-pink-50/40 p-3.5">
-            <p className="flex items-center gap-1.5 text-xs font-bold text-pink-600">
-              <Users className="size-4" />
-              Chơi theo Tổ &amp; Cả lớp
+            <h2 className="mt-4 text-lg font-extrabold text-slate-900">
+              Cờ Vua 12A6 (Chess.com Mini)
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-slate-500">
+              Bàn cờ chuẩn luật FIDE, đấu Bot 3 cấp độ hoặc 2 người cùng máy, có đồng hồ đếm ngược, gợi ý, đi lại, âm thanh và 3 màu bàn cờ.
             </p>
-            <p className="mt-1 text-[11px] text-slate-600">
-              Tham gia phòng trực tiếp trên điện thoại cùng bạn bè 12A6.
-            </p>
-          </div>
-          <div className="rounded-2xl border border-sky-100 bg-sky-50/50 p-3.5">
-            <p className="flex items-center gap-1.5 text-xs font-bold text-sky-600">
-              <Trophy className="size-4" />
-              Cộng điểm &amp; Xếp hạng
-            </p>
-            <p className="mt-1 text-[11px] text-slate-600">
-              Kết quả minigame có thể đồng bộ trực tiếp vào bảng điểm tuần.
-            </p>
-          </div>
-        </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-          <Link
-            href="/praise"
-            className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-pink-400 via-rose-400 to-sky-400 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:brightness-105"
-          >
-            <span>Ghé Vườn Hoa &amp; Khoảng Khắc</span>
-            <ArrowRight className="size-3.5" />
-          </Link>
+            <div className="mt-4 flex flex-wrap gap-1.5 text-[10px] font-bold">
+              <span className="inline-flex items-center gap-1 rounded-full bg-pink-50 px-2.5 py-1 text-pink-600">
+                <Bot className="size-3" /> Bot 3 cấp độ
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-1 text-sky-600">
+                <Users className="size-3" /> 2 người cùng máy
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-amber-700">
+                <Clock className="size-3" /> 3p / 5p / 10p
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2 text-xs font-extrabold text-white shadow-xs">
+            <span>Vào chơi ngay</span>
+            <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+          </div>
+        </button>
+
+        {/* Coming soon card */}
+        <div className="soft-card flex flex-col items-center justify-center p-6 text-center sm:p-8">
+          <div className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-100 via-rose-100 to-sky-100 text-pink-500 shadow-xs ring-1 ring-pink-200/70">
+            <Sparkles className="size-7" />
+          </div>
+          <h3 className="mt-3 text-base font-extrabold text-slate-900">
+            Thêm trò chơi mới sắp ra mắt
+          </h3>
+          <p className="mt-1 max-w-xs text-xs leading-relaxed text-slate-500">
+            Kho Minigame 12A6 sẽ tiếp tục bổ sung thêm các trò chơi giải trí nhẹ nhàng khác cho cả lớp.
+          </p>
         </div>
       </div>
     </div>

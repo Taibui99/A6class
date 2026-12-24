@@ -12,6 +12,7 @@ export default async function GameDutiesPage() {
   return (
     <MinigameHubClient
       fullName={user.fullName}
+      avatarUrl={user.avatarUrl}
       isTeacher={isStaff(user.role)}
     />
   );
