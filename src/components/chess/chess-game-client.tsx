@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Chess, type Square, type PieceSymbol, type Color } from "chess.js";
 import {
   Bot,
-  ChevronDown,
   Flag,
   KeyRound,
   Lightbulb,
@@ -31,65 +30,13 @@ import { playChessSound } from "./chess-sound";
 import { ChessOnlineClient, type OnlineRoom } from "./chess-online-client";
 
 type GameMode = "online" | "bot" | "local";
-type TimeControl =
-  | "60+0"
-  | "60+1"
-  | "120+1"
-  | "180+0"
-  | "180+2"
-  | "300+0"
-  | "300+3"
-  | "600+0"
-  | "600+5"
-  | "900+10"
-  | "1800+0"
-  | "1800+20"
-  | "0";
+type TimeControl = "180+0" | "300+0" | "600+0" | "0";
 
-type TimePreset = { value: TimeControl; label: string };
-
-const TIME_GROUPS: { id: string; title: string; badgeCls: string; items: TimePreset[] }[] = [
-  {
-    id: "bullet",
-    title: "Siêu chớp",
-    badgeCls: "text-rose-600",
-    items: [
-      { value: "60+0", label: "1 phút" },
-      { value: "60+1", label: "1 phút (+1s)" },
-      { value: "120+1", label: "2 phút (+1s)" },
-    ],
-  },
-  {
-    id: "blitz",
-    title: "Cờ chớp",
-    badgeCls: "text-amber-600",
-    items: [
-      { value: "180+0", label: "3 phút" },
-      { value: "180+2", label: "3 phút (+2s)" },
-      { value: "300+0", label: "5 phút" },
-      { value: "300+3", label: "5 phút (+3s)" },
-    ],
-  },
-  {
-    id: "rapid",
-    title: "Cờ nhanh",
-    badgeCls: "text-emerald-600",
-    items: [
-      { value: "600+0", label: "10 phút" },
-      { value: "600+5", label: "10 phút (+5s)" },
-      { value: "900+10", label: "15 phút (+10s)" },
-    ],
-  },
-  {
-    id: "classical",
-    title: "Tiêu chuẩn & Tự do",
-    badgeCls: "text-sky-600",
-    items: [
-      { value: "1800+0", label: "30 phút" },
-      { value: "1800+20", label: "30 phút (+20s)" },
-      { value: "0", label: "∞ Không giới hạn" },
-    ],
-  },
+const TIME_OPTIONS: { value: TimeControl; label: string }[] = [
+  { value: "180+0", label: "3 phút" },
+  { value: "300+0", label: "5 phút" },
+  { value: "600+0", label: "10 phút" },
+  { value: "0", label: "Không giờ" },
 ];
 
 function parseTimeControl(tc: TimeControl): { baseMs: number; incMs: number } {
@@ -195,7 +142,6 @@ export function ChessGameClient({
   const [mode, setMode] = useState<GameMode>("online");
   const [botLevel, setBotLevel] = useState<BotLevel>("medium");
   const [timeControl, setTimeControl] = useState<TimeControl>("300+0");
-  const [showTimePicker, setShowTimePicker] = useState(false);
   const [showJoinCode, setShowJoinCode] = useState(false);
   const [joinCode, setJoinCode] = useState("");
   const [onlineBusy, setOnlineBusy] = useState(false);
@@ -586,10 +532,6 @@ export function ChessGameClient({
     }
   };
 
-  const activeTimeGroup = TIME_GROUPS.find((g) => g.items.some((i) => i.value === timeControl));
-  const activeTimeLabel =
-    TIME_GROUPS.flatMap((g) => g.items).find((i) => i.value === timeControl)?.label ?? timeControl;
-
   if (screen === "lobby") {
     return (
       <div className="anim-tab mx-auto max-w-xl space-y-3.5">
@@ -620,7 +562,7 @@ export function ChessGameClient({
           )}
         </div>
 
-        {/* Single Clean Play Card (Chess.com style) */}
+        {/* Single Clean Play Card */}
         <div className="soft-card space-y-4 p-4 sm:p-5">
           {/* 3 Mode Tabs */}
           <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-100 p-1">
@@ -652,79 +594,43 @@ export function ChessGameClient({
             })}
           </div>
 
-          {/* Time Control Pill (1 row, expands only on click) */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => setShowTimePicker((v) => !v)}
-                className="flex flex-1 items-center justify-between rounded-2xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-xs font-extrabold text-slate-800 transition hover:bg-slate-100"
-              >
-                <span className="flex items-center gap-2">
-                  <Clock className="size-4 text-amber-500" />
-                  <span>{activeTimeLabel}</span>
-                  <span className="font-semibold text-slate-400">
-                    · {activeTimeGroup?.title.split(" (")[0]}
-                  </span>
-                </span>
-                <ChevronDown
-                  className={`size-4 text-slate-400 transition-transform ${
-                    showTimePicker ? "rotate-180" : ""
+          {/* Simple 4-button Time Row + Theme Dots */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="grid flex-1 grid-cols-4 gap-1.5">
+              {TIME_OPTIONS.map((t) => (
+                <button
+                  key={t.value}
+                  type="button"
+                  onClick={() => setTimeControl(t.value)}
+                  className={`rounded-xl border py-2 text-[11px] font-extrabold transition sm:text-xs ${
+                    timeControl === t.value
+                      ? "border-amber-400 bg-amber-50 text-amber-800 shadow-xs"
+                      : "border-slate-200 bg-slate-50/70 text-slate-600 hover:bg-slate-100"
                   }`}
-                />
-              </button>
-
-              {/* Compact Board Theme Dots */}
-              <div className="flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50/80 px-2.5 py-2">
-                {(Object.keys(BOARD_THEMES) as BoardTheme[]).map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    title={BOARD_THEMES[t].label}
-                    aria-label={BOARD_THEMES[t].label}
-                    onClick={() => setTheme(t)}
-                    style={{ backgroundColor: BOARD_THEMES[t].dark }}
-                    className={`size-5 rounded-full border-2 transition ${
-                      theme === t ? "scale-110 border-slate-900" : "border-white opacity-70 hover:opacity-100"
-                    }`}
-                  />
-                ))}
-              </div>
+                >
+                  {t.label}
+                </button>
+              ))}
             </div>
 
-            {showTimePicker && (
-              <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs">
-                {TIME_GROUPS.map((group) => (
-                  <div key={group.id} className="space-y-1">
-                    <p className={`text-[10px] font-extrabold uppercase ${group.badgeCls}`}>
-                      {group.title}
-                    </p>
-                    <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-                      {group.items.map((t) => (
-                        <button
-                          key={t.value}
-                          type="button"
-                          onClick={() => {
-                            setTimeControl(t.value);
-                            setShowTimePicker(false);
-                          }}
-                          className={`rounded-xl border py-1.5 text-xs font-extrabold transition ${
-                            timeControl === t.value
-                              ? "border-amber-400 bg-amber-50 text-amber-800"
-                              : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-                          }`}
-                        >
-                          {t.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+            <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 px-2 py-1.5">
+              {(Object.keys(BOARD_THEMES) as BoardTheme[]).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  title={BOARD_THEMES[t].label}
+                  aria-label={BOARD_THEMES[t].label}
+                  onClick={() => setTheme(t)}
+                  style={{ backgroundColor: BOARD_THEMES[t].dark }}
+                  className={`size-5 rounded-full border-2 transition ${
+                    theme === t ? "scale-110 border-slate-900" : "border-white opacity-70 hover:opacity-100"
+                  }`}
+                />
+              ))}
+            </div>
           </div>
 
-          {/* Mode-specific compact controls */}
+          {/* Mode Controls */}
           {mode === "online" && (
             <div className="space-y-2.5">
               {onlineError && (
@@ -810,27 +716,6 @@ export function ChessGameClient({
                 ))}
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { v: "w" as const, l: "Quân Trắng" },
-                  { v: "b" as const, l: "Quân Đen" },
-                  { v: "random" as const, l: "Ngẫu nhiên" },
-                ].map((c) => (
-                  <button
-                    key={c.v}
-                    type="button"
-                    onClick={() => setPickColor(c.v)}
-                    className={`rounded-xl border py-1.5 text-[11px] font-bold transition ${
-                      pickColor === c.v
-                        ? "border-sky-400 bg-sky-50 text-sky-700"
-                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                    }`}
-                  >
-                    {c.l}
-                  </button>
-                ))}
-              </div>
-
               <button
                 type="button"
                 onClick={startNewGame}
@@ -849,7 +734,7 @@ export function ChessGameClient({
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3.5 text-sm font-black text-white shadow-md transition hover:brightness-105 active:scale-[0.98]"
             >
               <Users className="size-4" />
-              <span>Bắt đầu 2 người cùng máy</span>
+              <span>Chơi 2 người cùng máy</span>
             </button>
           )}
         </div>
