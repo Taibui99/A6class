@@ -39,7 +39,7 @@ type OnlineRoomState = {
   endReason: string | null;
 };
 
-type OnlineRoom = { code: string; state: OnlineRoomState; updatedAt: string };
+export type OnlineRoom = { code: string; state: OnlineRoomState; updatedAt: string };
 
 const PIECE_VAL: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9 };
 
@@ -82,36 +82,41 @@ function computeCaptured(game: Chess) {
 export function ChessOnlineClient({
   timeControl,
   theme,
+  initialRoom = null,
+  initialRole = "w",
   onBack,
 }: {
   timeControl: string;
   theme: BoardTheme;
+  initialRoom?: OnlineRoom | null;
+  initialRole?: Color;
   onBack: () => void;
 }) {
-  const [room, setRoom] = useState<OnlineRoom | null>(null);
-  const [myRole, setMyRole] = useState<Color>("w");
+  const [room, setRoom] = useState<OnlineRoom | null>(initialRoom);
+  const [myRole, setMyRole] = useState<Color>(initialRole);
   const [joinCode, setJoinCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [orientation, setOrientation] = useState<Color>("w");
+  const [orientation, setOrientation] = useState<Color>(initialRole);
   const [selected, setSelected] = useState<Square | null>(null);
   const [pendingPromo, setPendingPromo] = useState<{ from: Square; to: Square; color: Color } | null>(null);
   const [muted, setMuted] = useState(false);
   const [confirmResign, setConfirmResign] = useState(false);
   const lastHistoryLenRef = useRef(0);
 
+  const fenStr = room?.state?.fen;
   const game = useMemo(() => {
     const g = new Chess();
-    if (room?.state?.fen) {
+    if (fenStr) {
       try {
-        g.load(room.state.fen);
+        g.load(fenStr);
       } catch {
         // ignore
       }
     }
     return g;
-  }, [room?.state?.fen]);
+  }, [fenStr]);
 
   const legalTargets = useMemo(() => {
     const s = new Set<string>();
