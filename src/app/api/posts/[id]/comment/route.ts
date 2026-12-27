@@ -66,3 +66,44 @@ export async function POST(
     },
   });
 }
+
+export async function DELETE(
+  req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Vui lòng đăng nhập." }, { status: 401 });
+  }
+
+  const { id: postId } = await context.params;
+  const { searchParams } = new URL(req.url);
+  const commentId = searchParams.get("commentId")?.trim();
+  if (!commentId) {
+    return NextResponse.json({ error: "Thiếu mã bình luận." }, { status: 400 });
+  }
+
+  const comment = await prisma.comment.findUnique({
+    where: { id: commentId },
+    select: {
+      id: true,
+      postId: true,
+      authorId: true,
+      post: { select: { authorId: true } },
+    },
+  });
+
+  if (!comment || comment.postId !== postId) {
+    return NextResponse.json({ error: "Không tìm thấy bình luận." }, { status: 404 });
+  }
+
+  const isStaffUser = user.role === "TEACHER" || user.role === "ADMIN";
+  const canDelete =
+    isStaffUser || comment.authorId === user.id || comment.post.authorId === user.id;
+  if (!canDelete) {
+    return NextResponse.json({ error: "Bạn không có quyền xóa bình luận này." }, { status: 403 });
+  }
+
+  await prisma.comment.delete({ where: { id: commentId } });
+  return NextResponse.json({ ok: true, deletedId: commentId });
+}

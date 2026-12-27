@@ -237,6 +237,35 @@ export function PraiseHubClient({
   // Comments state
   const [openComments, setOpenComments] = useState<Record<string, boolean>>({});
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
+  const [likedComments, setLikedComments] = useState<Record<string, boolean>>({});
+
+  const toggleLikeComment = (commentId: string) => {
+    setLikedComments((prev) => ({ ...prev, [commentId]: !prev[commentId] }));
+  };
+
+  const handleDeleteComment = async (postId: string, commentId: string) => {
+    const prevPosts = posts;
+    setPosts((cur) =>
+      cur.map((p) =>
+        p.id === postId ? { ...p, comments: p.comments.filter((c) => c.id !== commentId) } : p
+      )
+    );
+    try {
+      const res = await fetch(
+        `/api/posts/${postId}/comment?commentId=${encodeURIComponent(commentId)}`,
+        { method: "DELETE" }
+      );
+      if (!res.ok) {
+        setPosts(prevPosts);
+        showToast("Không xóa được bình luận.");
+        return;
+      }
+      showToast("Đã xóa bình luận.");
+    } catch {
+      setPosts(prevPosts);
+      showToast("Lỗi mạng khi xóa bình luận.");
+    }
+  };
 
   // Locket Camera state
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -1200,21 +1229,27 @@ export function PraiseHubClient({
                 Chưa có bình luận nào. Hãy bình luận đầu tiên!
               </p>
             ) : (
-              post.comments.map((c) => {
+              post.comments.map((c, idx) => {
                 const shortName = c.authorName.trim().split(" ").pop() ?? c.authorName;
+                const canDel = c.authorId === currentUserId || post.authorId === currentUserId || isTeacher;
+                const isLiked = Boolean(likedComments[c.id]);
                 return (
-                  <div key={c.id} className="flex items-start gap-2">
+                  <div
+                    key={c.id}
+                    style={{ animationDelay: `${Math.min(idx * 30, 150)}ms` }}
+                    className="chat-bubble-in flex items-start gap-2"
+                  >
                     <AvatarCircle
                       name={c.authorName}
                       avatarUrl={c.authorAvatarUrl}
                       className="mt-0.5 size-8 text-[11px]"
                     />
                     <div className="min-w-0 flex-1">
-                      <div className="inline-block max-w-full rounded-2xl bg-slate-100/90 px-3.5 py-2 text-xs">
+                      <div className="inline-block max-w-full rounded-2xl bg-slate-100/95 px-3.5 py-2 text-xs">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className="font-bold text-slate-900">{c.authorName}</span>
                           {(c.authorRole === "TEACHER" || c.authorRole === "ADMIN") && (
-                            <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                            <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[11px] font-bold text-amber-800">
                               GVCN
                             </span>
                           )}
@@ -1223,8 +1258,16 @@ export function PraiseHubClient({
                           {c.content}
                         </p>
                       </div>
-                      <div className="mt-0.5 flex items-center gap-3 px-2 text-[10px] font-semibold text-slate-400">
+                      <div className="mt-1 flex items-center gap-3 px-2 text-[11px] font-semibold text-slate-400">
                         <span>{formatRelativeVi(c.createdAt)}</span>
+                        <button
+                          type="button"
+                          onClick={() => toggleLikeComment(c.id)}
+                          className={`inline-flex items-center gap-0.5 ${isLiked ? "react-pop text-pink-600" : "text-slate-500 hover:text-pink-500"}`}
+                        >
+                          <Heart className={`size-3 ${isLiked ? "fill-pink-500 text-pink-500" : ""}`} />
+                          <span>{isLiked ? "Đã thích" : "Thích"}</span>
+                        </button>
                         <button
                           type="button"
                           onClick={() =>
@@ -1237,6 +1280,15 @@ export function PraiseHubClient({
                         >
                           Trả lời
                         </button>
+                        {canDel && (
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteComment(post.id, c.id)}
+                            className="text-rose-500 hover:text-rose-600"
+                          >
+                            Xóa
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -3126,29 +3178,56 @@ export function PraiseHubClient({
                           >
                             <p className="whitespace-pre-wrap break-words">{c.content}</p>
                           </div>
-                          {!sameAsNext && (
-                            <div
-                              className={`mt-1 flex items-center gap-3 px-2 text-[11px] font-medium ${
-                                isDarkChat ? "text-white/45" : "text-slate-400"
-                              }`}
-                            >
-                              <span>{formatRelativeVi(c.createdAt)}</span>
-                              {!isMine && (
+                          {!sameAsNext && (() => {
+                            const canDel = c.authorId === currentUserId || chatPost.authorId === currentUserId || isTeacher;
+                            const isLiked = Boolean(likedComments[c.id]);
+                            return (
+                              <div
+                                className={`mt-1 flex items-center gap-3 px-2 text-[11px] font-medium ${
+                                  isDarkChat ? "text-white/50" : "text-slate-400"
+                                }`}
+                              >
+                                <span>{formatRelativeVi(c.createdAt)}</span>
                                 <button
                                   type="button"
-                                  onClick={() =>
-                                    setCommentDrafts((prevMap) => ({
-                                      ...prevMap,
-                                      [chatPost.id]: `@${shortName} `,
-                                    }))
-                                  }
-                                  className={isDarkChat ? "text-pink-300 hover:text-pink-200" : "text-pink-500 hover:text-pink-600"}
+                                  onClick={() => toggleLikeComment(c.id)}
+                                  className={`inline-flex items-center gap-0.5 ${
+                                    isLiked
+                                      ? "react-pop text-pink-400"
+                                      : isDarkChat
+                                        ? "text-white/60 hover:text-pink-300"
+                                        : "text-slate-500 hover:text-pink-500"
+                                  }`}
                                 >
-                                  Trả lời
+                                  <Heart className={`size-3 ${isLiked ? "fill-pink-500 text-pink-500" : ""}`} />
+                                  <span>{isLiked ? "Đã thích" : "Thích"}</span>
                                 </button>
-                              )}
-                            </div>
-                          )}
+                                {!isMine && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setCommentDrafts((prevMap) => ({
+                                        ...prevMap,
+                                        [chatPost.id]: `@${shortName} `,
+                                      }))
+                                    }
+                                    className={isDarkChat ? "text-pink-300 hover:text-pink-200" : "text-pink-500 hover:text-pink-600"}
+                                  >
+                                    Trả lời
+                                  </button>
+                                )}
+                                {canDel && (
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleDeleteComment(chatPost.id, c.id)}
+                                    className="text-rose-400 hover:text-rose-300"
+                                  >
+                                    Xóa
+                                  </button>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </div>
                       </div>
                     );
