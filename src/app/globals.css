@@ -1882,6 +1882,41 @@ header, nav[aria-label="Điều hướng chính"] {
 .react-pop {
   animation: reactBounce 320ms cubic-bezier(.22, 1.3, .36, 1);
 }
+
+/* Lichess Chessground Board Themes */
+.cg-theme-green cg-board {
+  background-image: conic-gradient(
+    #739552 90deg,
+    #ebecd0 90deg 180deg,
+    #739552 180deg 270deg,
+    #ebecd0 270deg
+  );
+  background-size: 25% 25%;
+}
+.cg-theme-lotus cg-board {
+  background-image: conic-gradient(
+    #e98cb5 90deg,
+    #fff1f5 90deg 180deg,
+    #e98cb5 180deg 270deg,
+    #fff1f5 270deg
+  );
+  background-size: 25% 25%;
+}
+.cg-theme-wood cg-board {
+  background-image: conic-gradient(
+    #b58863 90deg,
+    #f0d9b5 90deg 180deg,
+    #b58863 180deg 270deg,
+    #f0d9b5 270deg
+  );
+  background-size: 25% 25%;
+}
+.cg-theme-green .cg-wrap,
+.cg-theme-lotus .cg-wrap,
+.cg-theme-wood .cg-wrap {
+  width: 100%;
+  height: 100%;
+}
 @keyframes locketEmojiBurst {
   0% { opacity: 0; transform: translateY(10px) scale(0.5); }
   22% { opacity: 1; transform: translateY(-14px) scale(1.25); }
