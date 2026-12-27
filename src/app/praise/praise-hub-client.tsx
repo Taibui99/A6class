@@ -2944,24 +2944,35 @@ export function PraiseHubClient({
         const chatPost = posts.find((p) => p.id === chatPostId);
         if (!chatPost) return null;
         const chatReactionsTotal = REACTIONS.reduce((acc, r) => acc + (chatPost.counts[r.type] ?? 0), 0);
+        const isDarkChat = activeTab === "LOCKET";
         return (
           <div
             style={keyboardInset > 0 ? { paddingBottom: `${keyboardInset}px` } : undefined}
-            className="anim-backdrop fixed inset-0 z-[105] flex items-end justify-center bg-slate-950/55 p-0 sm:items-center sm:p-4"
+            className="anim-backdrop fixed inset-0 z-[105] flex items-end justify-center bg-black/65 p-0 sm:items-center sm:p-4"
             onClick={() => setChatPostId(null)}
           >
             <div
-              className="anim-sheet flex max-h-[88dvh] w-full max-w-md flex-col overflow-hidden rounded-t-[28px] bg-white text-slate-900 shadow-2xl ring-1 ring-pink-200/70 sm:rounded-[28px]"
+              className={`anim-sheet flex max-h-[82dvh] w-full max-w-md flex-col overflow-hidden rounded-t-[28px] shadow-2xl sm:rounded-[28px] ${
+                isDarkChat
+                  ? "bg-[#141318] text-white ring-1 ring-white/12"
+                  : "bg-white text-slate-900 ring-1 ring-pink-200/70"
+              }`}
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header */}
-              <div className="flex items-center justify-between border-b border-pink-100/80 px-4 py-3">
-                <div className="flex items-center gap-2.5">
+              <div
+                className={`flex items-center justify-between border-b px-4 py-3 ${
+                  isDarkChat ? "border-white/10" : "border-pink-100/80"
+                }`}
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
                   {chatPost.imageUrls[0] && (
                     <img
                       src={chatPost.imageUrls[0]}
                       alt=""
-                      className="size-10 shrink-0 rounded-xl object-cover ring-1 ring-pink-100"
+                      className={`size-10 shrink-0 rounded-xl object-cover ring-1 ${
+                        isDarkChat ? "ring-white/15" : "ring-pink-100"
+                      }`}
                     />
                   )}
                   <div className="min-w-0">
@@ -2969,13 +2980,17 @@ export function PraiseHubClient({
                       <AvatarCircle
                         name={chatPost.authorName}
                         avatarUrl={chatPost.authorAvatarUrl}
-                        className="size-5 text-[10px]"
+                        className="size-5 text-[11px]"
                       />
-                      <span className="truncate text-xs font-extrabold text-slate-900">
+                      <span
+                        className={`truncate text-xs font-extrabold ${
+                          isDarkChat ? "text-white" : "text-slate-900"
+                        }`}
+                      >
                         {chatPost.authorName}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-400">
+                    <p className={`text-[11px] ${isDarkChat ? "text-white/55" : "text-slate-400"}`}>
                       {formatRelativeVi(chatPost.createdAt)}
                       {chatPost.content ? ` · "${chatPost.content}"` : ""}
                     </p>
@@ -2983,15 +2998,26 @@ export function PraiseHubClient({
                 </div>
                 <button
                   type="button"
+                  aria-label="Đóng"
                   onClick={() => setChatPostId(null)}
-                  className="rounded-full bg-slate-100 p-1.5 text-slate-600 transition hover:bg-pink-50 hover:text-pink-600"
+                  className={`flex size-8 shrink-0 items-center justify-center rounded-full ${
+                    isDarkChat
+                      ? "bg-white/10 text-white/80 hover:bg-white/20"
+                      : "bg-slate-100 text-slate-600 hover:bg-pink-50 hover:text-pink-600"
+                  }`}
                 >
                   <X className="size-4" />
                 </button>
               </div>
 
-              {/* Facebook-style Reaction Bar */}
-              <div className="flex items-center justify-between border-b border-pink-50 bg-pink-50/35 px-4 py-2">
+              {/* Reaction Bar */}
+              <div
+                className={`flex items-center justify-between border-b px-4 py-2 ${
+                  isDarkChat
+                    ? "border-white/8 bg-[#191820]"
+                    : "border-pink-50 bg-pink-50/35"
+                }`}
+              >
                 <div className="flex items-center gap-1">
                   {REACTIONS.map((r) => {
                     const active = chatPost.myReaction === r.type;
@@ -3001,10 +3027,14 @@ export function PraiseHubClient({
                         key={r.type}
                         type="button"
                         onClick={(ev) => handleReact(chatPost.id, r.type, ev)}
-                        className={`locket-press inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-bold transition ${
-                          active
-                            ? "bg-pink-100 text-pink-700 ring-1 ring-pink-300"
-                            : "bg-white text-slate-600 ring-1 ring-slate-200/70 hover:bg-pink-50"
+                        className={`locket-press inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-bold ${
+                          isDarkChat
+                            ? active
+                              ? "bg-pink-500/30 text-pink-200 ring-1 ring-pink-400/70"
+                              : "bg-white/8 text-white/75"
+                            : active
+                              ? "bg-pink-100 text-pink-700 ring-1 ring-pink-300"
+                              : "bg-white text-slate-600 ring-1 ring-slate-200/70"
                         }`}
                       >
                         <LotusReactionIcon type={r.type} className="size-4" />
@@ -3013,15 +3043,15 @@ export function PraiseHubClient({
                     );
                   })}
                 </div>
-                <span className="text-[11px] font-semibold text-slate-400">
-                  {chatReactionsTotal} cảm xúc · {chatPost.comments.length} bình luận
+                <span className={`text-[11px] font-semibold ${isDarkChat ? "text-white/50" : "text-slate-400"}`}>
+                  {chatReactionsTotal} · {chatPost.comments.length} bl
                 </span>
               </div>
 
-              {/* Facebook-style Comment Thread */}
+              {/* Comment Thread */}
               <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
                 {chatPost.comments.length === 0 ? (
-                  <p className="py-8 text-center text-xs text-slate-400">
+                  <p className={`py-8 text-center text-xs ${isDarkChat ? "text-white/45" : "text-slate-400"}`}>
                     Chưa có bình luận nào. Hãy mở bát cho bức ảnh này!
                   </p>
                 ) : (
@@ -3035,20 +3065,38 @@ export function PraiseHubClient({
                           className="mt-0.5 size-8 text-[11px]"
                         />
                         <div className="min-w-0 flex-1">
-                          <div className="inline-block max-w-full rounded-2xl bg-slate-100 px-3.5 py-2 text-xs">
+                          <div
+                            className={`inline-block max-w-full rounded-2xl px-3.5 py-2 text-xs ${
+                              isDarkChat ? "bg-[#22212B] text-white" : "bg-slate-100 text-slate-900"
+                            }`}
+                          >
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="font-bold text-slate-900">{c.authorName}</span>
+                              <span className="font-bold">{c.authorName}</span>
                               {(c.authorRole === "TEACHER" || c.authorRole === "ADMIN") && (
-                                <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                                <span
+                                  className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold ${
+                                    isDarkChat
+                                      ? "bg-amber-400/20 text-amber-200"
+                                      : "bg-amber-100 text-amber-800"
+                                  }`}
+                                >
                                   GVCN
                                 </span>
                               )}
                             </div>
-                            <p className="mt-0.5 whitespace-pre-wrap break-words leading-relaxed text-slate-800">
+                            <p
+                              className={`mt-0.5 whitespace-pre-wrap break-words leading-relaxed ${
+                                isDarkChat ? "text-white/90" : "text-slate-800"
+                              }`}
+                            >
                               {c.content}
                             </p>
                           </div>
-                          <div className="mt-0.5 flex items-center gap-3 px-2 text-[10px] font-semibold text-slate-400">
+                          <div
+                            className={`mt-0.5 flex items-center gap-3 px-2 text-[11px] font-medium ${
+                              isDarkChat ? "text-white/45" : "text-slate-400"
+                            }`}
+                          >
                             <span>{formatRelativeVi(c.createdAt)}</span>
                             <button
                               type="button"
@@ -3058,7 +3106,7 @@ export function PraiseHubClient({
                                   [chatPost.id]: `@${shortName} `,
                                 }))
                               }
-                              className="text-slate-500 hover:text-pink-600"
+                              className={isDarkChat ? "text-pink-300 hover:text-pink-200" : "text-slate-500 hover:text-pink-600"}
                             >
                               Trả lời
                             </button>
@@ -3071,14 +3119,26 @@ export function PraiseHubClient({
               </div>
 
               {/* Sticky Composer */}
-              <div className="border-t border-pink-100/80 bg-white px-4 py-3 pb-[max(14px,env(safe-area-inset-bottom))]">
+              <div
+                className={`border-t px-4 py-3 pb-[max(14px,env(safe-area-inset-bottom))] ${
+                  isDarkChat
+                    ? "border-white/10 bg-[#141318]"
+                    : "border-pink-100/80 bg-white"
+                }`}
+              >
                 <div className="flex items-center gap-2">
                   <AvatarCircle
                     name={currentUserName}
                     avatarUrl={currentUserAvatarUrl}
                     className="size-8 text-[11px]"
                   />
-                  <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full bg-slate-100 px-3.5 py-2 ring-1 ring-slate-200/70 focus-within:bg-white focus-within:ring-pink-300">
+                  <div
+                    className={`flex min-w-0 flex-1 items-center gap-1.5 rounded-full px-3.5 py-2 ring-1 ${
+                      isDarkChat
+                        ? "bg-[#22212B] ring-white/10 focus-within:ring-pink-400/60"
+                        : "bg-slate-100 ring-slate-200/70 focus-within:bg-white focus-within:ring-pink-300"
+                    }`}
+                  >
                     <input
                       type="text"
                       value={commentDrafts[chatPost.id] ?? ""}
@@ -3092,12 +3152,16 @@ export function PraiseHubClient({
                         }
                       }}
                       placeholder="Viết bình luận..."
-                      className="min-w-0 flex-1 bg-transparent text-xs text-slate-800 placeholder:text-slate-400 outline-hidden"
+                      className={`min-w-0 flex-1 bg-transparent text-xs outline-hidden ${
+                        isDarkChat
+                          ? "text-white placeholder:text-white/45"
+                          : "text-slate-800 placeholder:text-slate-400"
+                      }`}
                     />
                     <button
                       type="button"
                       onClick={() => handleAddComment(chatPost.id)}
-                      className="flex size-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-pink-400 to-rose-400 text-white transition hover:brightness-105 active:scale-90"
+                      className="flex size-8 shrink-0 items-center justify-center rounded-full bg-pink-500 text-white active:scale-90"
                       aria-label="Gửi bình luận"
                     >
                       <Send className="size-3.5" />
