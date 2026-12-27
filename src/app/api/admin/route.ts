@@ -175,7 +175,7 @@ export async function POST(req: Request) {
         update: {
           label: c.label,
           kind: c.kind,
-          points: c.kind === "NEGATIVE" ? 1 : c.defaultPoints,
+          points: 1,
           sortOrder: c.sortOrder,
           isActive: true,
         },
@@ -184,7 +184,7 @@ export async function POST(req: Request) {
           key: c.key,
           label: c.label,
           kind: c.kind,
-          points: c.kind === "NEGATIVE" ? 1 : c.defaultPoints,
+          points: 1,
           sortOrder: c.sortOrder,
           isActive: true,
         },
@@ -193,7 +193,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       ok: true,
-      message: `Đã đồng bộ ${ALL_CRITERIA.length} tiêu chí chuẩn 12A6 (vi phạm chỉ đếm số lần).`,
+      message: `Đã đồng bộ ${ALL_CRITERIA.length} tiêu chí chuẩn 12A6 (tất cả tính theo số lần).`,
     });
   }
 

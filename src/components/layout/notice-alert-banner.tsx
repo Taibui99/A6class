@@ -69,7 +69,7 @@ export function NoticeAlertBanner({
             </span>
             <div className="min-w-0">
               <p className="text-xs font-extrabold text-slate-900 sm:text-sm">
-                Tổng kết tuần {weekLabel}
+                Tổng kết {weekLabel}
               </p>
               <p className="text-xs font-medium leading-snug text-slate-600">
                 Xem xếp hạng tổ &amp; Bảng vinh danh Top 10 lớp 12A6.

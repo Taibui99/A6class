@@ -1398,7 +1398,7 @@ export function PraiseHubClient({
         </div>
       )}
 
-      <div className={`locket-stage-unblur mx-auto max-w-5xl space-y-4 ${activeTab === "POSTS" ? "pb-24 md:pb-6" : ""}`}>
+      <div className={`locket-stage-unblur mx-auto max-w-5xl space-y-4 ${activeTab === "POSTS" ? "pb-28" : ""}`}>
         {/* Standalone Top Bar (Adapts cleanly when in dedicated Khoảnh khắc 12A6 mode) */}
         <div className="flex items-center justify-between gap-2">
           {activeTab === "LOCKET" ? (

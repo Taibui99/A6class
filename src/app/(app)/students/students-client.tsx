@@ -749,7 +749,9 @@ export function StudentsClient({
               {filteredCriteria.length > 0 && (
                 <div>
                   <p className="mb-1.5 text-[11px] font-bold text-slate-500">
-                    {kind === "POSITIVE" ? "Chọn nhanh tiêu chí điểm tốt:" : "Chọn nhanh lỗi vi phạm (chỉ đếm lần):"}
+                    {kind === "POSITIVE"
+                      ? "Chọn nhanh tiêu chí điểm tốt (đếm lần):"
+                      : "Chọn nhanh lỗi vi phạm (đếm lần):"}
                   </p>
                   <div className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto pr-1">
                     {filteredCriteria.map((c) => (
@@ -758,7 +760,7 @@ export function StudentsClient({
                         key={c.id}
                         onClick={() => {
                           setReason(c.label);
-                          setAmount(kind === "NEGATIVE" ? "1" : String(Math.abs(c.points)));
+                          setAmount("1");
                         }}
                         className={`min-h-[34px] rounded-full border px-3 py-1 text-[11px] font-bold transition-colors ${
                           kind === "POSITIVE"
@@ -766,7 +768,7 @@ export function StudentsClient({
                             : "border-rose-200 bg-rose-50/80 text-rose-700 hover:bg-rose-100"
                         }`}
                       >
-                        {kind === "POSITIVE" ? `${c.label} (+${c.points}đ)` : c.label}
+                        {c.label}
                       </button>
                     ))}
                   </div>
@@ -789,7 +791,7 @@ export function StudentsClient({
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] font-bold text-slate-600">
-                    {kind === "POSITIVE" ? "Điểm tốt" : "Số lần"}
+                    Số lần
                   </label>
                   <input
                     type="number"

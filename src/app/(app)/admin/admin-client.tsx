@@ -247,7 +247,7 @@ export function AdminClient({
               action: "ADD_CRITERION",
               label,
               kind,
-              points: kind === "NEGATIVE" ? 1 : Number(points),
+              points: 1,
             });
             setLabel("");
           }}
@@ -275,22 +275,12 @@ export function AdminClient({
             value={kind}
             onChange={(v) => setKind(v as "POSITIVE" | "NEGATIVE")}
             options={[
-              { value: "POSITIVE", label: "+ Điểm tốt" },
+              { value: "POSITIVE", label: "+ Điểm tốt (đếm lần)" },
               { value: "NEGATIVE", label: "! Vi phạm (đếm lần)" },
             ]}
             ariaLabel="Loại tiêu chí"
             className="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-bold"
           />
-          {kind === "POSITIVE" && (
-            <input
-              type="number"
-              min={1}
-              max={50}
-              value={points}
-              onChange={(e) => setPoints(e.target.value)}
-              className="w-16 rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-bold"
-            />
-          )}
           <button
             type="submit"
             className="inline-flex min-h-[36px] items-center gap-1 rounded-xl bg-rose-500 px-3.5 py-2 text-xs font-extrabold text-white transition-colors hover:bg-rose-600"
@@ -300,7 +290,7 @@ export function AdminClient({
         </div>
 
         <p className="mt-2 text-[11px] text-slate-400">
-          Bấm vào từng thẻ để ẩn tiêu chí. Vi phạm chỉ đếm số lần, không trừ điểm.
+          Bấm vào từng thẻ để ẩn tiêu chí. Tất cả Điểm tốt &amp; Vi phạm đều tính theo số lần (chuẩn file Excel 12A6).
         </p>
 
         <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -315,7 +305,7 @@ export function AdminClient({
                   : "border-rose-200 bg-rose-50 text-rose-700"
               }`}
             >
-              {c.kind === "POSITIVE" ? `${c.label} (+${c.points}đ)` : `${c.label} (đếm lần)`}
+              {c.label} (đếm lần)
             </button>
           ))}
         </div>
@@ -340,7 +330,7 @@ export function AdminClient({
                     onClick={() => postAdmin({ action: "TOGGLE_CRITERION", id: c.id, isActive: true })}
                     className="min-h-[30px] rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-400 line-through hover:text-slate-600"
                   >
-                    {c.kind === "POSITIVE" ? `${c.label} (+${c.points}đ)` : `${c.label} (đếm lần)`}
+                    {c.label} (đếm lần)
                   </button>
                 ))}
               </div>
