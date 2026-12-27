@@ -35,7 +35,6 @@ import {
   ZapOff,
 } from "lucide-react";
 import { PraiseSendForm } from "./praise-send-form";
-import { BottomNav } from "@/components/layout/bottom-nav";
 import { LotusReactionIcon } from "@/components/lotus-icons";
 import {
   LocketCameraArtIcon,
@@ -1499,23 +1498,8 @@ export function PraiseHubClient({
             </p>
           </div>
 
-          <div className="grid shrink-0 grid-cols-2 gap-1.5 rounded-2xl bg-white/22 p-1.5">
-            <button
-              type="button"
-              onClick={() => setActiveTab("POSTS")}
-              className="glass-btn inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold text-pink-600 whitespace-nowrap"
-            >
-              <Sparkles className="size-3.5 shrink-0" />
-              <span>Bài đăng ({feedPosts.length})</span>
-            </button>
-            <button
-              type="button"
-              onClick={enterKhoangKhac}
-              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white whitespace-nowrap transition-colors hover:bg-white/15"
-            >
-              <Camera className="size-3.5 shrink-0" />
-              <span>Khoảnh khắc ({locketPosts.length})</span>
-            </button>
+          <div className="inline-flex shrink-0 items-center rounded-full bg-white/25 px-3.5 py-1.5 text-xs font-bold text-white">
+            <span>{feedPosts.length} bài đăng · {locketPosts.length} khoảnh khắc</span>
           </div>
         </div>
       </div>
@@ -3616,7 +3600,47 @@ export function PraiseHubClient({
           ))}
         </div>
       )}
-      {(activeTab === "POSTS" || (activeTab === "LOCKET" && locketViewMode === "GRID")) && <BottomNav />}
+      {/* Vườn Hoa 2-Button Floating Pill Bar (Bài đăng | Khoảnh khắc) */}
+      {(activeTab === "POSTS" || (activeTab === "LOCKET" && locketViewMode === "GRID")) && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 flex justify-center px-4">
+          <nav
+            aria-label="Chuyển đổi Vườn Hoa"
+            className="tammi-glass pointer-events-auto relative grid w-full max-w-[300px] grid-cols-2 items-center rounded-full p-1"
+          >
+            <span
+              aria-hidden="true"
+              style={{
+                width: "calc(50% - 4px)",
+                transform: `translate3d(${activeTab === "POSTS" ? "0%" : "100%"}, 0, 0)`,
+              }}
+              className="pointer-events-none absolute inset-y-1 left-1 rounded-full bg-gradient-to-b from-pink-100/95 via-pink-200/80 to-sky-100/80 shadow-[0_2px_0_rgba(244,114,182,0.35),inset_0_1.5px_0_rgba(255,255,255,0.95)] transition-transform duration-300 ease-[cubic-bezier(.22,1,.36,1)]"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                exitMobileFullscreen();
+                setActiveTab("POSTS");
+              }}
+              className={`relative z-10 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3 text-xs font-extrabold transition-colors active:scale-95 ${
+                activeTab === "POSTS" ? "text-pink-600" : "text-slate-600"
+              }`}
+            >
+              <Sparkles className="size-4 shrink-0" />
+              <span>Bài đăng</span>
+            </button>
+            <button
+              type="button"
+              onClick={enterKhoangKhac}
+              className={`relative z-10 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3 text-xs font-extrabold transition-colors active:scale-95 ${
+                activeTab === "LOCKET" ? "text-pink-600" : "text-slate-600"
+              }`}
+            >
+              <Camera className="size-4 shrink-0" />
+              <span>Khoảnh khắc</span>
+            </button>
+          </nav>
+        </div>
+      )}
       </div>
     </div>
   );
