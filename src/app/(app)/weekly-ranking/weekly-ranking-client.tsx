@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Download, Crown, Trophy, Medal, Sparkles, ShieldCheck } from "lucide-react";
-import { exportStyledRankingWorkbook } from "@/lib/excel-styled";
 import { ListArtIcon, RankArtIcon } from "@/components/ui/lotus-icons";
 
 type TeamItem = { id: string; name: string };
@@ -127,7 +126,8 @@ export function WeeklyRankingClient({
   const periodLabel =
     selectedPeriod === "ALL" ? "Toàn kỳ" : periods.find((p) => p.id === selectedPeriod)?.name ?? "Tuần";
 
-  const handleExport = () => {
+  const handleExport = async () => {
+    const { exportStyledRankingWorkbook } = await import("@/lib/excel-styled");
     exportStyledRankingWorkbook({
       className,
       periodLabel,

@@ -1700,15 +1700,17 @@ select {
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
 }
 
-/* Tactile 3D Pastel Candy/Glass Buttons — ZERO backdrop-filter overhead (instant 60fps!) */
+/* Tactile 3D Translucent Frosted Glass Buttons — real glass sheen + 3D raised lip */
 .glass-btn {
-  background: linear-gradient(180deg, #FFFFFF 0%, #FDF2F8 100%);
-  border: 1px solid #FBCFE8;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(253, 242, 248, 0.7) 100%);
+  -webkit-backdrop-filter: blur(10px) saturate(155%);
+  backdrop-filter: blur(10px) saturate(155%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
   color: #334155;
   box-shadow:
-    0 3px 0 #F9A8D4,
-    0 5px 12px rgba(244, 114, 182, 0.14),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+    0 3px 0 rgba(244, 114, 182, 0.34),
+    0 6px 14px rgba(244, 114, 182, 0.14),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
   transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
 }
 .glass-btn:hover {
@@ -1717,19 +1719,21 @@ select {
 .glass-btn:active {
   transform: translateY(2px);
   box-shadow:
-    0 1px 0 #F9A8D4,
+    0 1px 0 rgba(244, 114, 182, 0.34),
     0 2px 6px rgba(244, 114, 182, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 .glass-btn-pink {
-  background: linear-gradient(180deg, #F9A8D4 0%, #F472B6 55%, #EC4899 100%);
-  border: 1px solid #F472B6;
+  background: linear-gradient(180deg, rgba(249, 168, 212, 0.86) 0%, rgba(244, 114, 182, 0.82) 55%, rgba(236, 72, 153, 0.84) 100%);
+  -webkit-backdrop-filter: blur(10px) saturate(165%);
+  backdrop-filter: blur(10px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
   color: #FFFFFF;
   box-shadow:
-    0 3px 0 #DB2777,
-    0 6px 14px rgba(236, 72, 153, 0.24),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
+    0 3px 0 rgba(219, 39, 119, 0.55),
+    0 6px 16px rgba(236, 72, 153, 0.24),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.68);
   transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
 }
 .glass-btn-pink:hover {
@@ -1738,19 +1742,21 @@ select {
 .glass-btn-pink:active {
   transform: translateY(2px);
   box-shadow:
-    0 1px 0 #DB2777,
+    0 1px 0 rgba(219, 39, 119, 0.55),
     0 2px 8px rgba(236, 72, 153, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 .glass-btn-sky {
-  background: linear-gradient(180deg, #7DD3FC 0%, #38BDF8 55%, #0EA5E9 100%);
-  border: 1px solid #38BDF8;
+  background: linear-gradient(180deg, rgba(125, 211, 252, 0.86) 0%, rgba(56, 189, 248, 0.82) 55%, rgba(14, 165, 233, 0.84) 100%);
+  -webkit-backdrop-filter: blur(10px) saturate(165%);
+  backdrop-filter: blur(10px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
   color: #FFFFFF;
   box-shadow:
-    0 3px 0 #0284C7,
-    0 6px 14px rgba(14, 165, 233, 0.22),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
+    0 3px 0 rgba(2, 132, 199, 0.52),
+    0 6px 16px rgba(14, 165, 233, 0.22),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.68);
   transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
 }
 .glass-btn-sky:hover {
@@ -1759,19 +1765,21 @@ select {
 .glass-btn-sky:active {
   transform: translateY(2px);
   box-shadow:
-    0 1px 0 #0284C7,
+    0 1px 0 rgba(2, 132, 199, 0.52),
     0 2px 8px rgba(14, 165, 233, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 .glass-btn-emerald {
-  background: linear-gradient(180deg, #6EE7B7 0%, #34D399 55%, #10B981 100%);
-  border: 1px solid #34D399;
+  background: linear-gradient(180deg, rgba(110, 231, 183, 0.86) 0%, rgba(52, 211, 153, 0.82) 55%, rgba(16, 185, 129, 0.84) 100%);
+  -webkit-backdrop-filter: blur(10px) saturate(165%);
+  backdrop-filter: blur(10px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
   color: #FFFFFF;
   box-shadow:
-    0 3px 0 #059669,
-    0 6px 14px rgba(16, 185, 129, 0.22),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
+    0 3px 0 rgba(5, 150, 105, 0.52),
+    0 6px 16px rgba(16, 185, 129, 0.22),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.68);
   transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
 }
 .glass-btn-emerald:hover {
@@ -1780,9 +1788,27 @@ select {
 .glass-btn-emerald:active {
   transform: translateY(2px);
   box-shadow:
-    0 1px 0 #059669,
+    0 1px 0 rgba(5, 150, 105, 0.52),
     0 2px 8px rgba(16, 185, 129, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* Auto-apply crisp translucent 3D frosted sheen to action buttons across all app pages */
+.tammi-canvas main button:not([aria-label="Đóng"]):not([role="combobox"]):not([role="switch"]):not(.no-glass) {
+  box-shadow:
+    0 2.5px 0 rgba(244, 114, 182, 0.22),
+    0 4px 10px rgba(15, 23, 42, 0.06),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.72);
+  border-color: rgba(255, 255, 255, 0.75);
+  -webkit-backdrop-filter: blur(8px) saturate(145%);
+  backdrop-filter: blur(8px) saturate(145%);
+  transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+}
+.tammi-canvas main button:not([aria-label="Đóng"]):not([role="combobox"]):not([role="switch"]):not(.no-glass):active {
+  transform: translateY(1.5px);
+  box-shadow:
+    0 1px 0 rgba(244, 114, 182, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
 @media (prefers-reduced-transparency: reduce) {
