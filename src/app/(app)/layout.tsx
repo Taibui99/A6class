@@ -11,6 +11,7 @@ import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { FirstLoginBanner } from "@/components/layout/first-login-banner";
 import { NoticeAlertBanner } from "@/components/layout/notice-alert-banner";
+import { HonorPopup } from "@/components/layout/honor-popup";
 import { WelcomeOverlay } from "@/components/layout/welcome-overlay";
 import Link from "next/link";
 
@@ -25,11 +26,25 @@ export default async function AppLayout({
   const isTeacher = isStaff(user.role);
   const weekLabel = currentWeekLabel();
 
-  const pendingCount = isTeacher
-    ? await prisma.pointTransaction.count({
-        where: { approvalStatus: "PENDING" },
-      })
-    : 0;
+  const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const [pendingCount, recentHonorPosts] = await Promise.all([
+    isTeacher
+      ? prisma.pointTransaction.count({
+          where: { approvalStatus: "PENDING" },
+        })
+      : Promise.resolve(0),
+    prisma.post.findMany({
+      where: {
+        content: { startsWith: "[VINH DANH]" },
+        createdAt: { gte: since24h },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 15,
+      select: { id: true, content: true },
+    }),
+  ]);
+  const honorCount = recentHonorPosts.length;
+  const latestHonor = recentHonorPosts[0] ?? null;
   const vnNow = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Ho_Chi_Minh" }));
   const vnDow = vnNow.getDay();
   const isSummaryDay = vnDow === 6 || vnDow === 0;
@@ -37,6 +52,11 @@ export default async function AppLayout({
   return (
     <div className="tammi-canvas relative min-h-dvh text-slate-900 antialiased md:grid md:grid-cols-[264px_minmax(0,1fr)]">
       <WelcomeOverlay />
+      <HonorPopup
+        count={honorCount}
+        latestId={latestHonor?.id ?? null}
+        latestMessage={latestHonor?.content ?? null}
+      />
 
       {/* Desktop Floating Frosted-Glass Rail (Tammi Web style) */}
       <aside className="sticky top-3 z-30 my-3 ml-3 hidden h-[calc(100dvh-24px)] flex-col gap-5 overflow-y-auto rounded-3xl px-3.5 py-4 md:flex tammi-glass">

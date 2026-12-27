@@ -142,6 +142,27 @@ export async function POST(req: Request) {
     })),
   });
 
+  // Auto-publish a Vườn Hoa honor post when a teacher directly records a positive achievement
+  if (isTeacher && Math.trunc(amount) > 0 && targetUserIds.length > 0) {
+    try {
+      const honoredUsers = await prisma.user.findMany({
+        where: { id: { in: targetUserIds } },
+        select: { fullName: true },
+      });
+      await prisma.post.createMany({
+        data: honoredUsers.map((u) => ({
+          classId: cls.id,
+          authorId: user.id,
+          content: `[VINH DANH] 🌟 Chúc mừng ${u.fullName} vừa đạt thành tích tốt: "${reason}"! Cả lớp 12A6 cùng thả tim chúc mừng nhé! 🎉`,
+          imageUrls: [],
+          isPinned: false,
+        })),
+      });
+    } catch {
+      // Never block point recording if honor post fails
+    }
+  }
+
   return NextResponse.json({
     ok: true,
     count: created.count,
@@ -208,6 +229,23 @@ export async function PATCH(req: Request) {
       previousPoints: afterPoints - updated.amount,
       afterPoints,
     };
+
+    // Auto-publish a Vườn Hoa honor post when approving a positive achievement
+    if (updated.amount > 0) {
+      try {
+        await prisma.post.create({
+          data: {
+            classId: updated.classId,
+            authorId: user.id,
+            content: `[VINH DANH] 🌟 Chúc mừng ${celebration.studentName} vừa đạt thành tích tốt: "${updated.reason}"! Cả lớp 12A6 cùng thả tim chúc mừng nhé! 🎉`,
+            imageUrls: [],
+            isPinned: false,
+          },
+        });
+      } catch {
+        // Never block approval if honor post fails
+      }
+    }
   }
 
   return NextResponse.json({
