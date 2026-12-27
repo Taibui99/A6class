@@ -301,13 +301,25 @@ export function PraiseHubClient({
     dx: number;
     dy: number;
   } | null>(null);
-  const [flyOutDir, setFlyOutDir] = useState<"LEFT" | "RIGHT" | null>(null);
+  const [flyOutDir, setFlyOutDir] = useState<"UP" | "DOWN" | null>(null);
+  const cameraSwipeStartYRef = useRef<number | null>(null);
 
   const triggerSnapStep = (dir: "NEXT" | "PREV", total: number, currentIdx: number) => {
     if (flyOutDir) return;
+    if (dir === "PREV" && currentIdx === 0 && isMobileDevice) {
+      triggerHaptic(10);
+      setFlyOutDir("DOWN");
+      setTimeout(() => {
+        setFlyOutDir(null);
+        setDragOffset({ x: 0, y: 0 });
+        setLocketPanel("CAMERA");
+        void startCamera(facingMode);
+      }, 190);
+      return;
+    }
     if (total <= 1 && !(dir === "NEXT" && isMobileDevice)) return;
     triggerHaptic(10);
-    setFlyOutDir(dir === "NEXT" ? "LEFT" : "RIGHT");
+    setFlyOutDir(dir === "NEXT" ? "UP" : "DOWN");
     setTimeout(() => {
       if (dir === "NEXT" && currentIdx >= total - 1 && isMobileDevice) {
         setFlyOutDir(null);
@@ -1706,7 +1718,24 @@ export function PraiseHubClient({
           {/* MOBILE CAMERA STUDIO (Shown ONLY when locketPanel === "CAMERA" — Fullscreen Dark Locket Studio) */}
           {isMobileDevice && locketPanel === "CAMERA" && (
             <div
-              onTouchStart={tryEnterMobileFullscreen}
+              onTouchStart={(e) => {
+                tryEnterMobileFullscreen();
+                if (keyboardInset > 0 || locketPhoto) return;
+                const t = e.touches[0];
+                if (t) cameraSwipeStartYRef.current = t.clientY;
+              }}
+              onTouchEnd={(e) => {
+                if (cameraSwipeStartYRef.current === null || keyboardInset > 0 || locketPhoto) return;
+                const t = e.changedTouches[0];
+                const dy = t ? t.clientY - cameraSwipeStartYRef.current : 0;
+                cameraSwipeStartYRef.current = null;
+                if (dy < -55 && locketPosts.length > 0) {
+                  triggerHaptic(10);
+                  stopCamera();
+                  setSnapIndex(0);
+                  setLocketPanel("HISTORY");
+                }
+              }}
               style={keyboardInset > 0 ? { paddingBottom: `${keyboardInset + 10}px` } : undefined}
               className="fixed inset-0 z-[100] flex h-[100dvh] w-full flex-col justify-between overflow-hidden overscroll-none touch-manipulation bg-[#0E0D10] px-4 pt-[max(14px,env(safe-area-inset-top))] pb-[max(18px,env(safe-area-inset-bottom))] text-white"
             >
@@ -2015,18 +2044,19 @@ export function PraiseHubClient({
                 </div>
               )}
 
-              {/* Open History View (hidden when mobile keyboard is open so caption + Send stay above keyboard) */}
+              {/* Open History View — swipe UP gesture hint (hidden when keyboard open) */}
               {keyboardInset === 0 && (
               <button
                 type="button"
                 onClick={() => {
                   stopCamera();
+                  setSnapIndex(0);
                   setLocketPanel("HISTORY");
                 }}
-                className="locket-press mt-2 flex w-full flex-col items-center gap-0.5 py-1 text-xs font-bold text-white/80 hover:text-white"
+                className="locket-press mt-2 flex w-full flex-col items-center gap-0.5 py-1 text-xs font-bold text-white/85 hover:text-white"
               >
-                <span>Lịch sử ({locketPosts.length})</span>
-                <ChevronDown className="size-4 text-white/60" />
+                <span className="h-1 w-9 rounded-full bg-white/35 mb-0.5" />
+                <span>Vuốt lên xem lịch sử ({locketPosts.length})</span>
               </button>
               )}
             </div>
@@ -2179,11 +2209,12 @@ export function PraiseHubClient({
               const next1Post = total > 1 ? locketPosts[(safeIdx + 1) % total] : null;
               const prev1Post = total > 1 ? locketPosts[(safeIdx - 1 + total) % total] : null;
               const next2Post = total > 2 ? locketPosts[(safeIdx + 2) % total] : null;
-              const dragProgress = Math.min(1, Math.abs(dragOffset.x) / 90);
+              const dragProgress = Math.min(1, Math.abs(dragOffset.y) / 95);
               const revealProgress = flyOutDir ? 1 : dragProgress;
-              const isSwipingRight = dragOffset.x > 0 || flyOutDir === "RIGHT";
-              const isAtEndOnMobile = isMobileDevice && safeIdx >= total - 1 && !isSwipingRight;
-              const revealPost = isSwipingRight ? prev1Post : (isAtEndOnMobile ? null : next1Post);
+              const isSwipingDown = dragOffset.y > 0 || flyOutDir === "DOWN";
+              const isAtEndOnMobile = isMobileDevice && safeIdx >= total - 1 && !isSwipingDown;
+              const isAtStartOnMobile = isMobileDevice && safeIdx === 0 && isSwipingDown;
+              const revealPost = isSwipingDown ? (isAtStartOnMobile ? null : prev1Post) : (isAtEndOnMobile ? null : next1Post);
               const canDelete = post.authorId === currentUserId || isTeacher;
               const totalReactions = locketPosts.reduce(
                 (acc, p) => acc + Object.values(p.counts).reduce((a, b) => a + b, 0),
@@ -2296,7 +2327,7 @@ export function PraiseHubClient({
                   {/* Layered Stacked Squircle Deck (touch-none locks page scroll while dragging) */}
                   <div className="relative mx-auto my-auto aspect-square w-full max-w-[360px] touch-none select-none pb-2 sm:max-w-none sm:pb-3">
                     {/* Back Card 2 */}
-                    {next2Post && !isSwipingRight && !isAtEndOnMobile && (
+                    {next2Post && !isSwipingDown && !isAtEndOnMobile && (
                       <div
                         style={{
                           transform: `translate3d(0, ${18 - revealProgress * 9}px, 0) scale(${0.88 + revealProgress * 0.06})`,
@@ -2379,8 +2410,8 @@ export function PraiseHubClient({
                           }
                         }
                         setDragOffset({
-                          x: Math.max(-150, Math.min(150, dx)),
-                          y: 0,
+                          x: 0,
+                          y: Math.max(-180, Math.min(180, dy)),
                         });
                       }}
                       onTouchEnd={(e) => {
@@ -2389,13 +2420,13 @@ export function PraiseHubClient({
                           clearTimeout(longPressTimerRef.current);
                           longPressTimerRef.current = null;
                         }
-                        const { x } = dragOffset;
+                        const { y } = dragOffset;
                         touchStartRef.current = null;
                         setIsDraggingSnap(false);
 
-                        if ((total > 1 || isMobileDevice) && x < -48) {
+                        if ((total > 1 || isMobileDevice) && y < -48) {
                           triggerSnapStep("NEXT", total, safeIdx);
-                        } else if (total > 1 && x > 48) {
+                        } else if ((total > 1 || isMobileDevice) && y > 48) {
                           triggerSnapStep("PREV", total, safeIdx);
                         } else {
                           setDragOffset({ x: 0, y: 0 });
@@ -2403,12 +2434,12 @@ export function PraiseHubClient({
                       }}
                       style={{
                         transform:
-                          flyOutDir === "LEFT"
-                            ? "translate3d(-120%, 12px, 0) rotate(-12deg)"
-                            : flyOutDir === "RIGHT"
-                              ? "translate3d(120%, 12px, 0) rotate(12deg)"
-                              : dragOffset.x !== 0
-                                ? `translate3d(${dragOffset.x}px, 0, 0) rotate(${dragOffset.x * 0.035}deg)`
+                          flyOutDir === "UP"
+                            ? "translate3d(0, -118%, 0) scale(0.96)"
+                            : flyOutDir === "DOWN"
+                              ? "translate3d(0, 118%, 0) scale(0.96)"
+                              : dragOffset.y !== 0
+                                ? `translate3d(0, ${dragOffset.y}px, 0) scale(${1 - Math.min(0.05, Math.abs(dragOffset.y) / 2400)})`
                                 : undefined,
                         opacity: flyOutDir ? 0 : 1,
                       }}
