@@ -26,11 +26,11 @@ export default function NotFound() {
           Về Tổng quan
         </Button>
         <Button
-          render={<Link href="/feed" />}
+          render={<Link href="/weekly-ranking" />}
           variant="outline"
           className="border-border bg-surface text-text hover:bg-surface-hover"
         >
-          Xem Bảng lớp
+          Xem Xếp hạng
         </Button>
       </div>
     </main>

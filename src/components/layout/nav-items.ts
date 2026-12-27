@@ -40,7 +40,7 @@ export const navItems: NavItem[] = [
   },
   {
     href: "/praise",
-    label: "Vườn Hoa & Khoảng Khắc",
+    label: "Vườn Hoa & Khoảnh khắc",
     shortLabel: "Vườn Hoa",
     icon: Sparkles,
   },

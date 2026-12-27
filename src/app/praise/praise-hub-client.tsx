@@ -844,12 +844,12 @@ export function PraiseHubClient({
             setSnapIndex(0);
             setLocketViewMode("SNAP");
             setLocketPanel("HISTORY");
-            showToast("Đã gửi ảnh lên Khoảng Khắc 12A6!");
+            showToast("Đã gửi ảnh lên Khoảnh khắc 12A6!");
           }, 560);
         }, 290);
         return;
       } else {
-        showToast(json.error || "Không thể đăng Khoảng Khắc.");
+        showToast(json.error || "Không thể đăng Khoảnh khắc.");
       }
     } catch {
       showToast("Lỗi kết nối khi gửi ảnh.");
@@ -1282,7 +1282,7 @@ export function PraiseHubClient({
                   style={{ "--word-tilt": "2.5deg", animationDelay: "130ms" } as React.CSSProperties}
                   className="locket-word-pop text-4xl font-black tracking-tight text-rose-500 sm:text-6xl"
                 >
-                  KHOẢNG KHẮC
+                  KHOẢNH KHẮC
                 </span>
                 <span
                   style={{ "--word-tilt": "-2deg", animationDelay: "230ms" } as React.CSSProperties}
@@ -1299,7 +1299,7 @@ export function PraiseHubClient({
         </div>
       )}
 
-      {/* Diagonal Staggered Welcome Animation when entering Khoảng Khắc 12A6 */}
+      {/* Diagonal Staggered Welcome Animation when entering Khoảnh khắc 12A6 */}
       {activeTab === "LOCKET" && momentWelcomePhase !== "DONE" && (
         <div
           onClick={() => setMomentWelcomePhase("DONE")}
@@ -1334,7 +1334,7 @@ export function PraiseHubClient({
       )}
 
       <div className="locket-stage-unblur mx-auto max-w-5xl space-y-4">
-        {/* Standalone Top Bar (Adapts cleanly when in dedicated Khoảng Khắc 12A6 mode) */}
+        {/* Standalone Top Bar (Adapts cleanly when in dedicated Khoảnh khắc 12A6 mode) */}
         <div className="flex items-center justify-between gap-2">
           {activeTab === "LOCKET" ? (
             isMobileDevice && locketPanel === "HISTORY" ? (
@@ -1399,7 +1399,7 @@ export function PraiseHubClient({
             </div>
           ) : (
             <span className="rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-bold text-pink-600 ring-1 ring-pink-100">
-              Ứng dụng Vườn hoa &amp; Khoảng Khắc 12A6
+              Ứng dụng Vườn hoa &amp; Khoảnh khắc 12A6
             </span>
           )}
         </div>
@@ -1411,7 +1411,7 @@ export function PraiseHubClient({
           </div>
         )}
 
-      {/* Header + 2-Tab Switcher (Hidden in dedicated Khoảng Khắc 12A6 mode) */}
+      {/* Header + 2-Tab Switcher (Hidden in dedicated Khoảnh khắc 12A6 mode) */}
       {activeTab === "POSTS" && (
       <div className="lotus-banner rounded-3xl p-5 text-white shadow-sm sm:p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -1443,7 +1443,7 @@ export function PraiseHubClient({
               className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white transition hover:bg-white/10"
             >
               <Camera className="size-3.5" />
-              Khoảng Khắc 12A6 ({locketPosts.length})
+              Khoảnh khắc 12A6 ({locketPosts.length})
             </button>
           </div>
         </div>
@@ -1673,7 +1673,7 @@ export function PraiseHubClient({
         </div>
       )}
 
-      {/* TAB 2: KHOẢNG KHẮC 12A6 (DEDICATED CAMERA OR HISTORY VIEW) */}
+      {/* TAB 2: KHOẢNH KHẮC 12A6 (DEDICATED CAMERA OR HISTORY VIEW) */}
       {activeTab === "LOCKET" && momentWelcomePhase !== "SPLASH" && (
         <div className="space-y-4">
           {/* Desktop View-Only Pill */}
@@ -1684,7 +1684,7 @@ export function PraiseHubClient({
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-bold text-slate-900">
-                  Máy tính chỉ hỗ trợ xem Khoảng Khắc 12A6
+                  Máy tính chỉ hỗ trợ xem Khoảnh khắc 12A6
                 </p>
                 <p className="text-[11px] text-slate-500">
                   Mở A6Class trên điện thoại để chụp ảnh bằng camera chất lượng gốc.
@@ -1731,7 +1731,7 @@ export function PraiseHubClient({
                     stopCamera();
                     setLocketPanel("HISTORY");
                   }}
-                  aria-label="Mở lịch sử Khoảng Khắc"
+                  aria-label="Mở lịch sử Khoảnh khắc"
                   className="locket-press flex size-9 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/15 hover:bg-white/15"
                 >
                   <LocketGridArtIcon className="size-5" />
@@ -1864,7 +1864,7 @@ export function PraiseHubClient({
                   <>
                     <img
                       src={locketPhoto}
-                      alt="Ảnh Khoảng Khắc 12A6 vừa chụp"
+                      alt="Ảnh Khoảnh khắc 12A6 vừa chụp"
                       className="size-full object-cover"
                     />
                     <div className="absolute inset-x-4 bottom-4 z-10">
@@ -1931,7 +1931,7 @@ export function PraiseHubClient({
                             ? "bg-gradient-to-br from-emerald-400 to-teal-500"
                             : "bg-gradient-to-br from-pink-400 via-rose-400 to-sky-400"
                         }`}
-                        aria-label="Gửi Khoảng Khắc"
+                        aria-label="Gửi Khoảnh khắc"
                       >
                         {sendStage === "FLYING_WIND" && (
                           <span className="pointer-events-none absolute inset-0 flex items-center justify-start pl-2.5 opacity-60">
@@ -1984,7 +1984,7 @@ export function PraiseHubClient({
                   <button
                     type="button"
                     onClick={triggerShutter}
-                    aria-label="Chụp Khoảng Khắc"
+                    aria-label="Chụp Khoảnh khắc"
                     className="flex size-[74px] items-center justify-center rounded-full bg-white shadow-[0_0_26px_rgba(244,114,182,0.55)] ring-[4px] ring-pink-400 transition active:scale-90"
                   >
                     <span className="size-[58px] rounded-full bg-gradient-to-br from-pink-50 via-white to-sky-50 ring-1 ring-pink-200/70" />
@@ -2143,7 +2143,7 @@ export function PraiseHubClient({
             );
           })()}
 
-          {/* KHOẢNG KHẮC 12A6 HISTORY: SNAP VIEW OR GRID VIEW */}
+          {/* KHOẢNH KHẮC 12A6 HISTORY: SNAP VIEW OR GRID VIEW */}
           {locketPosts.length === 0 ? (
             <div className="soft-card mx-auto max-w-md space-y-3 p-10 text-center text-xs text-slate-400">
               <p>Chưa có khoảnh khắc nào. Hãy chụp bức ảnh đầu tiên của 12A6!</p>
@@ -2263,7 +2263,7 @@ export function PraiseHubClient({
                         <button
                           type="button"
                           onClick={() => handleDeletePost(post.id)}
-                          aria-label="Xóa Khoảng Khắc"
+                          aria-label="Xóa Khoảnh khắc"
                           className="locket-press flex size-8 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/15 hover:bg-rose-600/80"
                         >
                           <LocketTrashArtIcon className="size-4" />
@@ -2409,7 +2409,7 @@ export function PraiseHubClient({
                       <img
                         key={post.id}
                         src={post.imageUrls[0]}
-                        alt={post.content || "Khoảng Khắc 12A6"}
+                        alt={post.content || "Khoảnh khắc 12A6"}
                         decoding="async"
                         draggable={false}
                         onClick={() => setLightboxUrl(post.imageUrls[0])}
@@ -2543,7 +2543,7 @@ export function PraiseHubClient({
                           setLocketPanel("CAMERA");
                           void startCamera(facingMode);
                         } else {
-                          showToast("Mở trên điện thoại để chụp Khoảng Khắc 12A6!");
+                          showToast("Mở trên điện thoại để chụp Khoảnh khắc 12A6!");
                         }
                       }}
                       aria-label="Quay lại chụp"
@@ -2628,7 +2628,7 @@ export function PraiseHubClient({
                     <div className="relative aspect-square overflow-hidden rounded-[22px] bg-slate-100">
                       <img
                         src={post.imageUrls[0]}
-                        alt={post.content || "Khoảng Khắc 12A6"}
+                        alt={post.content || "Khoảnh khắc 12A6"}
                         loading="lazy"
                         decoding="async"
                         onClick={() => {
@@ -2647,7 +2647,7 @@ export function PraiseHubClient({
                             type="button"
                             onClick={() => handleDeletePost(post.id)}
                             className="shrink-0 rounded-full bg-slate-900/60 p-1.5 text-white hover:bg-rose-600"
-                            aria-label="Xóa Khoảng Khắc"
+                            aria-label="Xóa Khoảnh khắc"
                           >
                             <Trash2 className="size-3.5" />
                           </button>
@@ -2674,7 +2674,7 @@ export function PraiseHubClient({
               onClick={() => loadMore("LOCKET")}
               className="soft-card mx-auto block w-full max-w-md py-3 text-xs font-bold text-pink-600 transition hover:bg-pink-50/50 disabled:opacity-50"
             >
-              {loadingMore ? "Đang tải thêm..." : "Xem thêm Khoảng Khắc cũ hơn"}
+              {loadingMore ? "Đang tải thêm..." : "Xem thêm Khoảnh khắc cũ hơn"}
             </button>
           )}
           </>
@@ -2891,7 +2891,7 @@ export function PraiseHubClient({
               <div className="mt-4 flex items-center justify-between rounded-2xl bg-pink-50/70 px-4 py-3 text-xs">
                 <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
                   <User className="size-4 text-pink-500" />
-                  Khoảng Khắc đã chia sẻ
+                  Khoảnh khắc đã chia sẻ
                 </span>
                 <span className="text-sm font-extrabold text-pink-600">{memberMoments.length}</span>
               </div>
@@ -2946,7 +2946,7 @@ export function PraiseHubClient({
                 <div className="flex items-center gap-2">
                   <Film className="size-4 text-pink-500" />
                   <span className="text-xs font-extrabold text-slate-900">
-                    Recap Khoảng Khắc 12A6 ({safeRecapIdx + 1}/{locketPosts.length})
+                    Recap Khoảnh khắc 12A6 ({safeRecapIdx + 1}/{locketPosts.length})
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -3052,7 +3052,7 @@ export function PraiseHubClient({
         </div>
       )}
 
-      {/* Long-Press Context Menu for Khoảng Khắc */}
+      {/* Long-Press Context Menu for Khoảnh khắc */}
       {contextPost && (
         <div
           className="anim-backdrop fixed inset-0 z-[112] flex items-end justify-center bg-slate-950/45 p-3 sm:items-center"

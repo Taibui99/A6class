@@ -44,7 +44,7 @@ export function NoticeAlertBanner({
           <div className="flex shrink-0 items-center gap-1.5">
             <Link
               href="/approvals"
-              className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 px-3 py-1.5 text-[11px] font-extrabold text-white shadow-xs transition hover:brightness-105 active:scale-95"
+              className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-rose-500 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-transform hover:bg-rose-600 active:scale-95"
             >
               <span>Duyệt ngay</span>
               <ChevronRight className="size-3.5" />
@@ -53,7 +53,7 @@ export function NoticeAlertBanner({
               type="button"
               onClick={() => setDismissedPending(true)}
               aria-label="Ẩn thông báo duyệt điểm"
-              className="rounded-lg p-1 text-slate-400 hover:bg-white/70 hover:text-slate-600"
+              className="flex size-9 items-center justify-center rounded-xl text-slate-400 hover:bg-white/80 hover:text-slate-600"
             >
               <X className="size-4" />
             </button>
@@ -69,10 +69,10 @@ export function NoticeAlertBanner({
             </span>
             <div className="min-w-0">
               <p className="text-xs font-extrabold text-slate-900 sm:text-sm">
-                Hôm nay là ngày tổng kết điểm {weekLabel}!
+                Tổng kết tuần {weekLabel}
               </p>
               <p className="truncate text-[11px] font-medium text-slate-600">
-                Xem bảng xếp hạng Top 3, thi đua tổ và xuất báo cáo tuần của lớp 12A6.
+                Xem xếp hạng tổ &amp; Bảng vinh danh Top 10 lớp 12A6.
               </p>
             </div>
           </div>
@@ -80,7 +80,7 @@ export function NoticeAlertBanner({
           <div className="flex shrink-0 items-center gap-1.5">
             <Link
               href="/weekly-ranking"
-              className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-sky-500 to-blue-500 px-3 py-1.5 text-[11px] font-extrabold text-white shadow-xs transition hover:brightness-105 active:scale-95"
+              className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-transform hover:bg-sky-700 active:scale-95"
             >
               <span>Xem tổng kết</span>
               <ChevronRight className="size-3.5" />
@@ -89,7 +89,7 @@ export function NoticeAlertBanner({
               type="button"
               onClick={() => setDismissedSummary(true)}
               aria-label="Ẩn thông báo tổng kết tuần"
-              className="rounded-lg p-1 text-slate-400 hover:bg-white/70 hover:text-slate-600"
+              className="flex size-9 items-center justify-center rounded-xl text-slate-400 hover:bg-white/80 hover:text-slate-600"
             >
               <X className="size-4" />
             </button>

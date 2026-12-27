@@ -209,7 +209,7 @@ export const CRITERION_GROUPS: CriterionGroupDef[] = [
     label: "Ngồi lên bàn, lan can; nói tục, chửi thề, xúc phạm bạn",
     kind: "NEGATIVE",
     input: "COUNT",
-    criteria: [{ key: "LOI_TAP_THE", label: "Lỗi tác phẻ tập thể", defaultPoints: 3 }],
+    criteria: [{ key: "LOI_TAP_THE", label: "Ngồi lên bàn, nói tục, xúc phạm bạn", defaultPoints: 3 }],
   },
   {
     key: "GAY_GO",

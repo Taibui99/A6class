@@ -57,10 +57,10 @@ export function MinigameHubClient({
           {isTeacher && (
             <Link
               href="/admin"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-2xl bg-white/20 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-white/30"
+              className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-2xl bg-white/20 px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-white/30"
             >
               <Archive className="size-4" />
-              <span>Xem Minigame cũ</span>
+              <span>Quản trị &amp; Minigame cũ</span>
             </Link>
           )}
         </div>

@@ -150,7 +150,7 @@ export default async function CompactEncryptedSharePage({
                   )}
                   {isMoment && (
                     <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-700">
-                      Khoảng Khắc 12A6
+                      Khoảnh khắc 12A6
                     </span>
                   )}
                 </div>
@@ -183,7 +183,7 @@ export default async function CompactEncryptedSharePage({
                 <img
                   key={idx}
                   src={url}
-                  alt="Ảnh Khoảng Khắc 12A6"
+                  alt="Ảnh Khoảnh khắc 12A6"
                   className="max-h-96 w-full rounded-2xl border border-pink-100 object-cover"
                 />
               ))}

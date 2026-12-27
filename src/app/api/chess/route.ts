@@ -99,7 +99,7 @@ export async function POST(req: Request) {
         take: 15,
       });
 
-      const match = candidates.find((r) => {
+      const matchedCandidates = candidates.filter((r) => {
         const s = r.state as unknown as ChessRoomState;
         return (
           s?.status === "WAITING" &&
@@ -108,7 +108,7 @@ export async function POST(req: Request) {
         );
       });
 
-      if (match) {
+      for (const match of matchedCandidates) {
         const prev = match.state as unknown as ChessRoomState;
         const nextState: ChessRoomState = {
           ...prev,
@@ -116,11 +116,23 @@ export async function POST(req: Request) {
           black: me,
           lastMoveAt: Date.now(),
         };
-        const updated = await prisma.gameRoom.update({
-          where: { code: match.code },
-          data: { state: nextState },
-        });
-        return NextResponse.json({ room: formatRoom(updated), role: "b" });
+        const claimed = await prisma.$executeRaw`
+          UPDATE "GameRoom"
+          SET "state" = ${JSON.stringify(nextState)}::jsonb, "updatedAt" = NOW()
+          WHERE "code" = ${match.code}
+            AND "title" = ${CHESS_TITLE}
+            AND "state"->>'status' = 'WAITING'
+        `;
+        if (claimed === 1) {
+          return NextResponse.json({
+            room: {
+              code: match.code,
+              state: nextState,
+              updatedAt: new Date().toISOString(),
+            },
+            role: "b",
+          });
+        }
       }
     }
 
@@ -178,11 +190,20 @@ export async function POST(req: Request) {
       black: me,
       lastMoveAt: Date.now(),
     };
-    const updated = await prisma.gameRoom.update({
-      where: { code },
-      data: { state: nextState },
+    const claimed = await prisma.$executeRaw`
+      UPDATE "GameRoom"
+      SET "state" = ${JSON.stringify(nextState)}::jsonb, "updatedAt" = NOW()
+      WHERE "code" = ${code}
+        AND "title" = ${CHESS_TITLE}
+        AND "state"->>'status' = 'WAITING'
+    `;
+    if (claimed !== 1) {
+      return NextResponse.json({ error: "Phòng này đã đủ người hoặc đã kết thúc." }, { status: 409 });
+    }
+    return NextResponse.json({
+      room: { code, state: nextState, updatedAt: new Date().toISOString() },
+      role: "b",
     });
-    return NextResponse.json({ room: formatRoom(updated), role: "b" });
   }
 
   if (action === "move") {

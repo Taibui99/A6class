@@ -1661,25 +1661,58 @@ select {
   animation: lotusBadgePulse 2.4s ease-in-out infinite;
 }
 
-.lotus-canvas {
-  background: linear-gradient(155deg, #FDF2F8 0%, #FFFDF9 52%, #F0F9FF 100%);
+.lotus-canvas,
+.tammi-canvas {
+  background: #F5F4F1;
 }
 
 .lotus-header {
-  background: linear-gradient(90deg, #FDF2F8 0%, #FFFDF7 55%, #F0F9FF 100%);
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
 }
 
 .lotus-banner {
-  background: linear-gradient(125deg, #F472B6 0%, #EC4899 42%, #38BDF8 82%, #FBBF24 100%);
-  background-size: 180% 180%;
-  animation: lotusBannerFlow 9s ease-in-out infinite alternate;
+  background: linear-gradient(125deg, #E11D48 0%, #F43F5E 58%, #FB7185 100%);
 }
 
-.soft-card {
+.soft-card,
+.tammi-card {
   background: #FFFFFF;
-  border: 1px solid rgba(244, 114, 182, 0.16);
+  border: 1px solid rgba(15, 23, 42, 0.06);
   border-radius: 20px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+/* Tammi-style Frosted / Liquid Glass — strictly for floating nav, rails & popovers */
+.tammi-glass {
+  background: rgba(255, 255, 255, 0.74);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 10px 30px rgba(15, 23, 42, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.tammi-glass-panel {
+  background: rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  backdrop-filter: blur(22px) saturate(175%);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    0 16px 40px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .lotus-header,
+  .tammi-glass,
+  .tammi-glass-panel {
+    background: #FFFFFF;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 /* Skip layout & paint for off-screen cards on low-end phones */

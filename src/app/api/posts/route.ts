@@ -122,7 +122,7 @@ export async function POST(req: Request) {
   }
   if (kind === "LOCKET" && imageUrls.length === 0) {
     return NextResponse.json(
-      { error: "Khoảng Khắc 12A6 cần có ít nhất 1 bức ảnh." },
+      { error: "Khoảnh khắc 12A6 cần có ít nhất 1 bức ảnh." },
       { status: 400 }
     );
   }
