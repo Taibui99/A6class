@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useState } from "react";
 import { Chess, type Square, type PieceSymbol, type Color } from "chess.js";
 import { ChessPiece, type PieceKey } from "./chess-pieces";
 
@@ -8,7 +8,15 @@ export type BoardTheme = "green" | "lotus" | "wood";
 
 export const BOARD_THEMES: Record<
   BoardTheme,
-  { label: string; light: string; dark: string; lastMoveLight: string; lastMoveDark: string; coordLight: string; coordDark: string }
+  {
+    label: string;
+    light: string;
+    dark: string;
+    lastMoveLight: string;
+    lastMoveDark: string;
+    coordLight: string;
+    coordDark: string;
+  }
 > = {
   green: {
     label: "Chess.com Xanh",
@@ -42,6 +50,18 @@ export const BOARD_THEMES: Record<
 const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
 const RANKS = ["8", "7", "6", "5", "4", "3", "2", "1"];
 
+type DragState = {
+  from: Square;
+  pieceKey: PieceKey;
+  x: number;
+  y: number;
+  moved: boolean;
+  startX: number;
+  startY: number;
+  squareSize: number;
+  hoverSq: Square | null;
+};
+
 export function ChessBoard({
   game,
   orientation = "w",
@@ -74,11 +94,106 @@ export function ChessBoard({
   const inCheck = game.isCheck();
   const checkColor = game.turn();
 
+  const boardRef = useRef<HTMLDivElement | null>(null);
+  const [drag, setDrag] = useState<DragState | null>(null);
+  const skipClickRef = useRef(false);
+
   const ranks = orientation === "w" ? RANKS : [...RANKS].reverse();
   const files = orientation === "w" ? FILES : [...FILES].reverse();
 
+  const pointToSquare = (clientX: number, clientY: number): Square | null => {
+    const el = boardRef.current;
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    const rx = clientX - rect.left;
+    const ry = clientY - rect.top;
+    if (rx < 0 || ry < 0 || rx >= rect.width || ry >= rect.height) return null;
+    const fIdx = Math.floor((rx / rect.width) * 8);
+    const rIdx = Math.floor((ry / rect.height) * 8);
+    const file = files[fIdx];
+    const rank = ranks[rIdx];
+    if (!file || !rank) return null;
+    return `${file}${rank}` as Square;
+  };
+
+  const handlePointerDown = (
+    e: React.PointerEvent<HTMLButtonElement>,
+    sq: Square,
+    pieceKey: PieceKey | null,
+    pieceColor: Color | null
+  ) => {
+    if (disabled || !pieceKey || pieceColor !== game.turn()) return;
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+
+    const el = boardRef.current;
+    const rect = el?.getBoundingClientRect();
+    if (!rect) return;
+
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+
+    // Select immediately so legal move dots show while dragging
+    if (selectedSquare !== sq) {
+      onSquareClick(sq);
+    }
+
+    setDrag({
+      from: sq,
+      pieceKey,
+      x: e.clientX,
+      y: e.clientY,
+      startX: e.clientX,
+      startY: e.clientY,
+      moved: false,
+      squareSize: rect.width / 8,
+      hoverSq: sq,
+    });
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    const moved = drag.moved || Math.hypot(dx, dy) > 6;
+    const hoverSq = pointToSquare(e.clientX, e.clientY);
+    setDrag((prev) =>
+      prev
+        ? {
+            ...prev,
+            x: e.clientX,
+            y: e.clientY,
+            moved,
+            hoverSq,
+          }
+        : null
+    );
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (!drag) return;
+    const targetSq = pointToSquare(e.clientX, e.clientY);
+    const wasMoved = drag.moved;
+    const fromSq = drag.from;
+    setDrag(null);
+
+    if (wasMoved && targetSq && targetSq !== fromSq) {
+      skipClickRef.current = true;
+      window.setTimeout(() => {
+        skipClickRef.current = false;
+      }, 60);
+      onSquareClick(targetSq);
+    } else if (wasMoved) {
+      skipClickRef.current = true;
+      window.setTimeout(() => {
+        skipClickRef.current = false;
+      }, 60);
+    }
+  };
+
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[460px] select-none overflow-hidden rounded-2xl shadow-lg ring-1 ring-slate-900/10">
+    <div
+      ref={boardRef}
+      className="relative mx-auto aspect-square w-full max-w-[460px] touch-none select-none overflow-hidden rounded-2xl shadow-lg ring-1 ring-slate-900/10"
+    >
       <div className="grid h-full w-full grid-cols-8 grid-rows-8">
         {ranks.map((rank, rIdx) =>
           files.map((file, fIdx) => {
@@ -92,8 +207,9 @@ export function ChessBoard({
             const isLast = lastMove?.from === sq || lastMove?.to === sq;
             const isHint = hintMove?.from === sq || hintMove?.to === sq;
             const isTarget = legalTargets.has(sq);
-            const isCheckKing =
-              inCheck && piece?.type === "k" && piece.color === checkColor;
+            const isHoverDrag = drag?.moved && drag.hoverSq === sq;
+            const isDraggingSource = drag?.moved && drag.from === sq;
+            const isCheckKing = inCheck && piece?.type === "k" && piece.color === checkColor;
 
             let bg = isLight ? palette.light : palette.dark;
             if (isLast) bg = isLight ? palette.lastMoveLight : palette.lastMoveDark;
@@ -108,11 +224,28 @@ export function ChessBoard({
                 key={sq}
                 type="button"
                 disabled={disabled}
-                onClick={() => onSquareClick(sq)}
+                onPointerDown={(e) =>
+                  handlePointerDown(e, sq, pieceKey, piece ? piece.color : null)
+                }
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={() => setDrag(null)}
+                onClick={() => {
+                  if (skipClickRef.current) return;
+                  onSquareClick(sq);
+                }}
                 aria-label={`Ô ${sq}`}
                 style={{ backgroundColor: bg }}
-                className="relative flex h-full w-full items-center justify-center p-[6%] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500 disabled:cursor-default"
+                className="no-glass relative flex h-full w-full cursor-pointer items-center justify-center p-[6%] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500 disabled:cursor-default"
               >
+                {/* Hover ring while dragging a piece over this square */}
+                {isHoverDrag && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-10 ring-4 ring-inset ring-white/80"
+                  />
+                )}
+
                 {/* Check red radial glow */}
                 {isCheckKing && (
                   <span
@@ -135,7 +268,11 @@ export function ChessBoard({
 
                 {/* Piece */}
                 {pieceKey && (
-                  <span className="relative z-10 h-full w-full transition-transform duration-150 ease-out active:scale-95">
+                  <span
+                    className={`pointer-events-none relative z-10 h-full w-full transition-opacity duration-75 ${
+                      isDraggingSource ? "opacity-25" : "opacity-100"
+                    }`}
+                  >
                     <ChessPiece piece={pieceKey} />
                   </span>
                 )}
@@ -154,7 +291,7 @@ export function ChessBoard({
                   />
                 )}
 
-                {/* Rank coordinate (left edge) */}
+                {/* Rank coordinate */}
                 {fIdx === 0 && (
                   <span
                     aria-hidden="true"
@@ -165,7 +302,7 @@ export function ChessBoard({
                   </span>
                 )}
 
-                {/* File coordinate (bottom edge) */}
+                {/* File coordinate */}
                 {rIdx === 7 && (
                   <span
                     aria-hidden="true"
@@ -180,6 +317,23 @@ export function ChessBoard({
           })
         )}
       </div>
+
+      {/* Floating Dragged Piece (GPU translate3d, zero lag!) */}
+      {drag && drag.moved && (
+        <div
+          aria-hidden="true"
+          style={{
+            width: `${drag.squareSize}px`,
+            height: `${drag.squareSize}px`,
+            transform: `translate3d(${drag.x - drag.squareSize / 2}px, ${
+              drag.y - drag.squareSize / 2
+            }px, 0) scale(1.22)`,
+          }}
+          className="pointer-events-none fixed top-0 left-0 z-[150] drop-shadow-[0_12px_18px_rgba(0,0,0,0.35)] will-change-transform"
+        >
+          <ChessPiece piece={drag.pieceKey} />
+        </div>
+      )}
 
       {/* Promotion Picker Modal */}
       {pendingPromotion && (

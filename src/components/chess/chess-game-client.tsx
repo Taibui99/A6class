@@ -351,7 +351,12 @@ export function ChessGameClient({
     if (gameRef.current.isGameOver()) return;
 
     setBotThinking(true);
-    const delay = botLevel === "easy" ? 280 : botLevel === "medium" ? 360 : 440;
+    const delay =
+      botLevel === "easy"
+        ? 650 + Math.floor(Math.random() * 400)
+        : botLevel === "medium"
+          ? 900 + Math.floor(Math.random() * 550)
+          : 1150 + Math.floor(Math.random() * 700);
     const t = window.setTimeout(() => {
       const best = pickBestMove(gameRef.current.fen(), botLevel);
       if (best) {
@@ -362,6 +367,31 @@ export function ChessGameClient({
 
     return () => window.clearTimeout(t);
   }, [fen, screen, mode, playerColor, botLevel, result, applyMove]);
+
+  // Auto-enter native fullscreen on Android/PC when starting a match (safe no-op on iOS Safari)
+  useEffect(() => {
+    if (screen !== "playing" || mode === "online") return;
+    try {
+      const el = document.documentElement as HTMLElement & {
+        webkitRequestFullscreen?: () => Promise<void>;
+      };
+      if (!document.fullscreenElement) {
+        if (el.requestFullscreen) void el.requestFullscreen().catch(() => {});
+        else if (el.webkitRequestFullscreen) void el.webkitRequestFullscreen().catch(() => {});
+      }
+    } catch {
+      // ignore unsupported fullscreen API
+    }
+    return () => {
+      try {
+        if (document.fullscreenElement) {
+          void document.exitFullscreen?.().catch(() => {});
+        }
+      } catch {
+        // ignore
+      }
+    };
+  }, [screen, mode]);
 
   const handleSquareClick = (sq: Square) => {
     if (result || pendingPromo) return;
@@ -758,7 +788,28 @@ export function ChessGameClient({
   }
 
   return (
-    <div className="anim-tab grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)] lg:items-start">
+    <div className="fixed inset-0 z-[110] flex h-[100dvh] w-full flex-col overflow-y-auto bg-[#F5F4F1] px-3 pt-[max(10px,env(safe-area-inset-top))] pb-[max(14px,env(safe-area-inset-bottom))] lg:static lg:z-auto lg:h-auto lg:bg-transparent lg:p-0">
+    <div className="anim-tab mx-auto grid w-full max-w-5xl grid-cols-1 gap-3 lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)] lg:items-start lg:gap-4">
+      <div className="flex items-center justify-between lg:hidden">
+        <button
+          type="button"
+          onClick={() => {
+            try {
+              if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => {});
+            } catch {
+              // ignore
+            }
+            setScreen("lobby");
+          }}
+          className="glass-btn inline-flex min-h-[36px] items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-bold text-slate-700"
+        >
+          <ArrowLeft className="size-3.5" />
+          <span>Thoát ván</span>
+        </button>
+        <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-slate-600">
+          {botThinking ? "Bot đang nghĩ..." : "Cờ Vua 12A6"}
+        </span>
+      </div>
       {/* Board Column */}
       <div className="space-y-2.5">
         {renderPlayerBar(topColor)}
@@ -912,6 +963,7 @@ export function ChessGameClient({
         }}
         onCancel={() => setConfirmResign(false)}
       />
+    </div>
     </div>
   );
 }
