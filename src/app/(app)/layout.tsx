@@ -65,8 +65,8 @@ export default async function AppLayout({
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        {/* Desktop Floating Top Header Bar (md+) */}
-        <header className="sticky top-0 z-20 hidden h-16 items-center justify-between gap-4 border-b border-slate-200/60 bg-white/75 px-6 backdrop-blur-md md:flex lg:px-8">
+        {/* Desktop Top Header Bar (md+) — crisp, ZERO heavy backdrop blur */}
+        <header className="sticky top-0 z-20 hidden h-16 items-center justify-between gap-4 border-b border-pink-100/80 bg-white/95 px-6 md:flex lg:px-8">
           <div className="flex items-center gap-2 text-xs">
             <span className="font-bold text-slate-900">Lớp 12A6</span>
             <span className="text-slate-300">/</span>

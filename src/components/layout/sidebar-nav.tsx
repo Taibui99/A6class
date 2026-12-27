@@ -58,8 +58,8 @@ export function SidebarNav({
         className={cn(
           "group flex min-h-[42px] items-center gap-2.5 rounded-2xl px-3 py-2 text-[13px] transition-colors duration-150 active:scale-[0.98]",
           active
-            ? "glass-btn-pink font-bold text-white"
-            : "font-medium text-slate-700 hover:bg-white/65 hover:text-pink-600"
+            ? "glass-btn font-bold text-pink-600"
+            : "font-medium text-slate-700 hover:bg-pink-50/80 hover:text-pink-600"
         )}
       >
         {ArtIcon ? (
@@ -71,13 +71,13 @@ export function SidebarNav({
           />
         ) : (
           <FallbackIcon
-            className={cn("size-[17px] shrink-0", active ? "text-white" : "text-slate-400")}
+            className={cn("size-[17px] shrink-0", active ? "text-pink-500" : "text-slate-400")}
             aria-hidden
           />
         )}
         <span className="flex-1 truncate">{tab.shortLabel}</span>
         {isPraise && !active && (
-          <span className="rounded-full bg-gradient-to-r from-pink-500 to-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
+          <span className="rounded-full bg-pink-500 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
             Hot
           </span>
         )}
