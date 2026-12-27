@@ -274,7 +274,7 @@ export function MySpaceClient({
             <p className="mt-0.5 text-2xl font-extrabold tabular-nums">{approvedPraises}</p>
           </div>
           <div className="rounded-2xl bg-white/20 p-3 backdrop-blur-xs">
-            <p className="text-[11px] font-medium text-white/85">Lượt nhắc (−)</p>
+            <p className="text-[11px] font-medium text-white/85">Lần vi phạm</p>
             <p className="mt-0.5 text-2xl font-extrabold tabular-nums">{approvedReminders}</p>
           </div>
         </div>

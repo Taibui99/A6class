@@ -420,7 +420,10 @@ export function WeeklyRankingClient({
                           {s.fullName}
                         </div>
                         <div className="text-[11px] text-slate-500">
-                          {s.teamName} · {s.praises} lượt cộng · {s.violationCount} vi phạm
+                          {s.teamName} ·{" "}
+                          <span className={s.violationCount === 0 ? "font-semibold text-emerald-600" : "font-semibold text-rose-600"}>
+                            {s.violationCount === 0 ? "0 vi phạm" : `${s.violationCount} vi phạm`}
+                          </span>
                         </div>
                       </div>
                     </div>

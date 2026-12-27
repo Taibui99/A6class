@@ -590,23 +590,17 @@ export function StudentsClient({
                 </button>
               </div>
 
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                <div className="rounded-xl border border-pink-200/80 bg-pink-50/50 p-2.5 text-center">
-                  <p className="text-[10px] font-medium text-slate-500">Tổng điểm</p>
-                  <p className="text-base font-extrabold tabular-nums text-pink-600">
-                    {detailStudent.points > 0 ? `+${detailStudent.points}` : detailStudent.points}đ
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/60 p-2.5 text-center">
+                  <p className="text-[10px] font-medium text-slate-500">Tổng điểm tốt</p>
+                  <p className="text-base font-extrabold tabular-nums text-emerald-700">
+                    +{detailStudent.logs.filter((l) => l.amount > 0).reduce((s, l) => s + l.amount, 0)}đ
                   </p>
                 </div>
-                <div className="rounded-xl border border-sky-200/80 bg-sky-50/50 p-2.5 text-center">
-                  <p className="text-[10px] font-medium text-slate-500">Lượt khen</p>
-                  <p className="text-base font-extrabold tabular-nums text-sky-700">
-                    {detailStudent.logs.filter((l) => l.amount > 0).length}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-2.5 text-center">
-                  <p className="text-[10px] font-medium text-slate-500">Lượt nhắc</p>
-                  <p className="text-base font-extrabold tabular-nums text-amber-800">
-                    {detailStudent.logs.filter((l) => l.amount < 0).length}
+                <div className="rounded-xl border border-rose-200/80 bg-rose-50/60 p-2.5 text-center">
+                  <p className="text-[10px] font-medium text-slate-500">Số lần vi phạm</p>
+                  <p className="text-base font-extrabold tabular-nums text-rose-600">
+                    {detailStudent.logs.filter((l) => l.amount < 0).length} lần
                   </p>
                 </div>
               </div>
