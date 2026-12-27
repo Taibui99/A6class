@@ -168,31 +168,31 @@ export default async function DashboardPage() {
           </div>
         </div>
 
-        {/* 3 Hero Metric Pills */}
-        <div className="relative mt-5 grid grid-cols-3 gap-2.5 sm:gap-3">
-          <div className="rounded-2xl bg-white/20 p-3 sm:p-3.5">
-            <p className="text-[11px] font-medium text-white/85">Điểm tuần lớp</p>
-            <p className="mt-0.5 text-xl font-extrabold tabular-nums sm:text-2xl">
+        {/* 3 Hero Metric Pills — unified scale, no truncated words */}
+        <div className="relative mt-5 grid grid-cols-3 gap-2 sm:gap-3">
+          <div className="rounded-2xl bg-white/22 p-3 sm:p-3.5">
+            <p className="text-[11px] font-medium leading-tight text-white/90 sm:text-xs">Điểm tuần</p>
+            <p className="mt-1 whitespace-nowrap text-base font-extrabold leading-tight tabular-nums sm:text-xl">
               {totalWeeklyPts > 0 ? `+${totalWeeklyPts}` : totalWeeklyPts}đ
             </p>
           </div>
           <Link
             href="/weekly-ranking"
-            className="rounded-2xl bg-white/20 p-3 transition hover:bg-white/30 sm:p-3.5"
+            className="rounded-2xl bg-white/22 p-3 transition-colors hover:bg-white/30 sm:p-3.5"
           >
-            <p className="text-[11px] font-medium text-white/85">Tổ dẫn đầu</p>
-            <p className="mt-0.5 truncate text-xl font-extrabold sm:text-2xl">
+            <p className="text-[11px] font-medium leading-tight text-white/90 sm:text-xs">Tổ dẫn đầu</p>
+            <p className="mt-1 whitespace-nowrap text-base font-extrabold leading-tight sm:text-xl">
               {hasAnyGroupPoints ? (topGroup?.groupName ?? "Tổ 1") : "Chưa có"}
             </p>
           </Link>
           <Link
             href="/approvals"
-            className="rounded-2xl bg-white/20 p-3 transition hover:bg-white/30 sm:p-3.5"
+            className="rounded-2xl bg-white/22 p-3 transition-colors hover:bg-white/30 sm:p-3.5"
           >
-            <p className="text-[11px] font-medium text-white/85">
-              {isTeacher ? "Phiếu chờ duyệt" : "Hoạt động lớp"}
+            <p className="text-[11px] font-medium leading-tight text-white/90 sm:text-xs">
+              {isTeacher ? "Chờ duyệt" : "Hoạt động"}
             </p>
-            <p className="mt-0.5 text-xl font-extrabold tabular-nums sm:text-2xl">
+            <p className="mt-1 whitespace-nowrap text-base font-extrabold leading-tight tabular-nums sm:text-xl">
               {isTeacher ? `${pendingCount} phiếu` : `${transactions.length} lượt`}
             </p>
           </Link>
@@ -219,7 +219,7 @@ export default async function DashboardPage() {
                 <span className="flex size-12 items-center justify-center rounded-2xl bg-white shadow-[0_2px_8px_rgba(244,114,182,0.12)] ring-1 ring-pink-100/80 transition-transform duration-150 group-hover:-translate-y-0.5">
                   <Art className="size-7" />
                 </span>
-                <span className="w-full truncate text-[11px] font-semibold text-slate-700">
+                <span className="w-full text-center text-xs font-semibold leading-snug text-slate-700">
                   {u.label}
                 </span>
               </Link>
@@ -249,7 +249,7 @@ export default async function DashboardPage() {
             >
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-slate-800">{g.groupName}</span>
-                <span className="rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-pink-600 ring-1 ring-pink-100">
+                <span className="rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-bold text-pink-600 ring-1 ring-pink-100">
                   #{idx + 1}
                 </span>
               </div>
@@ -370,7 +370,7 @@ export default async function DashboardPage() {
                       <span className="w-full truncate text-center text-[11px] font-semibold text-slate-700">
                         {shortName}
                       </span>
-                      <span className="text-[10px] font-semibold tabular-nums text-amber-700">
+                      <span className="text-[11px] font-semibold tabular-nums text-amber-700">
                         +{st.points}đ
                       </span>
                     </Link>

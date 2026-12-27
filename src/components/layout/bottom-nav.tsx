@@ -68,7 +68,7 @@ export function BottomNav() {
                   </span>
                   <span
                     className={cn(
-                      "-mt-1.5 text-[10px] leading-tight tracking-tight",
+                      "-mt-1.5 text-[11px] leading-tight tracking-tight",
                       active ? "font-extrabold text-pink-600" : "font-bold text-pink-500"
                     )}
                   >
@@ -93,7 +93,7 @@ export function BottomNav() {
                 />
                 <span
                   className={cn(
-                    "text-[10px] leading-tight tracking-tight transition-colors duration-200",
+                    "text-[11px] leading-tight tracking-tight transition-colors duration-200",
                     active ? "font-extrabold text-pink-600" : "font-medium text-slate-600"
                   )}
                 >

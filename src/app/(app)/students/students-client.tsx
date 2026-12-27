@@ -592,13 +592,13 @@ export function StudentsClient({
 
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/60 p-2.5 text-center">
-                  <p className="text-[10px] font-medium text-slate-500">Tổng điểm tốt</p>
+                  <p className="text-[11px] font-medium text-slate-500">Tổng điểm tốt</p>
                   <p className="text-base font-extrabold tabular-nums text-emerald-700">
                     +{detailStudent.logs.filter((l) => l.amount > 0).reduce((s, l) => s + l.amount, 0)}đ
                   </p>
                 </div>
                 <div className="rounded-xl border border-rose-200/80 bg-rose-50/60 p-2.5 text-center">
-                  <p className="text-[10px] font-medium text-slate-500">Số lần vi phạm</p>
+                  <p className="text-[11px] font-medium text-slate-500">Số lần vi phạm</p>
                   <p className="text-base font-extrabold tabular-nums text-rose-600">
                     {detailStudent.logs.filter((l) => l.amount < 0).length} lần
                   </p>
@@ -618,7 +618,7 @@ export function StudentsClient({
                     >
                       <div className="min-w-0">
                         <p className="font-semibold text-slate-800">{log.reason}</p>
-                        <p className="text-[10px] text-slate-400">
+                        <p className="text-[11px] text-slate-400">
                           {new Date(log.createdAt).toLocaleString("vi-VN", {
                             day: "2-digit",
                             month: "2-digit",

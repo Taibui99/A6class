@@ -77,12 +77,12 @@ export function SidebarNav({
         )}
         <span className="flex-1 truncate">{tab.shortLabel}</span>
         {isPraise && !active && (
-          <span className="rounded-full bg-pink-500 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
+          <span className="rounded-full bg-pink-500 px-1.5 py-0.5 text-[11px] font-bold text-white shadow-xs">
             Hot
           </span>
         )}
         {tab.href === "/approvals" && isTeacher && pendingCount > 0 && (
-          <span className="rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-950 tabular-nums">
+          <span className="rounded-full bg-amber-400 px-1.5 py-0.5 text-[11px] font-extrabold text-amber-950 tabular-nums">
             {pendingCount}
           </span>
         )}
@@ -93,14 +93,14 @@ export function SidebarNav({
   return (
     <nav className="flex flex-col gap-4" aria-label="Điều hướng chính">
       <div className="space-y-1">
-        <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.1em] text-pink-500">
+        <p className="px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.1em] text-pink-500">
           Không gian chính
         </p>
         {primaryTabs.map(renderLink)}
       </div>
 
       <div className="space-y-1">
-        <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.1em] text-sky-600">
+        <p className="px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.1em] text-sky-600">
           Tiện ích &amp; Quản lý
         </p>
         {utilityTabs.map(renderLink)}

@@ -313,7 +313,7 @@ export function MySpaceClient({
                     alt={p.label}
                     className="size-12 rounded-xl object-cover shadow-2xs"
                   />
-                  <span className="text-[10px] font-bold text-slate-600">{p.label}</span>
+                  <span className="text-[11px] font-bold text-slate-600">{p.label}</span>
                 </button>
               );
             })}
@@ -322,7 +322,7 @@ export function MySpaceClient({
               <span className="flex size-11 items-center justify-center rounded-xl bg-white shadow-2xs">
                 <Camera className="size-5" />
               </span>
-              <span className="text-[10px] font-bold">Tải ảnh</span>
+              <span className="text-[11px] font-bold">Tải ảnh</span>
               <input type="file" accept="image/*" onChange={handleAvatarUpload} className="hidden" />
             </label>
           </div>

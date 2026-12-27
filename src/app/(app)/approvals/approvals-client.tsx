@@ -140,12 +140,12 @@ export function ApprovalsClient({
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="text-sm font-extrabold text-slate-800">{item.targetName}</span>
                   {item.teamName && (
-                    <span className="rounded-full bg-pink-50 px-2 py-0.5 text-[10px] font-bold text-rose-600">
+                    <span className="rounded-full bg-pink-50 px-2 py-0.5 text-[11px] font-bold text-rose-600">
                       {item.teamName}
                     </span>
                   )}
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
                       item.approvalStatus === "APPROVED"
                         ? "bg-emerald-50 text-emerald-700"
                         : item.approvalStatus === "PENDING"

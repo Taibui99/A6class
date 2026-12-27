@@ -200,7 +200,7 @@ export function SplashScreen() {
             <span className="text-5xl leading-none" role="img" aria-label="Hoa anh đào">
               🌸
             </span>
-            <span className="mt-1.5 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-white shadow-sm">
+            <span className="mt-1.5 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 px-2.5 py-0.5 text-[11px] font-extrabold tracking-wider text-white shadow-sm">
               12A6
             </span>
           </div>

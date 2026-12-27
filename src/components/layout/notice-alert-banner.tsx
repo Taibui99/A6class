@@ -35,7 +35,7 @@ export function NoticeAlertBanner({
               <p className="text-xs font-extrabold text-slate-900 sm:text-sm">
                 Có {pendingCount} phiếu điểm đang chờ duyệt
               </p>
-              <p className="truncate text-[11px] font-medium text-slate-600">
+              <p className="text-xs font-medium leading-snug text-slate-600">
                 Cán sự lớp vừa ghi nhận điểm mới, bấm để kiểm tra và duyệt ngay.
               </p>
             </div>
@@ -71,7 +71,7 @@ export function NoticeAlertBanner({
               <p className="text-xs font-extrabold text-slate-900 sm:text-sm">
                 Tổng kết tuần {weekLabel}
               </p>
-              <p className="truncate text-[11px] font-medium text-slate-600">
+              <p className="text-xs font-medium leading-snug text-slate-600">
                 Xem xếp hạng tổ &amp; Bảng vinh danh Top 10 lớp 12A6.
               </p>
             </div>

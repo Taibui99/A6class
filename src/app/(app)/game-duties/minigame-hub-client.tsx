@@ -78,7 +78,7 @@ export function MinigameHubClient({
               <div className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-sm transition-transform group-hover:scale-105">
                 <Swords className="size-7" />
               </div>
-              <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-extrabold text-emerald-700">
+              <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700">
                 MỚI · HOT
               </span>
             </div>
@@ -90,7 +90,7 @@ export function MinigameHubClient({
               Bàn cờ chuẩn luật FIDE, đấu Bot 3 cấp độ hoặc 2 người cùng máy, có đồng hồ đếm ngược, gợi ý, đi lại, âm thanh và 3 màu bàn cờ.
             </p>
 
-            <div className="mt-4 flex flex-wrap gap-1.5 text-[10px] font-bold">
+            <div className="mt-4 flex flex-wrap gap-1.5 text-[11px] font-bold">
               <span className="inline-flex items-center gap-1 rounded-full bg-pink-50 px-2.5 py-1 text-pink-600">
                 <Bot className="size-3" /> Bot 3 cấp độ
               </span>

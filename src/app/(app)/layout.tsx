@@ -91,7 +91,7 @@ export default async function AppLayout({
                 <ClipboardCheck className="size-3.5" />
                 <span>Duyệt điểm</span>
                 {pendingCount > 0 && (
-                  <span className="rounded-full bg-white/95 px-1.5 py-0.5 text-[10px] font-extrabold text-sky-700 tabular-nums">
+                  <span className="rounded-full bg-white/95 px-1.5 py-0.5 text-[11px] font-extrabold text-sky-700 tabular-nums">
                     {pendingCount}
                   </span>
                 )}
@@ -119,7 +119,7 @@ export default async function AppLayout({
               <span className="block text-[15px] font-extrabold tracking-tight text-slate-900">
                 A6<span className="text-rose-500">Class</span>
               </span>
-              <span className="block text-[10px] font-medium text-slate-500">Lớp 12A6 · THPT Lộc Ninh</span>
+              <span className="block text-[11px] font-medium text-slate-500">Lớp 12A6 · THPT Lộc Ninh</span>
             </div>
           </Link>
           <div className="flex shrink-0 items-center gap-2">
