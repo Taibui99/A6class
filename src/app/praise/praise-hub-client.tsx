@@ -1344,7 +1344,7 @@ export function PraiseHubClient({
                   setLocketPanel("CAMERA");
                   void startCamera(facingMode);
                 }}
-                className="locket-press inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-pink-400 to-rose-400 px-3.5 py-2 text-xs font-bold text-white shadow-xs"
+                className="glass-btn-pink locket-press inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold"
               >
                 <ArrowLeft className="size-3.5" />
                 <Camera className="size-3.5" />
@@ -1357,7 +1357,7 @@ export function PraiseHubClient({
                   exitMobileFullscreen();
                   setActiveTab("POSTS");
                 }}
-                className="locket-press inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-bold text-pink-600 shadow-xs ring-1 ring-pink-200 hover:bg-pink-50"
+                className="glass-btn locket-press inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-pink-600"
               >
                 <ArrowLeft className="size-3.5" />
                 <span>Vườn hoa</span>
@@ -1366,10 +1366,10 @@ export function PraiseHubClient({
           ) : (
             <Link
               href="/dashboard"
-              className="locket-press inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-xs ring-1 ring-pink-100 transition hover:bg-pink-50"
+              className="glass-btn locket-press inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-slate-700"
             >
               <ArrowLeft className="size-3.5" />
-              <span>Về A6Class</span>
+              <span>Về Trang chủ</span>
             </Link>
           )}
 
@@ -1383,7 +1383,7 @@ export function PraiseHubClient({
                     setRecapPlaying(true);
                     setRecapOpen(true);
                   }}
-                  className="locket-press inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-pink-400 to-rose-400 px-3.5 py-2 text-xs font-bold text-white shadow-xs"
+                  className="glass-btn-pink locket-press inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold"
                 >
                   <Film className="size-3.5" />
                   <span>Recap 12A6</span>
@@ -1392,20 +1392,25 @@ export function PraiseHubClient({
               <Link
                 href="/dashboard"
                 onClick={exitMobileFullscreen}
-                className="locket-press rounded-full bg-white/90 px-3 py-2 text-[11px] font-bold text-slate-600 ring-1 ring-pink-100 hover:bg-pink-50"
+                className="glass-btn locket-press inline-flex min-h-[40px] items-center rounded-full px-3.5 py-2 text-xs font-bold text-slate-700"
               >
                 Trang chủ
               </Link>
             </div>
           ) : (
-            <span className="rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-bold text-pink-600 ring-1 ring-pink-100">
-              Ứng dụng Vườn hoa &amp; Khoảnh khắc 12A6
-            </span>
+            <button
+              type="button"
+              onClick={enterKhoangKhac}
+              className="glass-btn-sky locket-press inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold sm:hidden"
+            >
+              <Camera className="size-3.5" />
+              <span>Chụp ảnh ({locketPosts.length})</span>
+            </button>
           )}
         </div>
 
         {toast && (
-          <div className="locket-toast-down fixed top-4 left-1/2 z-[120] flex items-center gap-2 rounded-full bg-white/95 px-4 py-2.5 text-xs font-bold text-slate-800 shadow-lg ring-1 ring-pink-200 backdrop-blur-xs">
+          <div className="locket-toast-down fixed top-4 left-1/2 z-[120] flex items-center gap-2 rounded-full bg-white/95 px-4 py-2.5 text-xs font-bold text-slate-800 shadow-lg ring-1 ring-pink-200">
             <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
             <span>{toast}</span>
           </div>
@@ -1413,7 +1418,7 @@ export function PraiseHubClient({
 
       {/* Header + 2-Tab Switcher (Hidden in dedicated Khoảnh khắc 12A6 mode) */}
       {activeTab === "POSTS" && (
-      <div className="lotus-banner rounded-3xl p-5 text-white shadow-sm sm:p-6">
+      <div className="lotus-banner rounded-3xl p-5 text-white shadow-[0_10px_28px_rgba(236,72,153,0.2)] sm:p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/25 px-3 py-1 text-[11px] font-bold">
@@ -1421,29 +1426,29 @@ export function PraiseHubClient({
               Vườn hoa &amp; Khoảnh khắc 12A6
             </span>
             <h1 className="mt-2 text-2xl font-extrabold tracking-tight">
-              Bảng tin &amp; Lời khen GVCN
+              Bảng tin &amp; Việc tốt
             </h1>
-            <p className="mt-0.5 text-xs text-white/90">
-              Đăng bài, thả cảm xúc, bình luận và chia sẻ link bài đăng cho các lớp khác.
+            <p className="mt-0.5 text-xs text-white/95">
+              Chia sẻ khoảnh khắc đẹp, gửi lời khen và lan tỏa năng lượng tích cực cả lớp.
             </p>
           </div>
 
-          <div className="inline-flex shrink-0 rounded-2xl bg-white/20 p-1 backdrop-blur-xs">
+          <div className="grid shrink-0 grid-cols-2 gap-1.5 rounded-2xl bg-white/22 p-1.5">
             <button
               type="button"
               onClick={() => setActiveTab("POSTS")}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-bold text-pink-600 shadow-xs transition"
+              className="glass-btn inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold text-pink-600 whitespace-nowrap"
             >
-              <Sparkles className="size-3.5" />
-              Bài đăng ({feedPosts.length})
+              <Sparkles className="size-3.5 shrink-0" />
+              <span>Bài đăng ({feedPosts.length})</span>
             </button>
             <button
               type="button"
               onClick={enterKhoangKhac}
-              className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white transition hover:bg-white/10"
+              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white whitespace-nowrap transition-colors hover:bg-white/15"
             >
-              <Camera className="size-3.5" />
-              Khoảnh khắc 12A6 ({locketPosts.length})
+              <Camera className="size-3.5 shrink-0" />
+              <span>Khoảnh khắc ({locketPosts.length})</span>
             </button>
           </div>
         </div>
@@ -1456,20 +1461,20 @@ export function PraiseHubClient({
           <div className="space-y-4">
             {/* Composer */}
             <form onSubmit={handleCreatePost} className="soft-card space-y-3 p-4 sm:p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-900">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-extrabold text-slate-900">
                   {isTeacher ? "Đăng bài tuyên dương / thông báo của GVCN" : "Chia sẻ khoảnh khắc học tập"}
                 </span>
                 {isTeacher && (
-                  <label className="flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-pink-600">
+                  <label className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-pink-50 px-2.5 py-1 text-[11px] font-bold text-pink-600">
                     <input
                       type="checkbox"
                       checked={pinPost}
                       onChange={(e) => setPinPost(e.target.checked)}
-                      className="rounded accent-pink-500"
+                      className="size-3.5 rounded accent-pink-500"
                     />
-                    <Pin className="size-3.5" />
-                    Ghim bài
+                    <Pin className="size-3" />
+                    <span>Ghim bài</span>
                   </label>
                 )}
               </div>
@@ -1478,18 +1483,18 @@ export function PraiseHubClient({
                 rows={3}
                 value={postText}
                 onChange={(e) => setPostText(e.target.value)}
-                placeholder="Viết lời khen, thông báo hoặc cảm nghĩ..."
-                className="w-full rounded-2xl border border-pink-100 bg-pink-50/25 p-3 text-sm outline-hidden focus:border-pink-300 focus:bg-white"
+                placeholder="Viết lời khen, việc tốt hoặc cảm nghĩ của bạn..."
+                className="w-full rounded-2xl border border-pink-100 bg-pink-50/30 p-3 text-sm outline-hidden transition-colors focus:border-pink-300 focus:bg-white"
               />
 
-              {/* Quick Emoji Icons */}
-              <div className="flex flex-wrap items-center gap-1.5">
+              {/* Quick Emoji Icons — single scrollable row so mobile never wraps awkwardly */}
+              <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5">
                 {QUICK_ICONS.map((ic) => (
                   <button
                     key={ic}
                     type="button"
                     onClick={() => setPostText((prev) => `${prev}${ic}`)}
-                    className="rounded-xl bg-pink-50/70 px-2.5 py-1 text-sm transition hover:bg-pink-100 active:scale-90"
+                    className="glass-btn flex size-10 shrink-0 items-center justify-center rounded-xl text-base active:scale-95"
                   >
                     {ic}
                   </button>
@@ -1503,18 +1508,19 @@ export function PraiseHubClient({
                       <img src={url} alt="" className="h-20 w-full rounded-xl object-cover" />
                       <button
                         type="button"
+                        aria-label="Xóa ảnh"
                         onClick={() => setPostImages((prev) => prev.filter((_, i) => i !== idx))}
-                        className="absolute right-1 top-1 rounded-full bg-slate-900/70 p-0.5 text-white"
+                        className="absolute right-1 top-1 flex size-6 items-center justify-center rounded-full bg-slate-900/75 text-white"
                       >
-                        <X className="size-3" />
+                        <X className="size-3.5" />
                       </button>
                     </div>
                   ))}
                 </div>
               )}
 
-              <div className="flex items-center justify-between pt-1">
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700 hover:bg-sky-100">
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <label className="glass-btn-sky inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold">
                   <ImagePlus className="size-4" />
                   <span>Tải ảnh ({postImages.length}/4)</span>
                   <input
@@ -1529,7 +1535,7 @@ export function PraiseHubClient({
                 <button
                   type="submit"
                   disabled={posting || (!postText.trim() && postImages.length === 0)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-pink-400 to-rose-400 px-4 py-2 text-xs font-bold text-white shadow-xs disabled:opacity-50"
+                  className="glass-btn-pink inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold disabled:opacity-55"
                 >
                   <Send className="size-3.5" />
                   <span>{posting ? "Đang đăng..." : "Đăng bài"}</span>
@@ -1539,8 +1545,12 @@ export function PraiseHubClient({
 
             {/* Posts List */}
             {feedPosts.length === 0 ? (
-              <div className="soft-card p-10 text-center text-xs text-slate-400">
-                Chưa có bài đăng nào. Hãy đăng bài đầu tiên cho Lớp 12A6!
+              <div className="soft-card p-10 text-center">
+                <Sparkles className="mx-auto mb-2 size-7 text-pink-400" />
+                <p className="text-sm font-bold text-slate-700">Chưa có bài đăng nào</p>
+                <p className="mt-1 text-xs text-slate-400">
+                  Hãy đăng bài đầu tiên hoặc gửi một bông hoa việc tốt cho bạn bè!
+                </p>
               </div>
             ) : (
               feedPosts.map((post) => {
