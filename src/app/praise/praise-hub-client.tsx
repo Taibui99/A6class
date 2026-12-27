@@ -2230,6 +2230,227 @@ export function PraiseHubClient({
               const topContributors = Array.from(contributorCounts.values())
                 .sort((a, b) => b.count - a.count)
                 .slice(0, 3);
+
+              // MOBILE: True Native CSS Full-Page Vertical Scroll-Snap (Locket / TikTok 120-240Hz!)
+              if (isMobileDevice) {
+                const activeSnapPost = locketPosts[Math.min(snapIndex, total - 1)] ?? post;
+                return (
+                  <div className="fixed inset-0 z-[100] bg-[#0A0A0C] text-white">
+                    {/* Fixed Minimal Top Bar */}
+                    <div className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-2 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-2">
+                      <div className="pointer-events-auto flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLocketPanel("CAMERA");
+                            void startCamera(facingMode);
+                          }}
+                          className="locket-press inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[#1D1C22]/95 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/15"
+                        >
+                          <LocketCameraArtIcon className="size-4" />
+                          <span>Chụp</span>
+                        </button>
+                        <span className="rounded-full bg-[#1D1C22]/90 px-2.5 py-1 text-[11px] font-bold text-white/75 tabular-nums">
+                          {safeIdx + 1}/{total}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLocketFilter(locketFilter === "ALL" ? "MINE" : "ALL");
+                          setSnapIndex(0);
+                        }}
+                        className="locket-press pointer-events-auto inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[#1D1C22]/95 px-3.5 py-1.5 text-xs font-bold text-white ring-1 ring-white/15"
+                      >
+                        <span className="size-1.5 rounded-full bg-pink-400" />
+                        <span>{locketFilter === "ALL" ? "Tất cả ▾" : "Của tôi ▾"}</span>
+                      </button>
+
+                      <div className="pointer-events-auto flex items-center gap-1.5">
+                        {locketPosts.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRecapIdx(0);
+                              setRecapPlaying(true);
+                              setRecapOpen(true);
+                            }}
+                            aria-label="Xem Recap 12A6"
+                            className="locket-press flex size-9 items-center justify-center rounded-full bg-[#1D1C22]/95 ring-1 ring-white/15"
+                          >
+                            <Film className="size-4 text-pink-300" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Native Full-Page Vertical Scroll-Snap Feed */}
+                    <div
+                      onScroll={(e) => {
+                        const el = e.currentTarget;
+                        if (!el.clientHeight) return;
+                        const nextIdx = Math.max(0, Math.min(total - 1, Math.round(el.scrollTop / el.clientHeight)));
+                        if (nextIdx !== snapIndex) setSnapIndex(nextIdx);
+                      }}
+                      className="h-[100dvh] w-full snap-y snap-mandatory overflow-y-auto overscroll-y-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    >
+                      {locketPosts.map((p) => {
+                        const pCanDelete = p.authorId === currentUserId || isTeacher;
+                        return (
+                          <section
+                            key={p.id}
+                            className="flex h-[100dvh] w-full shrink-0 snap-start snap-always flex-col items-center justify-center gap-3 px-4 pt-[max(60px,env(safe-area-inset-top))] pb-[max(94px,env(safe-area-inset-bottom))]"
+                          >
+                            {/* Photo Card */}
+                            <div className="relative aspect-square w-full max-w-[380px] overflow-hidden rounded-[34px] bg-[#18161D] ring-1 ring-white/15">
+                              <img
+                                src={p.imageUrls[0]}
+                                alt={p.content || "Khoảnh khắc 12A6"}
+                                loading="lazy"
+                                decoding="async"
+                                onClick={() => setLightboxUrl(p.imageUrls[0])}
+                                className="size-full object-cover"
+                              />
+                              {pCanDelete && (
+                                <button
+                                  type="button"
+                                  aria-label="Xóa ảnh"
+                                  onClick={(ev) => {
+                                    ev.stopPropagation();
+                                    setConfirmDeleteId(p.id);
+                                  }}
+                                  className="locket-press absolute top-3 right-3 flex size-9 items-center justify-center rounded-full bg-black/55 ring-1 ring-white/15"
+                                >
+                                  <LocketTrashArtIcon className="size-4" />
+                                </button>
+                              )}
+                              {p.content && (
+                                <div className="pointer-events-none absolute inset-x-4 bottom-3.5 flex justify-center">
+                                  <span className="max-w-full rounded-full bg-black/65 px-4 py-1.5 text-center text-xs font-medium text-white">
+                                    {p.content}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Author Pill */}
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setProfileAuthor({
+                                  id: p.authorId,
+                                  name: p.authorName,
+                                  role: p.authorRole,
+                                  avatarUrl: p.authorAvatarUrl,
+                                })
+                              }
+                              className="inline-flex items-center gap-2 rounded-full bg-[#1D1C22] px-3 py-1.5 ring-1 ring-white/10"
+                            >
+                              <AvatarCircle
+                                name={p.authorName}
+                                avatarUrl={p.authorAvatarUrl}
+                                className="size-6 text-[11px]"
+                              />
+                              <span className="text-xs font-bold text-white">{p.authorName}</span>
+                              <span className="text-[11px] text-white/55">· {formatRelativeVi(p.createdAt)}</span>
+                            </button>
+
+                            {/* Reply & Quick Reactions */}
+                            <div className="flex w-full max-w-[380px] items-center gap-1.5 rounded-full bg-[#1D1C22] px-3 py-1.5 ring-1 ring-white/10">
+                              <input
+                                type="text"
+                                value={commentDrafts[p.id] ?? ""}
+                                onChange={(e) =>
+                                  setCommentDrafts((prev) => ({ ...prev, [p.id]: e.target.value }))
+                                }
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") {
+                                    e.preventDefault();
+                                    triggerSendLocketComment(p.id, e.currentTarget);
+                                  }
+                                }}
+                                placeholder="Trả lời..."
+                                className="min-w-0 flex-1 bg-transparent text-xs text-white placeholder:text-white/45 outline-hidden"
+                              />
+                              <button
+                                type="button"
+                                onClick={(ev) => triggerSendLocketComment(p.id, ev.currentTarget)}
+                                disabled={!(commentDrafts[p.id] ?? "").trim()}
+                                aria-label="Gửi bình luận"
+                                className={`flex size-8 shrink-0 items-center justify-center rounded-full ${
+                                  (commentDrafts[p.id] ?? "").trim()
+                                    ? "bg-pink-500 text-white"
+                                    : "bg-white/10 text-white/40"
+                                }`}
+                              >
+                                <Send className="size-3.5" />
+                              </button>
+                              {REACTIONS.map((r) => {
+                                const active = p.myReaction === r.type;
+                                return (
+                                  <button
+                                    key={r.type}
+                                    type="button"
+                                    onClick={(ev) => handleReact(p.id, r.type, ev)}
+                                    className={`flex size-9 shrink-0 items-center justify-center rounded-full ${
+                                      active ? "bg-pink-500/35 ring-2 ring-pink-400" : "bg-white/5"
+                                    }`}
+                                    title={`${r.label} (${p.counts[r.type] ?? 0})`}
+                                  >
+                                    <LotusReactionIcon type={r.type} className="size-6" />
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </section>
+                        );
+                      })}
+                    </div>
+
+                    {/* Fixed Locket 3-Button Bottom Dock (Grid | Camera | Chat) */}
+                    {keyboardInset === 0 && (
+                      <div className="fixed inset-x-0 bottom-[max(14px,env(safe-area-inset-bottom))] z-20 flex justify-center px-4">
+                        <div className="flex w-fit items-center gap-3 rounded-full bg-[#1D1C22]/95 px-3 py-1.5 shadow-2xl ring-1 ring-white/12">
+                          <button
+                            type="button"
+                            onClick={() => setLocketViewMode("GRID")}
+                            aria-label="Xem dạng lưới"
+                            className="locket-press flex size-12 items-center justify-center rounded-full bg-white/10"
+                          >
+                            <LocketGridArtIcon className="size-6" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setLocketPanel("CAMERA");
+                              void startCamera(facingMode);
+                            }}
+                            aria-label="Về Camera chụp ảnh"
+                            className="locket-press flex size-[54px] items-center justify-center rounded-full bg-white ring-[3.5px] ring-pink-400"
+                          >
+                            <LocketCameraArtIcon className="size-7" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setChatPostId(activeSnapPost.id)}
+                            aria-label="Mở bình luận"
+                            className="locket-press relative flex size-12 items-center justify-center rounded-full bg-white/10"
+                          >
+                            <LocketChatArtIcon className="size-6" />
+                            {activeSnapPost.comments.length > 0 && (
+                              <span className="absolute -top-0.5 -right-0.5 flex size-5 items-center justify-center rounded-full bg-pink-500 text-[11px] font-bold text-white tabular-nums">
+                                {activeSnapPost.comments.length}
+                              </span>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+
               return (
                 <div
                   style={
