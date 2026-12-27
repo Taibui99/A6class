@@ -35,6 +35,7 @@ import {
   ZapOff,
 } from "lucide-react";
 import { PraiseSendForm } from "./praise-send-form";
+import { BottomNav } from "@/components/layout/bottom-nav";
 import { LotusReactionIcon } from "@/components/lotus-icons";
 import {
   LocketCameraArtIcon,
@@ -1345,7 +1346,7 @@ export function PraiseHubClient({
         </div>
       )}
 
-      <div className="locket-stage-unblur mx-auto max-w-5xl space-y-4">
+      <div className={`locket-stage-unblur mx-auto max-w-5xl space-y-4 ${activeTab === "POSTS" ? "pb-24 md:pb-6" : ""}`}>
         {/* Standalone Top Bar (Adapts cleanly when in dedicated Khoảnh khắc 12A6 mode) */}
         <div className="flex items-center justify-between gap-2">
           {activeTab === "LOCKET" ? (
@@ -1499,8 +1500,8 @@ export function PraiseHubClient({
                 className="w-full rounded-2xl border border-pink-100 bg-pink-50/30 p-3 text-sm outline-hidden transition-colors focus:border-pink-300 focus:bg-white"
               />
 
-              {/* Quick Emoji Icons — single scrollable row so mobile never wraps awkwardly */}
-              <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5">
+              {/* Quick Emoji Icons — single scrollable row with hidden scrollbar */}
+              <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {QUICK_ICONS.map((ic) => (
                   <button
                     key={ic}
@@ -2516,8 +2517,8 @@ export function PraiseHubClient({
                     </button>
                   </div>
 
-                  {/* Inline Reply + Quick Emoji Reactions (Dark Translucent Pill) */}
-                  <div className="mt-2.5 flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 ring-1 ring-white/15 backdrop-blur-md">
+                  {/* Inline Reply + Quick Emoji Reactions (Zero-blur dark pill for instant swipe/typing speed) */}
+                  <div className="mt-2.5 flex items-center gap-1.5 rounded-full bg-[#1D1C22] px-3 py-1.5 ring-1 ring-white/10">
                     <input
                       type="text"
                       value={commentDrafts[post.id] ?? ""}
@@ -2566,16 +2567,16 @@ export function PraiseHubClient({
                     })}
                   </div>
 
-                  {/* Bottom Dock (Hidden while mobile keyboard is open so reply input stays visible) */}
+                  {/* Bottom Dock — Exact Locket 3-button balanced pill (Grid | Camera | Chat) */}
                   {!(isMobileDevice && keyboardInset > 0) && (
-                  <div className="mt-3 flex items-center justify-around px-2">
+                  <div className="mx-auto mt-3 flex w-fit items-center gap-3 rounded-full bg-[#1D1C22] px-3 py-1.5 ring-1 ring-white/10">
                     <button
                       type="button"
                       onClick={() => setLocketViewMode("GRID")}
-                      aria-label="Chế độ lưới"
-                      className="locket-press flex size-11 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/15 backdrop-blur-md hover:bg-white/20"
+                      aria-label="Xem dạng lưới"
+                      className="locket-press flex size-12 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
                     >
-                      <LocketGridArtIcon className="size-5" />
+                      <LocketGridArtIcon className="size-6" />
                     </button>
                     <button
                       type="button"
@@ -2587,18 +2588,23 @@ export function PraiseHubClient({
                           showToast("Mở trên điện thoại để chụp Khoảnh khắc 12A6!");
                         }
                       }}
-                      aria-label="Quay lại chụp"
-                      className="locket-press flex size-14 items-center justify-center rounded-full bg-white shadow-[0_0_24px_rgba(244,114,182,0.5)] ring-[3.5px] ring-pink-400"
+                      aria-label="Về Camera chụp ảnh"
+                      className="locket-press flex size-[54px] items-center justify-center rounded-full bg-white ring-[3.5px] ring-pink-400"
                     >
                       <LocketCameraArtIcon className="size-7" />
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleShare(post)}
-                      aria-label="Chia sẻ link gọn"
-                      className="locket-press flex size-11 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/15 backdrop-blur-md hover:bg-white/20"
+                      onClick={() => setChatPostId(post.id)}
+                      aria-label="Mở bình luận"
+                      className="locket-press relative flex size-12 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
                     >
-                      <LocketShareArtIcon className="size-5" />
+                      <LocketChatArtIcon className="size-6" />
+                      {post.comments.length > 0 && (
+                        <span className="absolute -top-0.5 -right-0.5 flex size-5 items-center justify-center rounded-full bg-pink-500 text-[11px] font-bold text-white tabular-nums">
+                          {post.comments.length}
+                        </span>
+                      )}
                     </button>
                   </div>
                   )}
@@ -3219,6 +3225,7 @@ export function PraiseHubClient({
           ))}
         </div>
       )}
+      {activeTab === "POSTS" && <BottomNav />}
       </div>
     </div>
   );
