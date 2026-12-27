@@ -3,43 +3,63 @@ import type { SVGProps } from "react";
 export type LotusReactionType = "LIKE" | "LOVE" | "CELEBRATE" | "INSIGHTFUL";
 
 /**
- * Custom-drawn, cross-platform SVG reaction icons so every device
- * (iOS, Android, Windows, macOS) renders identical glossy Lotus-Pastel visuals.
+ * Rich, glossy 3D-style SVG reaction icons (full-bleed, bold & expressive
+ * across iOS, Android, Windows & macOS — zero emoji font inconsistency).
  */
 export function LotusReactionIcon({
   type,
-  className = "size-4",
+  className = "size-6",
   ...rest
 }: { type: LotusReactionType } & SVGProps<SVGSVGElement>) {
   if (type === "LIKE") {
     return (
-      <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true" {...rest}>
-        <circle cx="12" cy="12" r="10.5" fill="#E0F2FE" stroke="#7DD3FC" strokeWidth="1.2" />
+      <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true" {...rest}>
+        <defs>
+          <radialGradient id="rxLikeBg" cx="35%" cy="28%" r="72%">
+            <stop offset="0%" stopColor="#60A5FA" />
+            <stop offset="55%" stopColor="#2563EB" />
+            <stop offset="100%" stopColor="#1D4ED8" />
+          </radialGradient>
+          <linearGradient id="rxLikeShine" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <circle cx="16" cy="16" r="15" fill="url(#rxLikeBg)" />
+        <ellipse cx="16" cy="7.5" rx="9" ry="4" fill="url(#rxLikeShine)" />
+        <rect x="7.5" y="14.5" width="4" height="9" rx="1.6" fill="#FFFFFF" />
         <path
-          d="M9.5 11.2V17H6.8C6.35 17 6 16.65 6 16.2V11.8C6 11.35 6.35 11 6.8 11H9.5V11.2Z"
-          fill="#0284C7"
+          d="M13 23.2V14.2L15.9 8.8C16.3 8 17.3 7.7 18.1 8.2C18.6 8.6 18.8 9.2 18.6 9.8L17.6 13.2H22.2C23.5 13.2 24.4 14.4 24 15.7L22.6 21.3C22.3 22.4 21.3 23.2 20.1 23.2H13Z"
+          fill="#FFFFFF"
         />
-        <path
-          d="M10.5 16.8V10.6L12.6 6.7C12.9 6.15 13.6 6 14.05 6.4C14.35 6.65 14.45 7.05 14.35 7.45L13.7 9.8H16.85C17.65 9.8 18.2 10.55 18 11.35L17.05 15.55C16.85 16.3 16.15 16.8 15.4 16.8H10.5Z"
-          fill="#38BDF8"
-        />
-        <path d="M12.9 7.8L12.3 9.7" stroke="#E0F2FE" strokeWidth="1" strokeLinecap="round" />
       </svg>
     );
   }
 
   if (type === "LOVE") {
     return (
-      <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true" {...rest}>
-        <circle cx="12" cy="12" r="10.5" fill="#FCE7F3" stroke="#F9A8D4" strokeWidth="1.2" />
+      <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true" {...rest}>
+        <defs>
+          <radialGradient id="rxLoveBg" cx="35%" cy="28%" r="72%">
+            <stop offset="0%" stopColor="#FB7185" />
+            <stop offset="55%" stopColor="#EC4899" />
+            <stop offset="100%" stopColor="#BE185D" />
+          </radialGradient>
+          <linearGradient id="rxLoveShine" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <circle cx="16" cy="16" r="15" fill="url(#rxLoveBg)" />
+        <ellipse cx="16" cy="7.5" rx="9" ry="4" fill="url(#rxLoveShine)" />
         <path
-          d="M12 17.6C12 17.6 6.5 14.1 6.5 10.2C6.5 8.45 7.9 7.2 9.5 7.2C10.55 7.2 11.45 7.75 12 8.55C12.55 7.75 13.45 7.2 14.5 7.2C16.1 7.2 17.5 8.45 17.5 10.2C17.5 14.1 12 17.6 12 17.6Z"
-          fill="#EC4899"
+          d="M16 24.4C16 24.4 7.6 19.2 7.6 13.3C7.6 10.6 9.7 8.6 12.2 8.6C13.8 8.6 15.2 9.4 16 10.7C16.8 9.4 18.2 8.6 19.8 8.6C22.3 8.6 24.4 10.6 24.4 13.3C24.4 19.2 16 24.4 16 24.4Z"
+          fill="#FFFFFF"
         />
         <path
-          d="M8.8 9.2C8.35 9.5 8.15 10 8.2 10.5"
-          stroke="#FBCFE8"
-          strokeWidth="1.3"
+          d="M11.2 11.4C10.5 11.8 10.1 12.6 10.2 13.4"
+          stroke="#FCE7F3"
+          strokeWidth="1.6"
           strokeLinecap="round"
         />
       </svg>
@@ -48,31 +68,56 @@ export function LotusReactionIcon({
 
   if (type === "CELEBRATE") {
     return (
-      <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true" {...rest}>
-        <circle cx="12" cy="12" r="10.5" fill="#FEF3C7" stroke="#FCD34D" strokeWidth="1.2" />
-        <path d="M7.8 10.2C8.3 9.4 9.3 9.4 9.8 10.2" stroke="#92400E" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M14.2 10.2C14.7 9.4 15.7 9.4 16.2 10.2" stroke="#92400E" strokeWidth="1.5" strokeLinecap="round" />
-        <circle cx="7.4" cy="12.2" r="1.1" fill="#FB7185" fillOpacity="0.65" />
-        <circle cx="16.6" cy="12.2" r="1.1" fill="#FB7185" fillOpacity="0.65" />
+      <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true" {...rest}>
+        <defs>
+          <radialGradient id="rxHahaBg" cx="38%" cy="26%" r="74%">
+            <stop offset="0%" stopColor="#FEF08A" />
+            <stop offset="55%" stopColor="#FBBF24" />
+            <stop offset="100%" stopColor="#D97706" />
+          </radialGradient>
+          <linearGradient id="rxHahaShine" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.6" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <circle cx="16" cy="16" r="15" fill="url(#rxHahaBg)" />
+        <ellipse cx="16" cy="7.2" rx="9" ry="3.8" fill="url(#rxHahaShine)" />
+        <path d="M9.5 12.5C10.6 10.5 12.8 10.5 13.8 12.5" stroke="#78350F" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M18.2 12.5C19.2 10.5 21.4 10.5 22.5 12.5" stroke="#78350F" strokeWidth="2.4" strokeLinecap="round" />
         <path
-          d="M8.4 13.2H15.6C15.3 15.6 13.8 17 12 17C10.2 17 8.7 15.6 8.4 13.2Z"
-          fill="#B45309"
+          d="M9 16.8H23C22.4 21.5 19.6 24.4 16 24.4C12.4 24.4 9.6 21.5 9 16.8Z"
+          fill="#78350F"
         />
-        <path d="M10.1 15.8C10.7 15.2 13.3 15.2 13.9 15.8C13.3 16.4 12.7 16.7 12 16.7C11.3 16.7 10.7 16.4 10.1 15.8Z" fill="#FB7185" />
+        <path d="M11.6 18.2H20.4C20 19.2 19.4 19.8 16 19.8C12.6 19.8 12 19.2 11.6 18.2Z" fill="#FFFFFF" />
+        <path d="M12.2 22.2C13.3 20.9 18.7 20.9 19.8 22.2C18.8 23.6 17.5 24.2 16 24.2C14.5 24.2 13.2 23.6 12.2 22.2Z" fill="#FB7185" />
       </svg>
     );
   }
 
-  // INSIGHTFUL (Cảm động / Rưng rưng)
+  // INSIGHTFUL (Cảm động / Buồn rưng rưng)
   return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true" {...rest}>
-      <circle cx="12" cy="12" r="10.5" fill="#E0F2FE" stroke="#93C5FD" strokeWidth="1.2" />
-      <circle cx="9.2" cy="10.5" r="1.25" fill="#1E3A8A" />
-      <circle cx="14.8" cy="10.5" r="1.25" fill="#1E3A8A" />
-      <circle cx="8.8" cy="10.1" r="0.4" fill="#FFFFFF" />
-      <circle cx="14.4" cy="10.1" r="0.4" fill="#FFFFFF" />
-      <path d="M15.8 12.3C16.5 13.3 16.6 14.3 15.8 14.7C15 14.3 15.1 13.3 15.8 12.3Z" fill="#38BDF8" />
-      <path d="M9.6 15.4C10.4 14.5 13.6 14.5 14.4 15.4" stroke="#1E3A8A" strokeWidth="1.4" strokeLinecap="round" />
+    <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true" {...rest}>
+      <defs>
+        <radialGradient id="rxSadBg" cx="38%" cy="26%" r="74%">
+          <stop offset="0%" stopColor="#BAE6FD" />
+          <stop offset="55%" stopColor="#38BDF8" />
+          <stop offset="100%" stopColor="#0284C7" />
+        </radialGradient>
+        <linearGradient id="rxSadShine" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.6" />
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <circle cx="16" cy="16" r="15" fill="url(#rxSadBg)" />
+      <ellipse cx="16" cy="7.2" rx="9" ry="3.8" fill="url(#rxSadShine)" />
+      <path d="M9.6 11.2L13 10.2" stroke="#0C4A6E" strokeWidth="1.9" strokeLinecap="round" />
+      <path d="M22.4 11.2L19 10.2" stroke="#0C4A6E" strokeWidth="1.9" strokeLinecap="round" />
+      <circle cx="11.6" cy="14.2" r="2.1" fill="#0C4A6E" />
+      <circle cx="20.4" cy="14.2" r="2.1" fill="#0C4A6E" />
+      <circle cx="10.9" cy="13.4" r="0.75" fill="#FFFFFF" />
+      <circle cx="19.7" cy="13.4" r="0.75" fill="#FFFFFF" />
+      <path d="M22.5 16.8C23.8 18.6 24 20.4 22.5 21.1C21 20.4 21.2 18.6 22.5 16.8Z" fill="#E0F2FE" />
+      <path d="M12.2 21.8C13.6 19.6 18.4 19.6 19.8 21.8" stroke="#0C4A6E" strokeWidth="2.1" strokeLinecap="round" />
     </svg>
   );
 }

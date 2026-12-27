@@ -2385,7 +2385,7 @@ export function PraiseHubClient({
                                         }`}
                                         title={`${r.label} (${p.counts[r.type] ?? 0})`}
                                       >
-                                        <LotusReactionIcon type={r.type} className="size-5" />
+                                        <LotusReactionIcon type={r.type} className="size-4" />
                                       </button>
                                     );
                                   })}
@@ -3048,69 +3048,92 @@ export function PraiseHubClient({
                 </span>
               </div>
 
-              {/* Comment Thread */}
-              <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
+              {/* Animated Messenger/Locket-style Comment Thread (Left friends / Right mine, grouped!) */}
+              <div className="flex-1 space-y-2 overflow-y-auto px-4 py-3">
                 {chatPost.comments.length === 0 ? (
                   <p className={`py-8 text-center text-xs ${isDarkChat ? "text-white/45" : "text-slate-400"}`}>
                     Chưa có bình luận nào. Hãy mở bát cho bức ảnh này!
                   </p>
                 ) : (
-                  chatPost.comments.map((c) => {
+                  chatPost.comments.map((c, idx) => {
+                    const isMine = c.authorId === currentUserId;
+                    const prev = chatPost.comments[idx - 1];
+                    const sameAsPrev = prev && prev.authorId === c.authorId;
+                    const next = chatPost.comments[idx + 1];
+                    const sameAsNext = next && next.authorId === c.authorId;
                     const shortName = c.authorName.trim().split(" ").pop() ?? c.authorName;
                     return (
-                      <div key={c.id} className="flex items-start gap-2.5">
-                        <AvatarCircle
-                          name={c.authorName}
-                          avatarUrl={c.authorAvatarUrl}
-                          className="mt-0.5 size-8 text-[11px]"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div
-                            className={`inline-block max-w-full rounded-2xl px-3.5 py-2 text-xs ${
-                              isDarkChat ? "bg-[#22212B] text-white" : "bg-slate-100 text-slate-900"
-                            }`}
-                          >
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="font-bold">{c.authorName}</span>
+                      <div
+                        key={c.id}
+                        style={{ animationDelay: `${Math.min(idx * 35, 180)}ms` }}
+                        className={`chat-bubble-in flex items-end gap-2 ${isMine ? "flex-row-reverse" : ""} ${
+                          sameAsPrev ? "mt-0.5" : "mt-2.5"
+                        }`}
+                      >
+                        {!isMine && (
+                          <div className="w-8 shrink-0">
+                            {!sameAsNext && (
+                              <AvatarCircle
+                                name={c.authorName}
+                                avatarUrl={c.authorAvatarUrl}
+                                className="size-8 text-[11px]"
+                              />
+                            )}
+                          </div>
+                        )}
+                        <div className={`flex max-w-[78%] flex-col ${isMine ? "items-end" : "items-start"}`}>
+                          {!isMine && !sameAsPrev && (
+                            <div className="mb-1 flex items-center gap-1.5 px-2 text-[11px]">
+                              <span className={`font-bold ${isDarkChat ? "text-white/75" : "text-slate-600"}`}>
+                                {c.authorName}
+                              </span>
                               {(c.authorRole === "TEACHER" || c.authorRole === "ADMIN") && (
                                 <span
                                   className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold ${
-                                    isDarkChat
-                                      ? "bg-amber-400/20 text-amber-200"
-                                      : "bg-amber-100 text-amber-800"
+                                    isDarkChat ? "bg-amber-400/20 text-amber-200" : "bg-amber-100 text-amber-800"
                                   }`}
                                 >
                                   GVCN
                                 </span>
                               )}
                             </div>
-                            <p
-                              className={`mt-0.5 whitespace-pre-wrap break-words leading-relaxed ${
-                                isDarkChat ? "text-white/90" : "text-slate-800"
-                              }`}
-                            >
-                              {c.content}
-                            </p>
-                          </div>
+                          )}
                           <div
-                            className={`mt-0.5 flex items-center gap-3 px-2 text-[11px] font-medium ${
-                              isDarkChat ? "text-white/45" : "text-slate-400"
+                            className={`rounded-2xl px-3.5 py-2 text-[13px] leading-snug ${
+                              isMine
+                                ? `bg-gradient-to-br from-pink-400 to-rose-400 text-white shadow-sm ${
+                                    sameAsNext ? "rounded-br-md" : "rounded-br-xs"
+                                  }`
+                                : `${isDarkChat ? "bg-[#24232E] text-white" : "bg-slate-100 text-slate-900"} ${
+                                    sameAsNext ? "rounded-bl-md" : "rounded-bl-xs"
+                                  }`
                             }`}
                           >
-                            <span>{formatRelativeVi(c.createdAt)}</span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setCommentDrafts((prev) => ({
-                                  ...prev,
-                                  [chatPost.id]: `@${shortName} `,
-                                }))
-                              }
-                              className={isDarkChat ? "text-pink-300 hover:text-pink-200" : "text-slate-500 hover:text-pink-600"}
-                            >
-                              Trả lời
-                            </button>
+                            <p className="whitespace-pre-wrap break-words">{c.content}</p>
                           </div>
+                          {!sameAsNext && (
+                            <div
+                              className={`mt-1 flex items-center gap-3 px-2 text-[11px] font-medium ${
+                                isDarkChat ? "text-white/45" : "text-slate-400"
+                              }`}
+                            >
+                              <span>{formatRelativeVi(c.createdAt)}</span>
+                              {!isMine && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setCommentDrafts((prevMap) => ({
+                                      ...prevMap,
+                                      [chatPost.id]: `@${shortName} `,
+                                    }))
+                                  }
+                                  className={isDarkChat ? "text-pink-300 hover:text-pink-200" : "text-pink-500 hover:text-pink-600"}
+                                >
+                                  Trả lời
+                                </button>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
                     );

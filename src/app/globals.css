@@ -1818,6 +1818,22 @@ select {
 .locket-slide-down {
   animation: locketSlideInDown 260ms cubic-bezier(.22, 1, .36, 1) both;
 }
+@keyframes chatBubblePop {
+  0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.88); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.chat-bubble-in {
+  animation: chatBubblePop 240ms cubic-bezier(.22, 1.32, .36, 1) both;
+}
+@keyframes reactBounce {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.32) rotate(-6deg); }
+  75% { transform: scale(0.94) rotate(3deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.react-pop {
+  animation: reactBounce 320ms cubic-bezier(.22, 1.3, .36, 1);
+}
 @keyframes locketEmojiBurst {
   0% { opacity: 0; transform: translateY(10px) scale(0.5); }
   22% { opacity: 1; transform: translateY(-14px) scale(1.25); }
