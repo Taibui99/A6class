@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/current";
+import { ALL_CRITERIA } from "@/lib/competition/config";
 
 export async function POST(req: Request) {
   const user = await getCurrentUser();
@@ -155,6 +156,44 @@ export async function POST(req: Request) {
     return NextResponse.json({
       ok: true,
       message: `Đã xóa ${res.count} lượt điểm để bắt đầu mới (0đ).`,
+    });
+  }
+
+  if (action === "SYNC_OFFICIAL_CRITERIA") {
+    const cls = await prisma.class.findFirst();
+    if (!cls) return NextResponse.json({ error: "Không tìm thấy lớp." }, { status: 404 });
+
+    const officialKeys = ALL_CRITERIA.map((c) => c.key);
+    await prisma.criterion.updateMany({
+      where: { classId: cls.id, key: { notIn: officialKeys } },
+      data: { isActive: false },
+    });
+
+    for (const c of ALL_CRITERIA) {
+      await prisma.criterion.upsert({
+        where: { classId_key: { classId: cls.id, key: c.key } },
+        update: {
+          label: c.label,
+          kind: c.kind,
+          points: c.kind === "NEGATIVE" ? 1 : c.defaultPoints,
+          sortOrder: c.sortOrder,
+          isActive: true,
+        },
+        create: {
+          classId: cls.id,
+          key: c.key,
+          label: c.label,
+          kind: c.kind,
+          points: c.kind === "NEGATIVE" ? 1 : c.defaultPoints,
+          sortOrder: c.sortOrder,
+          isActive: true,
+        },
+      });
+    }
+
+    return NextResponse.json({
+      ok: true,
+      message: `Đã đồng bộ ${ALL_CRITERIA.length} tiêu chí chuẩn 12A6 (vi phạm chỉ đếm số lần).`,
     });
   }
 

@@ -744,42 +744,51 @@ export function StudentsClient({
                 <button
                   type="button"
                   onClick={() => setKind("POSITIVE")}
-                  className={`rounded-2xl py-2 text-xs font-extrabold transition ${
+                  className={`min-h-[42px] rounded-2xl py-2 text-xs font-extrabold transition-colors ${
                     kind === "POSITIVE"
-                      ? "bg-emerald-500 text-white shadow-xs"
-                      : "border border-slate-200 text-slate-600"
+                      ? "bg-emerald-600 text-white shadow-xs"
+                      : "border border-slate-200 text-slate-600 hover:bg-slate-50"
                   }`}
                 >
-                  + Cộng điểm
+                  + Điểm tốt
                 </button>
                 <button
                   type="button"
-                  onClick={() => setKind("NEGATIVE")}
-                  className={`rounded-2xl py-2 text-xs font-extrabold transition ${
+                  onClick={() => {
+                    setKind("NEGATIVE");
+                    setAmount("1");
+                  }}
+                  className={`min-h-[42px] rounded-2xl py-2 text-xs font-extrabold transition-colors ${
                     kind === "NEGATIVE"
                       ? "bg-rose-500 text-white shadow-xs"
-                      : "border border-slate-200 text-slate-600"
+                      : "border border-slate-200 text-slate-600 hover:bg-slate-50"
                   }`}
                 >
-                  − Trừ điểm
+                  ! Ghi vi phạm
                 </button>
               </div>
 
               {filteredCriteria.length > 0 && (
                 <div>
-                  <p className="mb-1.5 text-[11px] font-bold text-slate-500">Chọn nhanh tiêu chí:</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {filteredCriteria.slice(0, 8).map((c) => (
+                  <p className="mb-1.5 text-[11px] font-bold text-slate-500">
+                    {kind === "POSITIVE" ? "Chọn nhanh tiêu chí điểm tốt:" : "Chọn nhanh lỗi vi phạm (chỉ đếm lần):"}
+                  </p>
+                  <div className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto pr-1">
+                    {filteredCriteria.map((c) => (
                       <button
                         type="button"
                         key={c.id}
                         onClick={() => {
                           setReason(c.label);
-                          setAmount(String(Math.abs(c.points)));
+                          setAmount(kind === "NEGATIVE" ? "1" : String(Math.abs(c.points)));
                         }}
-                        className="rounded-full border border-pink-200 bg-pink-50/70 px-2.5 py-1 text-[11px] font-bold text-rose-700 hover:bg-pink-100"
+                        className={`min-h-[34px] rounded-full border px-3 py-1 text-[11px] font-bold transition-colors ${
+                          kind === "POSITIVE"
+                            ? "border-emerald-200 bg-emerald-50/80 text-emerald-700 hover:bg-emerald-100"
+                            : "border-rose-200 bg-rose-50/80 text-rose-700 hover:bg-rose-100"
+                        }`}
                       >
-                        {c.label} ({kind === "POSITIVE" ? `+${c.points}` : `-${c.points}`}đ)
+                        {kind === "POSITIVE" ? `${c.label} (+${c.points}đ)` : c.label}
                       </button>
                     ))}
                   </div>
@@ -788,18 +797,22 @@ export function StudentsClient({
 
               <div className="grid grid-cols-3 gap-2">
                 <div className="col-span-2">
-                  <label className="mb-1 block text-[11px] font-bold text-slate-600">Lý do</label>
+                  <label className="mb-1 block text-[11px] font-bold text-slate-600">
+                    {kind === "POSITIVE" ? "Lý do cộng điểm tốt" : "Nội dung vi phạm"}
+                  </label>
                   <input
                     type="text"
                     required
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
-                    placeholder="VD: Phát biểu xây dựng bài"
-                    className="w-full rounded-xl border border-pink-200 px-3 py-2 text-xs outline-hidden focus:border-rose-400"
+                    placeholder={kind === "POSITIVE" ? "VD: Phát biểu xây dựng bài" : "VD: Đi học trễ"}
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-hidden focus:border-rose-400"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-slate-600">Số điểm</label>
+                  <label className="mb-1 block text-[11px] font-bold text-slate-600">
+                    {kind === "POSITIVE" ? "Điểm tốt" : "Số lần"}
+                  </label>
                   <input
                     type="number"
                     min={1}
@@ -807,7 +820,7 @@ export function StudentsClient({
                     required
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
-                    className="w-full rounded-xl border border-pink-200 px-3 py-2 text-xs font-bold outline-hidden focus:border-rose-400"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold outline-hidden focus:border-rose-400"
                   />
                 </div>
               </div>
