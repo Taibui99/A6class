@@ -517,37 +517,21 @@ export function StudentsClient({
                   </span>
 
                   {allowRecord && !batchMode && (
-                    <>
-                      <button
-                        type="button"
-                        disabled={saving}
-                        onClick={() => {
-                          setRecordTargets([s]);
-                          setKind("POSITIVE");
-                          setReason("");
-                          setAmount("1");
-                        }}
-                        title="Cộng điểm (chọn lý do)"
-                        className="inline-flex items-center rounded-xl bg-gradient-to-r from-sky-400 to-sky-500 px-2.5 py-1.5 text-[11px] font-bold text-white shadow-2xs transition hover:brightness-105 active:scale-90 disabled:opacity-40"
-                      >
-                        <Zap className="mr-0.5 size-3" />
-                        + Cộng
-                      </button>
-                      <button
-                        type="button"
-                        disabled={saving}
-                        onClick={() => {
-                          setRecordTargets([s]);
-                          setKind("NEGATIVE");
-                          setReason("");
-                          setAmount("1");
-                        }}
-                        title="Trừ điểm (chọn lý do)"
-                        className="inline-flex items-center rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-bold text-rose-600 transition hover:bg-rose-100 active:scale-90 disabled:opacity-40"
-                      >
-                        − Trừ
-                      </button>
-                    </>
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() => {
+                        setRecordTargets([s]);
+                        setKind("POSITIVE");
+                        setReason("");
+                        setAmount("1");
+                      }}
+                      title="Ghi nhận điểm tốt hoặc vi phạm"
+                      className="glass-btn-pink inline-flex min-h-[36px] items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-bold disabled:opacity-40"
+                    >
+                      <Zap className="size-3.5" />
+                      <span>Chấm</span>
+                    </button>
                   )}
                 </div>
               </div>

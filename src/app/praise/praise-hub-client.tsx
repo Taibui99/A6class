@@ -304,6 +304,7 @@ export function PraiseHubClient({
   } | null>(null);
   const [flyOutDir, setFlyOutDir] = useState<"UP" | "DOWN" | null>(null);
   const cameraSwipeStartYRef = useRef<number | null>(null);
+  const [cameraDragY, setCameraDragY] = useState(0);
 
   const triggerSnapStep = (dir: "NEXT" | "PREV", total: number, currentIdx: number) => {
     if (flyOutDir) return;
@@ -1725,11 +1726,21 @@ export function PraiseHubClient({
                 const t = e.touches[0];
                 if (t) cameraSwipeStartYRef.current = t.clientY;
               }}
+              onTouchMove={(e) => {
+                if (cameraSwipeStartYRef.current === null || keyboardInset > 0 || locketPhoto) return;
+                const t = e.touches[0];
+                if (!t) return;
+                const dy = t.clientY - cameraSwipeStartYRef.current;
+                if (dy < 0 && locketPosts.length > 0) {
+                  setCameraDragY(Math.max(-220, dy));
+                }
+              }}
               onTouchEnd={(e) => {
                 if (cameraSwipeStartYRef.current === null || keyboardInset > 0 || locketPhoto) return;
                 const t = e.changedTouches[0];
                 const dy = t ? t.clientY - cameraSwipeStartYRef.current : 0;
                 cameraSwipeStartYRef.current = null;
+                setCameraDragY(0);
                 if (dy < -55 && locketPosts.length > 0) {
                   triggerHaptic(10);
                   stopCamera();
@@ -1737,7 +1748,15 @@ export function PraiseHubClient({
                   setLocketPanel("HISTORY");
                 }
               }}
-              style={keyboardInset > 0 ? { paddingBottom: `${keyboardInset + 10}px` } : undefined}
+              style={{
+                ...(keyboardInset > 0 ? { paddingBottom: `${keyboardInset + 10}px` } : {}),
+                ...(cameraDragY < 0
+                  ? {
+                      transform: `translate3d(0, ${cameraDragY}px, 0)`,
+                      transition: "none",
+                    }
+                  : {}),
+              }}
               className="locket-slide-down fixed inset-0 z-[100] flex h-[100dvh] w-full flex-col justify-between overflow-hidden overscroll-none touch-manipulation bg-[#0E0D10] px-4 pt-[max(14px,env(safe-area-inset-top))] pb-[max(18px,env(safe-area-inset-bottom))] text-white"
             >
               {/* Locket Top Bar */}
@@ -3522,7 +3541,7 @@ export function PraiseHubClient({
           ))}
         </div>
       )}
-      {activeTab === "POSTS" && <BottomNav />}
+      {(activeTab === "POSTS" || (activeTab === "LOCKET" && locketViewMode === "GRID")) && <BottomNav />}
       </div>
     </div>
   );
