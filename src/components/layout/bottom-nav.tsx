@@ -40,8 +40,8 @@ export function BottomNav() {
               className={cn(
                 "flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 transition-colors duration-200 active:scale-95",
                 active
-                  ? "bg-rose-500/10 text-rose-600"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-gradient-to-br from-pink-500/20 via-rose-400/15 to-sky-400/15 text-pink-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_2px_8px_rgba(236,72,153,0.16)]"
+                  : "text-slate-600 hover:bg-white/50 hover:text-slate-900"
               )}
             >
               <Icon
@@ -53,7 +53,7 @@ export function BottomNav() {
               <span
                 className={cn(
                   "text-[10px] leading-tight tracking-tight",
-                  active ? "font-bold text-rose-600" : "font-medium text-slate-600"
+                  active ? "font-extrabold text-pink-600" : "font-medium text-slate-600"
                 )}
               >
                 {tab.label}

@@ -174,7 +174,7 @@ export function WeeklyRankingClient({
               type="button"
               onClick={() => setPeriodMenuOpen((o) => !o)}
               aria-expanded={periodMenuOpen}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98]"
+              className="glass-btn inline-flex min-h-[40px] items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-slate-800"
             >
               <span>
                 {selectedPeriod === "ALL"
@@ -239,7 +239,7 @@ export function WeeklyRankingClient({
           <button
             type="button"
             onClick={handleExport}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-[0_1px_2px_rgba(15,23,42,0.06)] transition-colors hover:bg-emerald-700 active:scale-[0.98]"
+            className="glass-btn-emerald inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold"
           >
             <Download className="size-4" />
             <span>Xuất Excel</span>

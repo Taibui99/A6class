@@ -79,20 +79,20 @@ export default async function AppLayout({
           <div className="flex items-center gap-2">
             <Link
               href="/students"
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/90 px-3.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+              className="glass-btn inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-700"
             >
-              <Search className="size-3.5" />
+              <Search className="size-3.5 text-pink-500" />
               <span>Tìm học sinh...</span>
             </Link>
             {isTeacher && (
               <Link
                 href="/approvals"
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                className="glass-btn-sky inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold"
               >
-                <ClipboardCheck className="size-3.5 text-rose-500" />
+                <ClipboardCheck className="size-3.5" />
                 <span>Duyệt điểm</span>
                 {pendingCount > 0 && (
-                  <span className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white tabular-nums">
+                  <span className="rounded-full bg-white/95 px-1.5 py-0.5 text-[10px] font-extrabold text-sky-700 tabular-nums">
                     {pendingCount}
                   </span>
                 )}
@@ -100,7 +100,7 @@ export default async function AppLayout({
             )}
             <Link
               href="/students"
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-rose-500 px-4 py-1.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-rose-600"
+              className="glass-btn-pink inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold"
             >
               <PlusCircle className="size-3.5" />
               <span>Chấm điểm</span>

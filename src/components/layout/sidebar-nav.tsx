@@ -58,8 +58,8 @@ export function SidebarNav({
         className={cn(
           "group flex min-h-[42px] items-center gap-2.5 rounded-2xl px-3 py-2 text-[13px] transition-colors duration-150 active:scale-[0.98]",
           active
-            ? "bg-rose-500/12 font-bold text-rose-600 shadow-[inset_0_0_0_1px_rgba(225,29,72,0.14)]"
-            : "font-medium text-slate-700 hover:bg-slate-900/[0.04] hover:text-slate-900"
+            ? "glass-btn-pink font-bold text-white"
+            : "font-medium text-slate-700 hover:bg-white/65 hover:text-pink-600"
         )}
       >
         {ArtIcon ? (
@@ -71,18 +71,18 @@ export function SidebarNav({
           />
         ) : (
           <FallbackIcon
-            className={cn("size-[17px] shrink-0", active ? "text-rose-500" : "text-slate-400")}
+            className={cn("size-[17px] shrink-0", active ? "text-white" : "text-slate-400")}
             aria-hidden
           />
         )}
         <span className="flex-1 truncate">{tab.shortLabel}</span>
         {isPraise && !active && (
-          <span className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+          <span className="rounded-full bg-gradient-to-r from-pink-500 to-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
             Hot
           </span>
         )}
         {tab.href === "/approvals" && isTeacher && pendingCount > 0 && (
-          <span className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white tabular-nums">
+          <span className="rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-950 tabular-nums">
             {pendingCount}
           </span>
         )}
@@ -93,14 +93,14 @@ export function SidebarNav({
   return (
     <nav className="flex flex-col gap-4" aria-label="Điều hướng chính">
       <div className="space-y-1">
-        <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400">
+        <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.1em] text-pink-500">
           Không gian chính
         </p>
         {primaryTabs.map(renderLink)}
       </div>
 
       <div className="space-y-1">
-        <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400">
+        <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.1em] text-sky-600">
           Tiện ích &amp; Quản lý
         </p>
         {utilityTabs.map(renderLink)}

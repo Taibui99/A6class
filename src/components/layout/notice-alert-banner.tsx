@@ -44,7 +44,7 @@ export function NoticeAlertBanner({
           <div className="flex shrink-0 items-center gap-1.5">
             <Link
               href="/approvals"
-              className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-rose-500 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-transform hover:bg-rose-600 active:scale-95"
+              className="glass-btn-pink inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-2 text-xs font-bold"
             >
               <span>Duyệt ngay</span>
               <ChevronRight className="size-3.5" />
@@ -80,7 +80,7 @@ export function NoticeAlertBanner({
           <div className="flex shrink-0 items-center gap-1.5">
             <Link
               href="/weekly-ranking"
-              className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-transform hover:bg-sky-700 active:scale-95"
+              className="glass-btn-sky inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-2 text-xs font-bold"
             >
               <span>Xem tổng kết</span>
               <ChevronRight className="size-3.5" />
