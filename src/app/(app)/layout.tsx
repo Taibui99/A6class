@@ -25,10 +25,9 @@ export default async function AppLayout({
   const isTeacher = isStaff(user.role);
   const weekLabel = currentWeekLabel();
 
-  const cls = await prisma.class.findFirst({ select: { id: true } });
-  const pendingCount = cls
+  const pendingCount = isTeacher
     ? await prisma.pointTransaction.count({
-        where: { classId: cls.id, approvalStatus: "PENDING" },
+        where: { approvalStatus: "PENDING" },
       })
     : 0;
   const vnNow = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Ho_Chi_Minh" }));

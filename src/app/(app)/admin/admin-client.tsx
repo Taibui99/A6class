@@ -71,6 +71,10 @@ export function AdminClient({
   const [newStudentName, setNewStudentName] = useState("");
   const [newStudentTeamId, setNewStudentTeamId] = useState(teams[0]?.id ?? "");
   const [studentQuery, setStudentQuery] = useState("");
+  const [showHiddenCriteria, setShowHiddenCriteria] = useState(false);
+
+  const activeCriteria = criteria.filter((c) => c.isActive);
+  const hiddenCriteria = criteria.filter((c) => !c.isActive);
 
   const filteredStudents = students.filter((s) => {
     const q = studentQuery.trim().toLowerCase();
@@ -296,27 +300,53 @@ export function AdminClient({
         </div>
 
         <p className="mt-2 text-[11px] text-slate-400">
-          Bấm vào từng thẻ bên dưới để bật/tắt tiêu chí. Vi phạm chỉ đếm số lần, không trừ điểm.
+          Bấm vào từng thẻ để ẩn tiêu chí. Vi phạm chỉ đếm số lần, không trừ điểm.
         </p>
 
         <div className="mt-2.5 flex flex-wrap gap-1.5">
-          {criteria.map((c) => (
+          {activeCriteria.map((c) => (
             <button
               type="button"
               key={c.id}
-              onClick={() => postAdmin({ action: "TOGGLE_CRITERION", id: c.id, isActive: !c.isActive })}
+              onClick={() => postAdmin({ action: "TOGGLE_CRITERION", id: c.id, isActive: false })}
               className={`min-h-[32px] rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors ${
-                c.isActive
-                  ? c.kind === "POSITIVE"
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                    : "border-rose-200 bg-rose-50 text-rose-700"
-                  : "border-slate-200 bg-slate-100 text-slate-400 line-through"
+                c.kind === "POSITIVE"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                  : "border-rose-200 bg-rose-50 text-rose-700"
               }`}
             >
               {c.kind === "POSITIVE" ? `${c.label} (+${c.points}đ)` : `${c.label} (đếm lần)`}
             </button>
           ))}
         </div>
+
+        {hiddenCriteria.length > 0 && (
+          <div className="mt-3 border-t border-slate-100 pt-2.5">
+            <button
+              type="button"
+              onClick={() => setShowHiddenCriteria((v) => !v)}
+              className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-500 hover:bg-slate-200"
+            >
+              {showHiddenCriteria
+                ? `Ẩn ${hiddenCriteria.length} tiêu chí cũ`
+                : `Xem ${hiddenCriteria.length} tiêu chí đã ẩn`}
+            </button>
+            {showHiddenCriteria && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {hiddenCriteria.map((c) => (
+                  <button
+                    type="button"
+                    key={c.id}
+                    onClick={() => postAdmin({ action: "TOGGLE_CRITERION", id: c.id, isActive: true })}
+                    className="min-h-[30px] rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-400 line-through hover:text-slate-600"
+                  >
+                    {c.kind === "POSITIVE" ? `${c.label} (+${c.points}đ)` : `${c.label} (đếm lần)`}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </form>
       </div>
 
