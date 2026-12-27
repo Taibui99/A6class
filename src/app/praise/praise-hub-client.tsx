@@ -1760,8 +1760,8 @@ export function PraiseHubClient({
                   </button>
                 </div>
 
-                <span className="rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-bold text-white/90 ring-1 ring-white/15 backdrop-blur-md">
-                  12A6 · {deviceTier === "FLAGSHIP" ? "2K Gốc" : deviceTier === "BUDGET" ? "Nhẹ mượt" : "HD+"}
+                <span className="rounded-full bg-white/12 px-3.5 py-1.5 text-xs font-bold text-white/95 ring-1 ring-white/20">
+                  12A6
                 </span>
 
                 <button
