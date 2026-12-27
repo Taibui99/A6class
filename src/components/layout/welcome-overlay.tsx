@@ -39,23 +39,17 @@ export function WelcomeOverlay() {
 
     const startAnimation = () => {
       if (cancelled) return;
-      // Wait 2 paint frames + 420ms settle pause so weak mobile CPUs finish hydrating first
       raf1 = requestAnimationFrame(() => {
-        raf2 = requestAnimationFrame(() => {
+        if (cancelled) return;
+        setPhase("PLAY");
+        t1 = setTimeout(() => {
+          if (!cancelled) setPhase("FADE_OUT");
+        }, 1250);
+        t2 = setTimeout(() => {
           if (cancelled) return;
-          settleTimer = setTimeout(() => {
-            if (cancelled) return;
-            setPhase("PLAY");
-            t1 = setTimeout(() => {
-              if (!cancelled) setPhase("FADE_OUT");
-            }, 2600);
-            t2 = setTimeout(() => {
-              if (cancelled) return;
-              hasWelcomedThisLoad = true;
-              setPhase("DONE");
-            }, 2950);
-          }, 420);
-        });
+          hasWelcomedThisLoad = true;
+          setPhase("DONE");
+        }, 1500);
       });
     };
 
@@ -67,14 +61,8 @@ export function WelcomeOverlay() {
             resolve();
           };
           window.addEventListener("load", onLoad, { once: true });
-          setTimeout(resolve, 2500);
+          setTimeout(resolve, 900);
         });
-      }
-      if (document.fonts?.ready) {
-        await Promise.race([
-          document.fonts.ready.then(() => undefined),
-          new Promise<void>((resolve) => setTimeout(resolve, 900)),
-        ]);
       }
       startAnimation();
     };

@@ -1732,7 +1732,7 @@ export function PraiseHubClient({
                 if (!t) return;
                 const dy = t.clientY - cameraSwipeStartYRef.current;
                 if (dy < 0 && locketPosts.length > 0) {
-                  setCameraDragY(Math.max(-220, dy));
+                  setCameraDragY(Math.max(-280, dy));
                 }
               }}
               onTouchEnd={(e) => {
@@ -1750,14 +1750,10 @@ export function PraiseHubClient({
               }}
               style={{
                 ...(keyboardInset > 0 ? { paddingBottom: `${keyboardInset + 10}px` } : {}),
-                ...(cameraDragY < 0
-                  ? {
-                      transform: `translate3d(0, ${cameraDragY}px, 0)`,
-                      transition: "none",
-                    }
-                  : {}),
+                transform: cameraDragY < 0 ? `translate3d(0, ${cameraDragY}px, 0)` : "translate3d(0, 0, 0)",
+                transition: cameraDragY < 0 ? "none" : "transform 200ms cubic-bezier(.22,1,.36,1)",
               }}
-              className="locket-slide-down fixed inset-0 z-[100] flex h-[100dvh] w-full flex-col justify-between overflow-hidden overscroll-none touch-manipulation bg-[#0E0D10] px-4 pt-[max(14px,env(safe-area-inset-top))] pb-[max(18px,env(safe-area-inset-bottom))] text-white"
+              className="fixed inset-0 z-[100] flex h-[100dvh] w-full flex-col justify-between overflow-hidden overscroll-none touch-none bg-[#0E0D10] px-4 pt-[max(14px,env(safe-area-inset-top))] pb-[max(18px,env(safe-area-inset-bottom))] text-white will-change-transform"
             >
               {/* Locket Top Bar */}
               <div className="flex items-center justify-between gap-2 px-1">

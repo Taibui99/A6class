@@ -1813,10 +1813,10 @@ select {
   to { transform: translate3d(0, 0, 0); }
 }
 .locket-slide-up {
-  animation: locketSlideInUp 260ms cubic-bezier(.22, 1, .36, 1) both;
+  animation: locketSlideInUp 240ms cubic-bezier(.22, 1, .36, 1) backwards;
 }
 .locket-slide-down {
-  animation: locketSlideInDown 260ms cubic-bezier(.22, 1, .36, 1) both;
+  animation: locketSlideInDown 240ms cubic-bezier(.22, 1, .36, 1) backwards;
 }
 @keyframes chatBubblePop {
   0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.88); }
