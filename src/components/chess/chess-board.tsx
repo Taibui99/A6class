@@ -76,6 +76,7 @@ export function ChessBoard({
   pendingPromotion,
   disabled = false,
   onSquareClick,
+  onMove,
   onPickPromotion,
   onCancelPromotion,
 }: {
@@ -89,13 +90,16 @@ export function ChessBoard({
   pendingPromotion: { from: Square; to: Square; color: Color } | null;
   disabled?: boolean;
   onSquareClick: (sq: Square) => void;
+  onMove?: (from: Square, to: Square) => void;
   onPickPromotion: (piece: PieceSymbol) => void;
   onCancelPromotion: () => void;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const apiRef = useRef<Api | null>(null);
   const onSquareClickRef = useRef(onSquareClick);
+  const onMoveRef = useRef(onMove);
   onSquareClickRef.current = onSquareClick;
+  onMoveRef.current = onMove;
 
   const fen = game.fen();
   const turnColor = game.turn() === "w" ? "white" : "black";
@@ -136,8 +140,12 @@ export function ChessBoard({
         showDests: true,
         events: {
           after: (orig: Key, dest: Key) => {
-            onSquareClickRef.current(orig as Square);
-            onSquareClickRef.current(dest as Square);
+            if (onMoveRef.current) {
+              onMoveRef.current(orig as Square, dest as Square);
+            } else {
+              onSquareClickRef.current(orig as Square);
+              onSquareClickRef.current(dest as Square);
+            }
           },
         },
       },
@@ -177,8 +185,12 @@ export function ChessBoard({
         showDests: true,
         events: {
           after: (orig: Key, dest: Key) => {
-            onSquareClickRef.current(orig as Square);
-            onSquareClickRef.current(dest as Square);
+            if (onMoveRef.current) {
+              onMoveRef.current(orig as Square, dest as Square);
+            } else {
+              onSquareClickRef.current(orig as Square);
+              onSquareClickRef.current(dest as Square);
+            }
           },
         },
       },
@@ -203,7 +215,7 @@ export function ChessBoard({
     <div
       className={`relative mx-auto aspect-square w-full max-w-[460px] touch-none select-none overflow-hidden rounded-2xl shadow-lg ring-1 ring-slate-900/10 ${themeClass}`}
     >
-      <div ref={containerRef} className="h-full w-full" />
+      <div ref={containerRef} className="cg-wrap block h-full w-full" style={{ width: "100%", height: "100%" }} />
 
       {/* Promotion Picker Modal */}
       {pendingPromotion && (

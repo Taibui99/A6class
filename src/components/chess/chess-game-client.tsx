@@ -825,6 +825,19 @@ export function ChessGameClient({
           pendingPromotion={pendingPromo}
           disabled={Boolean(result) || (mode === "bot" && botThinking)}
           onSquareClick={handleSquareClick}
+          onMove={(from, to) => {
+            if (result || pendingPromo) return;
+            if (mode === "bot" && (botThinking || gameRef.current.turn() !== playerColor)) return;
+            const g = gameRef.current;
+            const promoMoves = g
+              .moves({ square: from, verbose: true })
+              .filter((m) => m.to === to && m.promotion);
+            if (promoMoves.length > 0) {
+              setPendingPromo({ from, to, color: g.turn() });
+              return;
+            }
+            applyMove(from, to);
+          }}
           onPickPromotion={(p) => {
             if (pendingPromo) applyMove(pendingPromo.from, pendingPromo.to, p);
           }}

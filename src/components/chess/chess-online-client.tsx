@@ -402,6 +402,18 @@ export function ChessOnlineClient({
           pendingPromotion={pendingPromo}
           disabled={st.status !== "PLAYING" || game.turn() !== myRole || busy}
           onSquareClick={handleSquareClick}
+          onMove={(from, to) => {
+            if (!room || room.state.status !== "PLAYING" || pendingPromo || busy) return;
+            if (game.turn() !== myRole) return;
+            const promoMoves = game
+              .moves({ square: from, verbose: true })
+              .filter((m) => m.to === to && m.promotion);
+            if (promoMoves.length > 0) {
+              setPendingPromo({ from, to, color: game.turn() });
+              return;
+            }
+            void sendMove(from, to);
+          }}
           onPickPromotion={(p) => {
             if (pendingPromo) void sendMove(pendingPromo.from, pendingPromo.to, p);
           }}
