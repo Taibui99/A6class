@@ -35,6 +35,7 @@ import {
   ZapOff,
 } from "lucide-react";
 import { PraiseSendForm } from "./praise-send-form";
+import { InstallAppGate } from "@/components/layout/install-app-gate";
 import { LotusReactionIcon } from "@/components/lotus-icons";
 import {
   LocketCameraArtIcon,
@@ -1398,6 +1399,7 @@ export function PraiseHubClient({
         </div>
       )}
 
+      <InstallAppGate />
       <div className={`locket-stage-unblur mx-auto max-w-5xl space-y-4 ${activeTab === "POSTS" ? "pb-28" : ""}`}>
         {/* Standalone Top Bar (Adapts cleanly when in dedicated Khoảnh khắc 12A6 mode) */}
         <div className="flex items-center justify-between gap-2">

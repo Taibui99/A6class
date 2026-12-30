@@ -12,6 +12,7 @@ import { BottomNav } from "@/components/layout/bottom-nav";
 import { FirstLoginBanner } from "@/components/layout/first-login-banner";
 import { NoticeAlertBanner } from "@/components/layout/notice-alert-banner";
 import { HonorPopup } from "@/components/layout/honor-popup";
+import { InstallAppGate } from "@/components/layout/install-app-gate";
 import { WelcomeOverlay } from "@/components/layout/welcome-overlay";
 import Link from "next/link";
 
@@ -51,6 +52,7 @@ export default async function AppLayout({
 
   return (
     <div className="tammi-canvas relative min-h-dvh text-slate-900 antialiased md:grid md:grid-cols-[264px_minmax(0,1fr)]">
+      <InstallAppGate />
       <WelcomeOverlay />
       <HonorPopup
         count={honorCount}
