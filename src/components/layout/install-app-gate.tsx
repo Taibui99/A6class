@@ -225,9 +225,11 @@ export function InstallAppGate() {
       {mode === "IOS" && (
         <div
           aria-hidden="true"
-          className="anim-gentle-float fixed bottom-[max(14px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 rounded-full bg-sky-500 px-3.5 py-1.5 text-xs font-extrabold text-white shadow-lg"
+          className="pointer-events-none fixed inset-x-0 bottom-[max(14px,env(safe-area-inset-bottom))] flex justify-center"
         >
-          ↓ Bấm nút Chia sẻ ở đây
+          <div className="anim-gentle-float rounded-full bg-sky-500 px-3.5 py-1.5 text-xs font-extrabold text-white shadow-lg">
+            ↓ Bấm nút Chia sẻ ở đây
+          </div>
         </div>
       )}
     </div>
